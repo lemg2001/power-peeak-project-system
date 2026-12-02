@@ -428,7 +428,7 @@ function PL_getResumen(token) {
   if (e === 'pendiente') return { estado: 'pendiente', nombre: nombre, foto: foto, wa: pl_waUrl_(nombre, 'sinplan') };
   if (e !== 'activo') return { estado: 'inactivo', nombre: nombre, foto: foto, wa: pl_waUrl_(nombre, 'renovar') };
   return { estado: 'activo', nombre: nombre, foto: foto, tipoPlan: plan.tipo, freq: plan.freq, inicio: plan.inicio, vence: plan.vence,
-    dias: plan.dias, ext: plan.ext, tomadas: plan.tomadas, total: plan.total, restantes: plan.restantes, porActivar: plan.porActivar,
+    dias: plan.dias, ext: plan.ext, tomadas: plan.tomadas, reservadas: plan.reservadas || 0, total: plan.total, restantes: plan.restantes, porActivar: plan.porActivar,
     pagoPend: !!plan.pagoPend, hayEval: a.ev.length > 0, wa: pl_waUrl_(nombre, 'renovar') };
 }
 

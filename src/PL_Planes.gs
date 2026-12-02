@@ -197,8 +197,9 @@ function pl_leerPlanes_() {
   });
   return out;
 }
-// Sesiones ya usadas del plan. Fase 2: solo las de antes de la v4 (la agenda descuenta desde la Fase 3).
-function pl_tomadas_(p) { return Math.min(p.antes || 0, p.total || 0); }
+// Sesiones ya usadas (descontadas) del plan: las de antes de la v4 + las de la AGENDA
+// (asistidas + inasistencias no devueltas). Las reservadas NO cuentan aquí (ver pl_planNumeros_ en PL_Agenda.gs).
+function pl_tomadas_(p) { const c = pl_conteoAgenda_(p.id); return Math.min((p.antes || 0) + c.asis + c.noA, p.total || 0); }
 // ¿El plan está ACTIVO y vigente hoy?
 function pl_planVigente_(p, hoy) { return p.est === 'ACTIVO' && (!p.vence || p.vence >= hoy) && pl_tomadas_(p) < p.total; }
 // Estado del deportista: activo · pendiente (solo planes por activar) · inactivo (tuvo planes) · sinplan
@@ -229,8 +230,10 @@ function pl_revisarPlanes_(quien) {
     else if (p.vence && p.vence < hoy) nuevo = 'VENCIDO';
     if (!nuevo) return;
     pl_escribirFila_(h, p.fila, { 'ESTADO PLAN': nuevo });
+    const canc = nuevo === 'VENCIDO' ? pl_agCancelarFuturas_(p.id, 'Sistema (plan vencido)') : 0;
     pl_registrar_(quien || 'Sistema (revisión diaria)', 'S', 'Plan ' + pl_planNombre_(p) + ' pasó a ' + nuevo +
-      (nuevo === 'VENCIDO' ? ' (venció el ' + pl_fechaTxt_(p.vence) + ')' : ' (usó todas sus sesiones)'), nombres[p.dep] || p.dep, '');
+      (nuevo === 'VENCIDO' ? ' (venció el ' + pl_fechaTxt_(p.vence) + ')' : ' (usó todas sus sesiones)') +
+      (canc ? '; se cancelaron ' + canc + (canc === 1 ? ' reserva futura' : ' reservas futuras') : ''), nombres[p.dep] || p.dep, '');
     n++;
   });
   return n;
@@ -262,7 +265,7 @@ function PL_planesListar(token) {
   return {
     hoy: pl_hoy_(),
     dep: acc.filter(f => f.id).map(f => ({ id: f.id, n: pl_titulo_(f.nombre) || f.nombre, cod: f.codTxt, activo: f.activo })),
-    planes: pl_leerPlanes_().map(p => ({ id: p.id, dep: p.dep, tipo: p.tipo, freq: p.freq, total: p.total, tomadas: pl_tomadas_(p),
+    planes: pl_leerPlanes_().map(p => ({ id: p.id, dep: p.dep, tipo: p.tipo, freq: p.freq, total: p.total, tomadas: pl_tomadas_(p), reservadas: pl_conteoAgenda_(p.id).res,
       valor: p.valor, pago: p.pago, abono: p.abono, metodo: p.metodo, cuenta: p.cuenta, fPago: p.fPago, est: p.est,
       ini: p.ini, vence: p.vence, ext: p.ext, nota: p.nota })),
     tarifas: pl_leerTarifas_(), cuentas: pl_cuentasActivas_()
@@ -412,10 +415,10 @@ function pl_planResumen_(ps, hoy) {
   const orden = (a, b) => (b.ini || b.fPago || '') < (a.ini || a.fPago || '') ? -1 : 1;
   const p = ps.filter(x => pl_planVigente_(x, hoy))[0] || ps.filter(x => x.est === 'ACTIVO')[0] || porActivar[0] || vis.slice().sort(orden)[0];
   if (!p) return null;
-  const tomadas = pl_tomadas_(p);
+  const tomadas = pl_tomadas_(p), reservadas = pl_conteoAgenda_(p.id).res;
   const vencido = p.est === 'ACTIVO' && p.vence && p.vence < hoy;
   return { v4: true, id: p.id, estado: vencido ? 'VENCIDO' : p.est, depEstado: pl_estadoDep_(ps, hoy), tipo: PL_TIPOS[p.tipo] || p.tipo, freq: p.freq,
-    total: p.total, tomadas: tomadas, restantes: Math.max(0, p.total - tomadas), inicio: p.ini, vence: p.vence, ext: p.ext,
+    total: p.total, tomadas: tomadas, reservadas: reservadas, restantes: Math.max(0, p.total - tomadas - reservadas), inicio: p.ini, vence: p.vence, ext: p.ext,
     dias: p.vence ? pl_diasEntre_(hoy, p.vence) : null, porActivar: porActivar.filter(x => x !== p).length,
     pagoPend: p.pago !== 'PAGADO', valor: p.valor, pago: p.pago, abono: p.abono, metodo: p.metodo, cuenta: p.cuenta, fPago: p.fPago, nota: p.nota };
 }
@@ -425,7 +428,7 @@ function pl_planPara_(plan, rol) {
   if (!plan) return null;
   if (rol === 'A') return plan;
   const out = {};
-  ['v4', 'estado', 'depEstado', 'tipo', 'freq', 'total', 'tomadas', 'restantes', 'inicio', 'vence', 'ext', 'dias', 'porActivar'].forEach(k => { out[k] = plan[k]; });
+  ['v4', 'estado', 'depEstado', 'tipo', 'freq', 'total', 'tomadas', 'reservadas', 'restantes', 'inicio', 'vence', 'ext', 'dias', 'porActivar'].forEach(k => { out[k] = plan[k]; });
   if (rol === 'D') out.pagoPend = !!plan.pagoPend;
   return out;
 }
