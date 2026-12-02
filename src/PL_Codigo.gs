@@ -411,6 +411,11 @@ function pl_atletaDeSesion_(ses, lista) {
 function PL_getData(token) {
   const ses = pl_exigir_(token, ['A', 'N', 'P', 'D']);
   const lista = pl_armar_({ saltadas: [], emparejados: [], sinPareja: [] });
+  if (ses.r !== 'D') {      // personal: se agrega el código de cada deportista para el buscador
+    const cods = {};
+    pl_leerAccesos_().forEach(f => { if (f.codTxt) cods[f.clave] = f.codTxt; });
+    lista.forEach(a => { a.cod = cods[pl_clave_(a.n)] || ''; });
+  }
   if (ses.r === 'A') return lista;
   if (ses.r === 'N' || ses.r === 'P')      // analista y preparador: todo el informe, pero nada de pagos
     return lista.map(a => Object.assign({}, a, { plan: a.plan ? Object.assign({}, a.plan, { valor: null, nota: null, pagoPend: null }) : null }));
