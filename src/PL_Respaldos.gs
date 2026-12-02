@@ -16,7 +16,7 @@ const PL_ZONA = 'America/Bogota';
 
 // Ejecuta esta función UNA sola vez desde el editor: programa la copia diaria y hace la primera.
 function PL_instalarRespaldoDiario() {
-  // Solo borra el activador de respaldos (si ya existía); los demás (correo del sábado) quedan intactos.
+  // Solo borra el activador de respaldos (si ya existía); los demás activadores quedan intactos.
   ScriptApp.getProjectTriggers()
     .filter(t => t.getHandlerFunction() === 'PL_crearRespaldo')
     .forEach(t => ScriptApp.deleteTrigger(t));
@@ -62,4 +62,15 @@ function pl_limpiarRespaldos_(carpeta) {
   }
   copias.sort((a, b) => b.getDateCreated() - a.getDateCreated());
   copias.slice(PL_RESPALDOS_A_GUARDAR).forEach(f => f.setTrashed(true));
+}
+
+// EJECÚTALA UNA VEZ: borra el activador del correo de los sábados (ese correo se eliminó el 2 de diciembre de 2026).
+// No toca el activador de la copia diaria.
+function PL_quitarCorreoSabado() {
+  const viejos = ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'enviarResumenSemanal');
+  viejos.forEach(t => ScriptApp.deleteTrigger(t));
+  const quedan = ScriptApp.getProjectTriggers().map(t => t.getHandlerFunction());
+  Logger.log(viejos.length ? '✅ Activador del correo del sábado borrado (' + viejos.length + ').' : 'ℹ️ No había activador del correo del sábado.');
+  Logger.log('Activadores que quedan: ' + (quedan.length ? quedan.join(', ') : 'ninguno') + (quedan.indexOf('PL_crearRespaldo') >= 0 ? ' — la copia diaria sigue activa ✔' : ' — ⚠️ falta la copia diaria: ejecuta PL_instalarRespaldoDiario'));
+  if (viejos.length) pl_registrar_('Dueño (editor)', 'S', 'Eliminó el correo automático de los sábados', '', '');
 }

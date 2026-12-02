@@ -127,6 +127,6 @@ Coincide por inicio de nombre o apellido, por texto contenido, por código o doc
 - **D1** Cupos por hora en planes SEMI (hoy 1).
 - **D2** ¿El plan acumulado se activa solo al terminar el actual, o a mano (hoy a mano)?
 - **D3** ¿El preparador ve el informe de todos los deportistas o solo de los suyos? (hoy: todos).
-- **D4** PLAN DEPORTIVO y el correo de los sábados: ¿el correo pasa a leer PLANES + AGENDA, o al marcar "asistió" se sigue escribiendo la fecha en SEM 1–4 durante la transición?
+- ~~**D4**~~ **Decidida (2 de diciembre de 2026):** el correo de los sábados se eliminó por completo. PLAN DEPORTIVO queda solo como histórico y fuente de la migración inicial a PLANES (Fase 2).
 - **D5** ¿Agregar SEXO a la evaluación? Recomendado para que los baremos se separen por sexo además de edad.
 - **D6** Número de WhatsApp de Power Peak (`PL_WHATSAPP`).
