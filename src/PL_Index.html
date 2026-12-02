@@ -114,7 +114,23 @@ body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;bac
 #mbox{width:100%;max-width:540px;box-sizing:border-box;background:#0b0e14;border:1px solid var(--line);border-radius:14px;padding:18px}#mbox h2{margin:0 0 6px;font-size:16px}
 #mbox label{display:block;font-size:12px;color:var(--mut);margin:12px 0 5px}#mbox .fg{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media(max-width:560px){#mbox .fg{grid-template-columns:1fr}}
 #mbox .rule{font-size:12px;color:var(--mut);line-height:1.5;margin:12px 0 0}.mbt{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}#me{color:var(--bad);font-size:13px;margin-top:10px}
-.dep #anav{display:none!important}@media print{#anav,#vacc,#mdl,#selq{display:none!important}}
+.dep #anav{display:none!important}@media print{#anav,#vacc,#vpla,#vaju,#mdl,#selq{display:none!important}}
+/* ===== v4 Fase 2: Planes y pagos, Ajustes ===== */
+#vpla,#vaju{margin-top:12px;display:grid;gap:12px}
+.b-bad{color:var(--bad);border-color:var(--bad);background:rgba(255,90,82,.08)}.b-a{color:var(--lb);border-color:var(--lb)}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.sum div{border:1px solid var(--line);border-radius:10px;padding:9px;background:#0a0d14}.sum small{display:block;color:var(--mut);font-size:12px;line-height:1.2}.sum b{font-size:22px}
+.fchips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.fchip{background:none;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:7px 12px;font-size:13px;cursor:pointer}.fchip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.kv:last-child{border:0}.kv span{color:var(--mut)}.kv b{text-align:right;word-break:break-word}
+.pk2{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:#090c13}.pk2 .acts,.plac{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.plh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}.plh .bdg{display:flex;gap:6px;flex-wrap:wrap}
+.lbl{color:var(--mut);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:18px 0 6px}.h2s{margin:0 0 4px;font-size:14px}
+.tpl{border-collapse:collapse;width:100%;font-size:13px}.tpl th,.tpl td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.tpl th{color:var(--acc);font-weight:600;font-size:12px}
+.tin{width:120px;box-sizing:border-box;background:#0b0e14;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:15px;text-align:right;outline:none}.tin:focus{border-color:var(--acc)}
+.hint2{display:block;color:var(--mut);font-size:12px;margin-top:4px;line-height:1.4}.hint2.w{color:#ffd27a}
+#mbox textarea{width:100%;box-sizing:border-box;min-height:80px;background:#0b0e14;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:15px system-ui,sans-serif;outline:none;resize:vertical}
+#mbox label.ck{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:14px;color:var(--txt)}#mbox label.ck input{width:20px;height:20px;padding:0;flex:none}
+#wl .infob{margin-top:14px;background:rgba(47,123,255,.08);border:1px solid rgba(47,123,255,.35);color:#cfe0ff;border-radius:10px;padding:10px 12px;font-size:13px;text-align:left;line-height:1.5}
+@media(max-width:560px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}#anav{flex-wrap:wrap}#anav button{flex:1 1 45%}}
 
 #em,#rst input{width:100%;box-sizing:border-box;background:#0b0e14;color:#eef2f8;border:1px solid var(--line);border-radius:10px;padding:13px;font-size:16px;text-align:center;outline:none}#em{margin-bottom:10px}#em:focus,#rst input:focus{border-color:var(--acc);box-shadow:0 0 14px rgba(47,123,255,.4)}
 #rst input{margin-top:10px}#rs_ok{width:100%;margin-top:12px;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:13px;font-size:14px;letter-spacing:.14em;font-weight:700;cursor:pointer}
@@ -142,12 +158,12 @@ body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;bac
 <div id="wl"><div class="wmk" id="wmk"></div><div class="bx" id="wlb"></div></div>
 <div class="wrap" id="app" style="display:none">
 <div class="ban"><svg class="logo" viewBox="0 0 275 230" width="115" height="96" role="img" aria-label="Power Peak Project"><path fill="#cfd4dc" fill-rule="evenodd" d="M183.7 212.0 175.3 212.0 174.5 212.7 174.5 214.3 176.5 214.5 177.3 215.2 176.8 218.5 175.8 221.8 175.8 222.5 176.3 223.0 178.0 223.0 178.7 222.7 179.2 219.7 179.8 218.0 180.0 215.7 180.7 214.7 183.5 214.5 184.2 213.2 184.2 212.5ZM162.0 212.2 160.8 213.2 160.2 214.8 159.8 217.7 158.8 221.2 159.0 222.2 159.3 222.7 160.2 223.0 167.2 223.0 168.8 221.3 169.0 220.5 168.3 219.5 166.5 219.7 165.5 220.7 162.5 220.7 162.0 220.2 163.0 215.2 163.8 214.5 166.3 214.5 167.7 215.5 169.3 215.7 170.0 215.0 170.2 213.0 169.2 212.0ZM147.5 212.2 147.0 212.7 145.0 222.7 145.5 223.0 153.8 222.8 154.3 221.7 154.0 220.8 148.8 220.7 148.3 220.2 148.3 219.7 149.2 218.8 152.7 218.8 153.7 218.0 153.7 216.7 153.2 216.3 149.5 216.2 149.3 215.2 149.8 214.7 155.3 214.5 156.0 213.7 156.0 212.3 155.5 212.0ZM141.7 212.0 140.2 212.0 139.7 212.3 139.0 214.0 138.8 216.2 138.0 218.7 138.0 219.5 137.3 220.7 135.8 220.7 135.3 220.2 135.3 219.2 134.7 218.7 133.3 218.7 132.8 219.0 132.2 220.7 132.2 221.8 132.8 222.8 138.7 223.0 139.8 222.3 140.8 220.2 141.0 218.0 141.8 215.3 142.2 212.7ZM120.7 212.2 119.7 213.0 119.0 214.2 118.8 216.2 118.2 218.0 117.7 220.8 118.0 222.7 118.7 223.0 126.2 222.8 127.0 222.0 127.8 220.0 128.0 217.8 129.0 214.2 128.8 212.8 127.7 212.0ZM122.5 214.5 125.3 214.5 125.8 215.2 124.8 220.0 124.2 220.7 121.3 220.7 120.8 220.2 121.0 217.8 121.5 216.0ZM105.3 212.0 104.8 212.7 104.0 215.5 103.8 217.7 102.7 222.2 102.8 222.7 103.3 223.0 105.2 222.8 105.7 222.2 106.0 220.0 106.7 219.3 107.3 219.3 108.7 220.3 109.2 221.8 110.0 222.8 112.8 222.8 113.0 222.2 112.0 220.7 111.8 219.5 113.0 218.5 113.8 216.8 114.2 214.5 114.0 212.7 113.2 212.0ZM106.8 215.7 107.2 214.8 107.7 214.5 110.3 214.5 111.0 215.2 111.0 216.3 110.3 217.0 107.5 217.0 106.8 216.5ZM99.3 212.7 98.3 212.0 90.5 212.2 90.0 212.7 88.0 222.7 88.5 223.0 90.5 222.8 91.0 222.2 91.0 220.8 91.7 220.0 96.8 220.0 97.7 219.7 98.8 218.2 99.0 216.2 99.7 214.3 99.7 213.2ZM92.2 215.5 93.2 214.5 95.8 214.5 96.5 215.2 96.0 217.0 95.3 217.7 92.5 217.7 92.0 217.2ZM241.3 180.8 241.0 181.3 240.7 184.2 240.0 185.8 238.8 192.8 238.0 195.3 237.8 197.5 237.0 200.2 236.8 202.2 236.0 205.2 236.0 206.7 236.3 207.0 242.0 206.8 242.8 205.0 243.0 202.8 243.8 200.3 244.2 197.5 245.2 196.7 250.8 196.7 251.8 197.7 252.0 199.3 252.7 200.8 253.0 203.2 253.8 205.2 254.0 206.5 254.7 207.0 261.0 206.8 261.2 205.8 260.8 204.0 260.0 202.0 259.8 200.3 259.0 198.2 258.8 196.5 258.0 193.8 266.3 181.8 266.5 180.8 265.8 180.5 260.5 180.5 259.7 180.8 253.7 189.5 252.2 191.0 246.5 191.0 245.8 190.3 246.2 188.0 246.8 186.2 247.0 184.0 247.8 181.7 247.3 180.7 242.3 180.5ZM190.0 181.3 189.7 184.2 189.0 185.8 188.7 188.8 188.0 190.7 187.8 192.8 187.0 195.3 186.8 197.5 185.0 204.7 185.0 206.8 206.0 207.0 207.3 206.5 208.2 207.0 213.5 207.0 214.7 206.0 216.3 202.7 217.3 202.0 227.0 202.0 227.7 202.5 227.8 205.5 228.3 206.8 234.3 207.0 234.8 206.7 233.8 195.7 233.0 191.2 232.8 187.2 232.2 184.0 232.0 181.3 231.5 180.7 222.3 180.5 221.0 181.2 213.7 195.2 207.3 206.3 207.0 206.0 207.0 204.7 207.7 202.8 207.5 201.7 193.5 201.5 192.8 201.0 193.2 197.5 194.2 196.7 204.5 196.7 205.2 196.0 205.7 194.7 206.2 191.7 206.0 191.2 205.3 190.8 195.2 190.8 194.8 190.3 195.5 187.0 196.2 186.2 210.7 186.0 211.0 185.8 211.7 184.0 212.0 181.0 211.3 180.5 191.5 180.5 190.3 180.8ZM225.5 186.8 225.8 187.3 226.0 191.2 226.8 195.2 226.7 196.2 226.3 196.5 220.5 196.5 220.2 196.2 220.3 195.3 224.3 188.0ZM185.8 182.0 184.8 181.0 182.8 180.5 164.3 180.5 163.3 180.8 163.0 181.3 162.7 184.2 162.0 185.8 160.8 192.8 160.0 195.3 159.8 197.5 159.0 200.0 158.8 202.2 158.0 204.8 158.0 206.8 164.0 206.8 164.7 205.7 165.0 202.8 165.7 200.5 166.5 199.5 178.3 199.7 181.2 199.0 182.5 198.0 183.8 195.8 184.0 193.8 185.8 186.7 186.2 184.3ZM168.7 186.5 169.2 186.0 178.5 186.0 179.0 187.2 177.7 193.3 176.2 194.0 167.3 193.8 167.0 193.2 167.5 192.2 168.0 188.7ZM126.3 180.8 125.0 186.0 124.7 188.8 124.0 190.7 123.8 192.8 123.0 195.3 122.8 197.5 122.0 200.0 121.7 203.0 121.0 204.8 121.0 206.8 127.0 206.8 127.8 205.0 128.0 202.8 129.0 198.7 129.5 198.2 133.7 198.2 134.5 198.7 137.0 204.3 138.5 206.8 145.7 207.0 146.2 206.3 146.0 205.7 144.0 202.2 142.5 198.5 145.7 196.8 146.8 195.2 147.8 191.3 148.0 189.2 148.8 186.7 149.2 184.3 148.8 182.0 147.8 181.0 145.8 180.5 127.3 180.5ZM131.7 186.7 132.5 186.0 141.3 186.0 142.0 187.0 141.7 189.2 140.7 192.2 140.0 192.7 131.0 192.7 130.5 192.2ZM102.7 180.7 102.0 181.5 101.8 183.3 101.0 185.8 99.8 192.8 98.0 200.0 97.7 203.0 97.0 204.7 97.0 206.8 118.5 206.8 119.0 206.0 119.0 204.7 119.7 203.0 119.5 201.7 105.5 201.5 104.8 201.0 105.2 197.5 106.2 196.7 116.5 196.7 117.0 196.3 117.7 194.7 118.2 191.7 118.0 191.2 117.3 190.8 107.2 190.8 106.8 190.3 107.5 187.0 108.2 186.2 122.7 186.0 123.2 185.5 123.7 184.0 124.0 181.0 123.3 180.5ZM67.3 206.5 68.2 207.0 73.5 207.0 74.0 206.7 74.8 205.3 75.0 204.3 76.8 200.8 77.2 199.5 78.8 196.3 80.0 193.2 80.7 192.3 81.0 192.3 81.3 192.7 81.8 206.7 82.3 207.0 88.2 206.8 88.8 206.2 90.2 202.8 90.7 202.3 93.2 196.7 93.7 196.2 94.0 195.0 96.0 191.3 96.0 190.8 99.0 185.2 99.0 184.7 100.7 181.7 100.7 180.8 100.2 180.5 95.3 180.5 94.2 180.8 89.8 190.8 89.0 192.2 87.8 195.5 87.3 195.8 87.0 195.5 86.8 181.3 86.3 180.7 81.0 180.5 79.8 181.2 73.5 195.5 72.8 194.8 72.7 181.2 71.5 180.5 66.2 180.7 65.8 181.2 66.0 187.3 66.7 193.3ZM43.2 181.0 41.2 182.8 40.2 185.3 39.8 188.2 39.0 190.7 38.8 192.8 38.0 195.3 37.8 197.5 37.0 200.2 36.5 203.2 36.8 205.5 38.8 207.0 56.2 207.0 57.3 206.7 59.8 204.3 60.7 201.5 61.0 198.7 61.8 196.2 62.0 194.0 62.8 191.3 63.0 189.2 63.8 186.7 64.2 184.3 64.0 182.3 62.8 181.0 60.8 180.5 45.3 180.5ZM47.7 186.0 56.3 186.0 56.8 186.5 56.8 188.3 56.0 191.0 55.8 193.2 55.0 195.7 54.8 197.8 54.2 200.2 53.3 201.3 44.5 201.5 43.8 200.8 44.0 198.2 45.8 191.0 46.2 188.0 46.8 186.7ZM36.8 182.0 35.8 181.0 33.8 180.5 15.3 180.5 14.3 180.8 13.0 185.8 11.8 192.8 11.0 195.3 10.8 197.5 10.0 200.0 9.8 202.2 9.0 204.8 9.0 206.8 15.0 206.8 15.7 205.7 16.0 202.8 16.7 200.5 17.5 199.5 29.3 199.7 32.2 199.0 33.5 198.0 34.8 195.8 35.0 193.8 35.8 191.3 36.0 189.2 36.8 186.7 37.2 184.3ZM19.7 186.5 20.2 186.0 29.5 186.0 30.0 187.2 29.7 189.2 29.0 190.8 28.7 193.3 27.2 194.0 18.3 193.8 18.0 193.2 18.7 191.5 19.0 188.7ZM34.0 7.5 34.0 8.8 34.7 9.8 38.8 10.0 39.5 10.3 38.5 10.7 35.5 10.7 34.8 11.5 36.2 13.8 37.5 14.8 37.7 16.8 39.0 18.8 40.0 19.7 40.0 21.2 41.0 22.8 42.5 24.0 44.8 23.8 45.7 24.2 45.0 24.5 42.7 24.7 42.3 25.3 43.0 26.8 44.5 28.8 45.0 30.7 47.2 33.5 47.2 34.5 48.3 36.0 119.8 36.0 120.3 36.3 119.8 39.8 119.0 42.3 118.8 44.5 118.0 47.2 117.8 49.2 117.0 51.8 116.8 53.8 116.0 56.5 115.7 59.3 115.0 61.2 114.8 63.3 114.0 65.8 113.8 68.2 112.0 75.3 111.8 77.5 111.2 80.2 110.7 80.8 73.3 80.8 72.3 81.3 73.2 83.2 74.5 84.7 74.5 85.5 75.7 86.7 75.5 87.3 76.8 89.2 77.0 90.3 78.7 92.8 78.8 93.7 80.0 94.8 80.2 96.2 81.3 97.5 81.3 98.3 83.2 101.8 83.8 102.5 84.0 103.5 85.0 104.5 86.2 107.5 87.2 108.5 87.2 109.8 88.3 111.5 103.3 111.5 104.2 112.0 102.8 120.0 102.0 122.5 101.8 124.7 101.0 127.2 100.7 130.2 100.0 131.8 98.8 138.8 98.0 141.3 97.8 143.5 96.0 150.7 95.8 153.0 95.2 154.7 95.2 156.0 95.5 156.3 130.3 156.3 131.0 155.3 131.0 154.3 131.8 151.7 132.0 149.5 133.8 142.3 134.0 140.2 134.8 137.5 135.2 134.7 135.8 132.8 136.0 130.7 136.8 128.2 137.0 126.0 137.8 123.3 138.2 120.5 138.8 118.7 139.0 116.5 139.3 115.3 140.5 114.3 215.2 114.3 219.7 113.8 221.0 113.2 223.0 112.8 223.8 112.2 227.0 110.8 230.7 108.2 233.8 105.2 236.8 101.2 238.8 97.2 240.8 89.5 241.2 86.7 241.8 84.8 242.0 82.7 243.8 75.5 244.0 73.3 245.8 66.0 246.0 63.8 246.8 61.3 247.2 58.5 247.8 56.7 248.0 54.5 248.8 52.0 249.0 49.8 249.8 47.2 250.0 45.2 250.8 42.5 251.0 40.5 251.8 37.8 252.0 35.7 252.8 33.2 253.0 31.0 253.7 29.0 253.8 27.3 253.7 23.8 252.8 19.8 251.2 16.5 248.2 13.0 246.3 11.7 243.2 10.0 238.0 9.0 204.5 9.0 204.0 8.5 203.8 7.2 203.3 6.8 34.8 6.8ZM155.5 39.5 156.2 38.8 157.0 38.7 211.5 38.8 212.3 39.0 213.8 40.3 214.5 41.8 214.5 43.5 214.0 45.0 213.8 47.2 213.0 49.7 212.8 52.0 212.0 54.5 211.8 56.7 211.2 58.5 210.8 61.5 210.0 64.0 209.8 66.2 209.0 68.8 208.8 71.0 208.0 73.7 207.8 75.8 207.0 78.3 206.8 80.0 205.8 81.7 203.3 83.7 202.2 84.0 146.5 84.0 146.2 82.8 146.8 81.2 147.0 79.0 147.8 76.5 148.0 74.3 148.8 71.7 149.2 68.8 149.8 67.0 150.0 64.8 150.8 62.3 151.0 60.2 151.7 58.3 152.2 54.7 152.8 52.8 153.0 50.7 153.8 48.2 154.0 46.0 154.8 43.3Z"/></svg><div class="bt">Performance Lab<small>INFORME DE RENDIMIENTO</small></div><div class="sw"><input id="selq" type="search" placeholder="Buscar deportista por nombre o código" autocomplete="off" aria-label="Buscar deportista"><select id="sel" aria-label="Deportista"></select></div></div>
-<div id="anav" style="display:none"><button type="button" data-v="rep" class="on">INFORME</button><button type="button" data-v="acc">PERFILES Y ACCESOS</button></div>
+<div id="anav" style="display:none"><button type="button" data-v="rep" class="on">INFORME</button><button type="button" data-v="pla">PLANES Y PAGOS</button><button type="button" data-v="acc">PERFILES Y ACCESOS</button><button type="button" data-v="aju">AJUSTES</button></div>
 <div id="vrep"><div class="hero"><div class="ph" id="ph"></div><div><h1 id="nm"></h1><div class="sub" id="sb"></div><div class="tags" id="tg"></div><div class="pr" id="gen"></div></div></div>
 <div class="flt"><span>Evaluaciones</span><button class="chip" data-m="all">Todas</button><button class="chip" data-m="pl">Primera + última</button><button class="chip" data-m="last">Última</button><button class="chip" data-m="range">Rango</button><span>Desde</span><select id="fi"></select><span>Hasta</span><select id="ti"></select></div>
 <div class="tabs" id="tabs"></div>
 <div id="area"><p style="color:var(--mut);text-align:center;padding:40px">Cargando datos de la hoja…</p></div>
-</div><div id="vacc" style="display:none"></div>
+</div><div id="vacc" style="display:none"></div><div id="vpla" style="display:none"></div><div id="vaju" style="display:none"></div>
 <div class="note"><a href="#" id="home" style="color:#8fb8ff;display:none">Inicio</a><span id="homesep" style="display:none"> · </span><a href="#" id="out" style="color:#8fb8ff">Salir</a> · Filtro global: aplica a todos los gráficos · para una sola evaluación pon la misma fecha en Desde y Hasta · foto del deportista: pendiente</div></div>
 <script>
 let D=[],TOKEN=null,ROL=null;
@@ -320,7 +336,15 @@ return `<tr><td>${v.n}</td><td>${nn}</td><td>${mu.toFixed(dd)}</td><td>${sd.toFi
 html(cr?`<h2>Estabilidad de los resultados</h2><div class="bd">Con todas las evaluaciones del deportista. Sin 3 o más registros no se calcula.</div><div class="tb"><table><thead><tr><th>Variable</th><th>Registros</th><th>Promedio</th><th>DE</th><th>CV</th><th>Rango</th><th>DE sobre la tendencia</th></tr></thead><tbody>${cr}</tbody></table></div><div class="read" style="margin-top:10px"><p><b>DE (desviación estándar):</b> cuánto se alejan, en promedio, los resultados de su promedio.</p><p><b>CV (coeficiente de variación):</b> la DE dividida por el promedio, en %. Permite comparar variables con distintas unidades.</p><p><b>DE sobre la tendencia:</b> dispersión de los puntos alrededor de la recta de tendencia. Es más justa si el deportista mejora con el tiempo, porque descuenta esa mejora (requiere 4 o más registros).</p><p style="color:var(--mut);font-size:12.5px"><b>Ojo:</b> estas cifras mezclan el error de medición con cambios reales (entrenamiento, crecimiento, cansancio, condiciones del test). Un CV alto no prueba que el deportista sea inconsistente.</p></div>`:'<h2>Consistencia</h2><div class="read" style="margin-top:8px"><p>Aún no hay registros suficientes.</p></div>');
 }
 if(T('plan')){sec('Estado del plan · paquete actual');const p=d.plan;
-if(!p){html(`<h2>Sin plan registrado</h2><div class="read" style="margin-top:8px"><p>Este deportista no aparece en la pestaña PLAN DEPORTIVO, o su nombre está escrito distinto al de BASE DE DATOS. Escríbelo igual en ambas pestañas y recarga.</p></div>`)}
+if(!p){html(`<h2>Sin plan registrado</h2><div class="read" style="margin-top:8px"><p>Este deportista no tiene planes en PLANES Y PAGOS${ROL==='A'?' (regístralo desde el menú PLANES Y PAGOS)':''}. Si tiene planes y no aparecen aquí, revisa que su nombre en Perfiles y accesos sea igual al de BASE DE DATOS.</p></div>`)}
+else if(p.v4){const pc=p.total?Math.min(100,Math.round(p.tomadas/p.total*100)):0,e=PEST[p.estado]||[p.estado,'b-off'];
+html(`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="badge ${e[1]}">${esc(e[0])}</span>${p.pagoPend?'<span class="badge b-warn">PAGO PENDIENTE</span>':''}<span style="color:var(--mut);font-size:13px">${esc(d.n)}</span></div>
+<h2 style="margin-top:14px">${esc(p.tipo||'Plan')}${p.freq?' · '+esc(p.freq)+(p.freq>1?' sesiones':' sesión')+' por semana':''}</h2>
+<div class="big">${esc(p.tomadas)}<small> / ${esc(p.total)} sesiones</small></div><div class="bar"><i style="width:${pc}%"></i></div>
+<div style="color:var(--mut);font-size:13px">${pc}% del paquete usado · restantes ${esc(p.restantes)}${p.porActivar?' · '+esc(p.porActivar)+' plan(es) pagado(s) por activar':''}</div>
+<div class="st"><div><small>Inicio</small><b>${esc(fF(p.inicio))}</b></div><div><small>Vence</small><b>${esc(fF(p.vence))}</b></div><div><small>Días restantes</small><b>${p.dias==null?'—':esc(Math.max(0,p.dias))}</b></div><div><small>Semanas extendidas</small><b>${esc(p.ext||0)}</b></div></div>
+<p style="color:var(--mut);font-size:12.5px;margin:12px 0 0">Hasta que empiece la agenda, el conteo muestra las sesiones tomadas antes de la versión 4.</p>`);
+if(ROL==='A')html(`<h2>Uso interno (solo administrador)</h2><div class="read" style="margin-top:8px"><p><b>Valor:</b> ${money(p.valor)} · <b>Pago:</b> ${esc(p.pago==='PAGADO'?'pagado':p.pago==='ABONO'?'abono '+money(p.abono)+' (saldo '+money(p.valor-p.abono)+')':'pendiente')} · <b>Fecha de pago:</b> ${esc(fF(p.fPago))} · <b>Método:</b> ${esc(p.metodo?p.metodo+(p.cuenta?' · cuenta de '+p.cuenta:''):'—')}</p>${p.nota?`<p style="color:var(--mut);font-size:13px">${esc(p.nota)}</p>`:''}</div>`)}
 else{
 const pk=p.paquetes||[];let ci=0;pk.forEach((x,i)=>{if(x.ses.length)ci=i});const cp=pk[ci]||{n:1,ses:[],total:p.total};
 const done=cp.ses.length,tot=cp.total,pc=tot?Math.min(100,Math.round(done/tot*100)):null;
@@ -339,7 +363,7 @@ html(`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span 
 <div style="color:var(--mut);font-size:13px">Paquete ${cp.n} (actual)${pc==null?'':' · '+pc+'% completado'}${tot&&done>=tot?' · ✔ paquete completo':''}</div>
 <div class="st"><div><small>Esta semana</small><b>${ent(lun,dom)}</b></div><div><small>Semana pasada</small><b>${ent(lun0,dom0)}</b></div><div><small>Última sesión</small><b>${ult}</b></div><div><small>Vence</small><b>${p.vence?(/^\d{4}-/.test(p.vence)?fd(p.vence):p.vence):'—'}</b></div></div>
 <div class="wk">${sem}</div>${prev}`);
-if(ROL==='A')html(`<h2>Uso interno</h2><div class="read" style="margin-top:8px"><p>Esta información <b>no</b> debe ir en la versión para familias.</p><p><b>Valor del plan:</b> ${p.valor!=null?'$'+Number(p.valor).toLocaleString('es-CO'):'—'} · <b>Nota de pago:</b> ${p.nota||'—'}</p></div>`)}}
+if(ROL==='A')html(`<h2>Uso interno</h2><div class="read" style="margin-top:8px"><p>Esta información <b>no</b> debe ir en la versión para familias.</p><p><b>Valor del plan:</b> ${p.valor!=null?'$'+Number(p.valor).toLocaleString('es-CO'):'—'} · <b>Nota de pago:</b> ${esc(p.nota||'—')}</p></div>`)}}
 if(!vac&&T('ant')){sec('Antropometría');line('Peso',[S('Peso (kg)','peso')],{d:1,c:0,u:'kg'});line('Talla',[S('Talla (m)','talla')],{d:2,c:0,u:'m'});line('IMC',[S('IMC','imc')],{d:1,c:0,u:''})}
 if(!vac&&T('sal')){sec('Altura de salto');
 line('Salto sin contramovimiento (SJ)',[S('SJ (cm)','sj')],up);line('Salto con contramovimiento (CMJ)',[S('CMJ (cm)','cmj')],up);line('Salto con brazos (ABK)',[S('ABK (cm)','abk')],up);line('Salto horizontal',[S('Salto horizontal (cm)','sh')],up);
@@ -380,7 +404,7 @@ function vista(v){$('lg').style.display=v==='lg'?'grid':'none';$('wl').style.dis
 function idleReset(){clearTimeout(idleT);if(!TOKEN)return;idleT=setTimeout(()=>salir('Sesión cerrada por inactividad. Ingresa de nuevo.'),IDLE*60000)}
 function idleInit(){if(idleOn)return;idleOn=true;['click','keydown','touchstart','mousemove','scroll'].forEach(ev=>document.addEventListener(ev,idleReset,{passive:true}))}
 function salir(msg,noServer){const t=TOKEN;if(t&&!noServer){try{google.script.run.withFailureHandler(()=>{}).PL_logout(t)}catch(e){}}
-TOKEN=null;ROL=null;RES=null;D=[];PERF=null;QAC='';MSGAC=null;cerrarModal();$('anav').style.display='none';clearTimeout(idleT);document.body.classList.remove('dep');vista('lg');setModo(MODO);$('lge').textContent=msg||'';$('pw').value='';$('cd').value='';$('dc').value='';$('dc').style.display='none';$('pn').value='';$('pn').style.display='none';$('lgb').disabled=false;$('em').value=''}
+TOKEN=null;ROL=null;RES=null;D=[];PERF=null;QAC='';MSGAC=null;PLD=null;PSEL='';PQ='';PQD='';MSGPL=null;AJ=null;MSGAJ=null;cerrarModal();$('anav').style.display='none';clearTimeout(idleT);document.body.classList.remove('dep');vista('lg');setModo(MODO);$('lge').textContent=msg||'';$('pw').value='';$('cd').value='';$('dc').value='';$('dc').style.display='none';$('pn').value='';$('pn').style.display='none';$('lgb').disabled=false;$('em').value=''}
 function pantalla(login,msg){if(login)salir(msg,true);else vista('app')}
 const TIT={A:'ADMINISTRADOR',N:'ANALISTA DE RENDIMIENTO',P:'PREPARADOR FÍSICO',D:'POWER PEAK PROJECT SYSTEM'};
 const AYU={A:'Ingresa con tu correo y tu contraseña. Si aún no tienes cuenta con correo, deja el correo vacío y usa la contraseña anterior.',N:'Ingresa con tu correo y tu contraseña. Si aún no tienes cuenta con correo, deja el correo vacío y usa la contraseña anterior.',P:'Preparadores: usa el código que te entregó el administrador.',D:'Deportistas: usa el código personal que te entregó Power Peak.'};
@@ -418,16 +442,22 @@ function avatar(r){const ini=(r.nombre||'?').split(/\s+/).filter(Boolean).slice(
 function pintar(r){RES=r;const b=$('wlb');const cab=`<div class="lg2">${LOGO}</div><h3>POWER PEAK PERFORMANCE SYSTEM</h3>`;
  const salida='<a href="#" class="out" id="wout">Salir</a>';let x;
  if(r.estado==='activo'){
-  const pc=r.total?Math.min(100,Math.round(r.tomadas/r.total*100)):0;
+  const pc=r.total?Math.min(100,Math.round(r.tomadas/r.total*100)):0,dd=r.dias==null?'':r.dias<=0?' (hoy)':r.dias===1?' (mañana)':' (en '+r.dias+' días)';
   x=`${cab}${avatar(r)}<h3 style="margin-top:4px">BIENVENIDO</h3><h1>${esc(r.nombre)}</h1>
-  <div class="cd"><div class="k"><span>Plan actual</span><b>${esc(r.plan||'—')}</b></div><div class="k"><span>Tipo de plan</span><b>${esc(r.tipoPlan||'—')}</b></div>
+  <div class="cd"><div class="k"><span>Tipo de plan</span><b>${esc(r.tipoPlan||'—')}</b></div>
   <div class="k"><span>Frecuencia</span><b>${r.freq?esc(r.freq)+(r.freq>1?' sesiones':' sesión')+' por semana':'—'}</b></div>
-  <div class="k"><span>Paquete</span><b>${esc(r.paquete)}</b></div></div>
+  <div class="k"><span>Inicio</span><b>${esc(fF(r.inicio))}</b></div>
+  <div class="k"><span>Vence</span><b>${esc(fF(r.vence)+dd)}</b></div></div>
   <div class="cd"><div class="big2">${esc(r.tomadas)}<small> / ${r.total?esc(r.total):'—'} sesiones tomadas</small></div>
   <div class="pb"><i style="width:${pc}%"></i></div>
-  <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--mut)"><span>Sesiones restantes: <b style="color:#fff">${r.restantes==null?'—':esc(r.restantes)}</b></span><span>${r.total?pc+'% completado':''}</span></div></div>
+  <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--mut)"><span>Sesiones restantes: <b style="color:#fff">${r.restantes==null?'—':esc(r.restantes)}</b></span><span>${r.total?pc+'% usado':''}</span></div></div>
+  ${r.ext?`<div class="infob">Tu plan se extendió ${esc(r.ext)} ${r.ext>1?'semanas':'semana'}: ya está incluido en la fecha de vencimiento.</div>`:''}
+  ${r.porActivar?`<div class="infob">Tienes ${r.porActivar>1?esc(r.porActivar)+' planes ya pagados que se activarán':'1 plan ya pagado que se activará'} cuando termine el actual.</div>`:''}
   ${r.pagoPend?`<div class="warn">Tienes un pago pendiente. Cuando puedas, escríbenos para ponerlo al día. <a href="${waOk(r.wa)}" target="_blank" rel="noopener" style="color:#ffd27a">Escribir por WhatsApp</a></div>`:''}
   <button class="btn" id="wgo" type="button">CONSULTAR INFORME DE RENDIMIENTO</button>${r.hayEval?'':'<div style="margin-top:10px;font-size:12px;color:var(--mut)">Aún no tienes evaluaciones registradas; tu informe se llenará con la primera.</div>'}${salida}`;
+ }else if(r.estado==='pendiente'){
+  x=`${cab}${avatar(r)}<h1>${esc(r.nombre)}</h1><div class="msg">Tu pago ya está registrado. En cuanto el equipo active tu plan podrás ver tu informe de rendimiento.</div>
+  <a class="btn wa" href="${waOk(r.wa)}" target="_blank" rel="noopener">ESCRIBIRNOS POR WHATSAPP</a>${salida}`;
  }else if(r.estado==='inactivo'){
   x=`${cab}${avatar(r)}<h1>${esc(r.nombre)}</h1><div class="msg">Actualmente tu plan está inactivo. No tienes acceso a tu histórico ni a tu análisis de rendimiento. Renueva tu plan para desbloquear todas las métricas de Power Peak Performance System.</div>
   <a class="btn wa" href="${waOk(r.wa)}" target="_blank" rel="noopener">RENOVAR MI PLAN</a>${salida}`;
@@ -483,9 +513,11 @@ $('selq').oninput=e=>opcionesSel(e.target.value);
 
 /* ===== v4: menú del administrador ===== */
 let PERF=null,QAC='',MSGAC=null;
-function verVista(v){$('vrep').style.display=v==='rep'?'':'none';$('vacc').style.display=v==='acc'?'':'none';
+const VISTAS={rep:'vrep',acc:'vacc',pla:'vpla',aju:'vaju'};
+function verVista(v){Object.keys(VISTAS).forEach(k=>{$(VISTAS[k]).style.display=k===v?'':'none'});
  document.querySelector('.sw').style.visibility=v==='rep'?'':'hidden';
- document.querySelectorAll('#anav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='acc')cargarPerfiles()}
+ document.querySelectorAll('#anav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+ if(v==='acc')cargarPerfiles();if(v==='pla'){MSGPL=null;cargarPlanes()}if(v==='aju'){MSGAJ=null;cargarAjustes()}if(v!=='rep')window.scrollTo(0,0)}
 $('anav').onclick=e=>{const b=e.target.closest('button[data-v]');if(b&&ROL==='A')verVista(b.dataset.v)};
 function srv(fn,...a){return new Promise((ok,ko)=>{google.script.run.withSuccessHandler(ok).withFailureHandler(e=>{if(!errSesion(e))ko(e)})[fn](TOKEN,...a)})}
 
@@ -504,7 +536,7 @@ function listaPerfiles(){
  const filaC=c=>`<div class="prow"><div><b>${esc(c.n)}</b>${c.yo?' <small style="display:inline;color:var(--lb)">(tú)</small>':''}<small>${esc(c.correo)} · <b style="color:#fff">${c.rol==='A'?'Administrador':'Analista'}</b> · ${c.activo?'<span class="pon">activa</span>':'<span class="poff">desactivada</span>'}${c.clave?'':' · <span style="color:#ffd27a">aún no pone su contraseña</span>'}</small></div>
   <div class="acts"><button type="button" class="b2 acc" data-act="editar" data-t="C" data-id="${esc(c.id)}">Editar</button><button type="button" class="b2" data-act="codigo" data-t="C" data-id="${esc(c.id)}">Enviar código</button>${c.yo?'':`<button type="button" class="b2 ${c.activo?'bad':'ok'}" data-act="toggle" data-t="C" data-id="${esc(c.id)}">${c.activo?'Desactivar':'Activar'}</button>`}</div></div>`;
  const fila=(t,x,extra)=>`<div class="prow"><div><b>${esc(x.n)}</b><small>Código <b style="color:#fff">${esc(x.cod||'—')}</b>${x.clave?' + clave':''} · ${x.activo?'<span class="pon">acceso activo</span>':'<span class="poff">acceso desactivado</span>'}${extra}</small></div>
-  <div class="acts"><button type="button" class="b2 acc" data-act="editar" data-t="${t}" data-id="${esc(x.id)}">Editar</button><button type="button" class="b2" data-act="codigo" data-t="${t}" data-id="${esc(x.id)}">Código nuevo</button><button type="button" class="b2 ${x.activo?'bad':'ok'}" data-act="toggle" data-t="${t}" data-id="${esc(x.id)}">${x.activo?'Desactivar':'Activar'}</button></div></div>`;
+  <div class="acts"><button type="button" class="b2 acc" data-act="editar" data-t="${t}" data-id="${esc(x.id)}">Editar</button>${t==='D'?`<button type="button" class="b2" data-act="planes" data-t="D" data-id="${esc(x.id)}">Planes</button>`:''}<button type="button" class="b2" data-act="codigo" data-t="${t}" data-id="${esc(x.id)}">Código nuevo</button><button type="button" class="b2 ${x.activo?'bad':'ok'}" data-act="toggle" data-t="${t}" data-id="${esc(x.id)}">${x.activo?'Desactivar':'Activar'}</button></div></div>`;
  $('acl').innerHTML=`<div class="card"><h2 style="margin:0 0 4px;font-size:14px">Deportistas (${ds.length})</h2>${ds.map(d=>fila('D',d,` · ${esc(d.id)}${d.doc?' · doc. '+esc(d.doc):''} · PF ${esc(prepNombre(d.pf))}`)).join('')||'<p class="pempty">Sin resultados.</p>'}</div>
  <div class="card"><h2 style="margin:0 0 4px;font-size:14px">Preparadores (${ps.length})</h2>${ps.map(p=>fila('P',p,` · ${esc(p.id)} · nombre corto ${esc(p.corto)}`)).join('')||'<p class="pempty">Sin resultados.</p>'}</div>
  <div class="card"><h2 style="margin:0 0 4px;font-size:14px">Administradores y analistas (${cs.length})</h2><small style="color:var(--mut);display:block;margin-bottom:4px">Ingresan con correo y contraseña. Al crear una cuenta le llega un código al correo para poner su contraseña.</small>${cs.map(filaC).join('')||'<p class="pempty">Aún no hay cuentas con correo.</p>'}</div>`}
@@ -518,6 +550,7 @@ $('vacc').onclick=e=>{const b=e.target.closest('[data-act]');if(!b||ROL!=='A'||!
   if(act==='toggle'){if(x.activo&&!confirm('¿Desactivar la cuenta de '+x.n+'?\n\nNo podrá ingresar hasta que la actives de nuevo.'))return;
    b.disabled=true;srv('PL_cuentaAccion',id,'toggle').then(r=>{avisoAc(r.ok?`Cuenta de <b>${esc(x.n)}</b> ${r.activo?'activada':'desactivada'}.`:esc(r.msg),!r.ok);cargarPerfiles()}).catch(er=>{avisoAc(esc(er.message),true);pintarPerfiles()})}
   return}
+ if(act==='planes'){PSEL=id;PQD='';verVista('pla');return}
  if(act==='nuevo')return formPerfil(t,null);
  if(!x)return;
  if(act==='editar')return formPerfil(t,x);
@@ -570,5 +603,150 @@ function formCuenta(x){const nuevo=!x;
   srv('PL_cuentaGuardar',nuevo?'':x.id,f).then(r=>{if(!r.ok){btn.disabled=false;$('me').textContent=r.msg;return}
    cerrarModal();avisoAc((r.nuevo?`Cuenta creada para <b>${esc(r.n)}</b>.`:`Cambios guardados para <b>${esc(r.n)}</b>.`)+(r.enviado?` Se envió un código a <b>${esc(r.correo)}</b> para poner su contraseña.`:''));cargarPerfiles()})
   .catch(er=>{btn.disabled=false;$('me').textContent='Error: '+er.message})}}
+/* ===== v4 Fase 2: Planes y pagos (solo administrador; el servidor vuelve a revisar todo) ===== */
+const TIPO={PERSO:'Personalizado',SEMI:'Semipersonalizado'};
+let PLD=null,PSEL='',PFIL='act',PQ='',PQD='',MSGPL=null,AJ=null,MSGAJ=null;
+const money=n=>'$'+Math.round(+n||0).toLocaleString('es-CO');
+const fF=s=>{if(!s||!/^\d{4}-\d{2}-\d{2}$/.test(s))return'—';const[y,m,d]=s.split('-');return `${+d} ${MES[m-1]} ${y}`};
+const addD=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d+n)).toISOString().slice(0,10)};
+const difD=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+const planNom=p=>(TIPO[p.tipo]||p.tipo)+' · '+p.freq+(p.freq>1?' sesiones':' sesión')+' por semana';
+const PEST={ACTIVO:['ACTIVO','b-ok'],POR_ACTIVAR:['POR ACTIVAR','b-a'],FINALIZADO:['FINALIZADO','b-off'],VENCIDO:['VENCIDO','b-bad'],ANULADO:['ANULADO','b-off']};
+const pBadge=p=>{const e=PEST[p.est]||[p.est,'b-off'];return `<span class="badge ${e[1]}">${esc(e[0])}</span>`};
+const pagoB=p=>p.est==='ANULADO'?'':p.pago==='PAGADO'?'<span class="badge b-ok">PAGADO</span>':p.pago==='ABONO'?`<span class="badge b-warn">ABONO ${money(p.abono)}</span>`:'<span class="badge b-bad">PAGO PENDIENTE</span>';
+const kv=(k,v)=>`<div class="kv"><span>${k}</span><b>${v}</b></div>`;
+const depDe=id=>(PLD&&PLD.dep||[]).find(x=>x.id===id);
+const planesDe=id=>PLD.planes.filter(p=>p.dep===id);
+const planAct=id=>PLD.planes.find(p=>p.dep===id&&p.est==='ACTIVO');
+const pagoTxt=p=>p.pago==='PAGADO'?'Pagado':p.pago==='ABONO'?'Abono '+money(p.abono)+' · saldo '+money(p.valor-p.abono):'Pendiente (sin abono)';
+const metTxt=p=>p.metodo?p.metodo+(p.cuenta?' · cuenta de '+p.cuenta:''):'—';
+function estadoDepPl(id){const ps=planesDe(id);if(planAct(id))return'activo';if(ps.some(p=>p.est==='POR_ACTIVAR'))return'por activar';return ps.some(p=>p.est!=='ANULADO')?'inactivo':'sin planes'}
+function avisoPl(h,bad){MSGPL={h,bad:!!bad}}
+function cargarPlanes(){if(!PLD)$('vpla').innerHTML='<div class="card"><p class="pempty">Cargando planes…</p></div>';
+ srv('PL_planesListar').then(r=>{PLD=r;if(!PSEL||!depDe(PSEL))PSEL=(r.dep.slice().sort((a,b)=>a.n.localeCompare(b.n,'es'))[0]||{}).id||'';pintarPlanes()})
+ .catch(e=>{$('vpla').innerHTML=`<div class="card"><div class="pmsg bad">No se pudieron cargar los planes: ${esc(e.message)}</div></div>`})}
+function pintarPlanes(){const P=PLD.planes,hoy=PLD.hoy,act=P.filter(p=>p.est==='ACTIVO'),cola=P.filter(p=>p.est==='POR_ACTIVAR');
+ const pend=P.filter(p=>(p.est==='ACTIVO'||p.est==='POR_ACTIVAR')&&p.pago!=='PAGADO').length,ven=act.filter(p=>p.vence&&p.vence<=addD(hoy,7)).length;
+ $('vpla').innerHTML=`<div class="card"><div class="acch"><h2>PLANES Y PAGOS</h2><div class="acts"><button type="button" class="b2 acc" data-pl="nuevo">+ Registrar pago</button></div></div>
+ <div class="sum"><div><small>Planes activos</small><b>${act.length}</b></div><div><small>Por activar</small><b style="color:var(--lb)">${cola.length}</b></div><div><small>Con pago pendiente</small><b style="color:#ffb454">${pend}</b></div><div><small>Vencen en 7 días</small><b>${ven}</b></div></div>
+ ${MSGPL?`<div class="pmsg${MSGPL.bad?' bad':''}">${MSGPL.h}</div>`:''}</div>
+ <div class="card"><h2 class="h2s">Lista de planes</h2><div class="fchips">${[['act','Activos'],['pac','Por activar'],['ven','Vencidos'],['pen','Pago pendiente'],['tod','Todos']].map(([k,t])=>`<button type="button" class="fchip${PFIL===k?' on':''}" data-pl="fil" data-k="${k}">${t}</button>`).join('')}</div>
+ <input id="q_pl" class="inp2" type="search" placeholder="Filtrar por deportista o código" autocomplete="off" value="${esc(PQ)}"><div id="pll"></div></div>
+ <div class="card" id="plperf"><h2 class="h2s">Planes de un deportista</h2><input id="q_pd" class="inp2" type="search" placeholder="Buscar deportista por nombre o código" autocomplete="off" value="${esc(PQD)}"><select id="sel_pd" class="inp2" style="margin-top:6px" aria-label="Deportista"></select><div id="pld"></div></div>`;
+ listaPl();selPd()}
+const FILTROS={act:p=>p.est==='ACTIVO',pac:p=>p.est==='POR_ACTIVAR',ven:p=>p.est==='VENCIDO',pen:p=>p.est!=='ANULADO'&&p.pago!=='PAGADO',tod:()=>true};
+function listaPl(){const hoy=PLD.hoy;
+ let L=PLD.planes.filter(FILTROS[PFIL]||FILTROS.tod).map(p=>({p,d:depDe(p.dep)||{n:p.dep,cod:''}}));
+ L.sort((a,b)=>PFIL==='act'?(a.p.vence||'').localeCompare(b.p.vence||''):b.p.id.localeCompare(a.p.id));
+ L=buscar(L,PQ,x=>x.d.n+' '+x.d.cod);
+ const fila=({p,d})=>{const dr=p.vence?difD(hoy,p.vence):null;
+  const fechas=p.est==='POR_ACTIVAR'||!p.ini?'pagado el '+fF(p.fPago):fF(p.ini)+' → '+fF(p.vence)+(p.est==='ACTIVO'&&dr!=null?' ('+(dr>=0?'quedan '+dr+' días':'vencido')+')':'');
+  return `<div class="prow"><div><b>${esc(d.n)}</b><small>${esc(planNom(p))} · ${esc(fechas)} · ${money(p.valor)}</small><div class="plh bdg" style="margin:6px 0 0">${pBadge(p)}${pagoB(p)}</div></div>
+  <div class="acts"><button type="button" class="b2 acc" data-pl="ver" data-dep="${esc(p.dep)}">Ver</button></div></div>`};
+ $('pll').innerHTML=L.length?L.slice(0,150).map(fila).join('')+(L.length>150?`<p class="pempty">Se muestran 150 de ${L.length}. Usa el filtro.</p>`:''):'<p class="pempty">No hay planes en esta lista.</p>'}
+function selPd(){const L=buscar(PLD.dep.slice().sort((a,b)=>a.n.localeCompare(b.n,'es')),PQD,d=>d.n+' '+d.cod),s=$('sel_pd');
+ if(!L.length){s.innerHTML='<option value="">Sin resultados</option>';s.disabled=true;$('pld').innerHTML='<p class="pempty">Sin resultados. Prueba con el inicio del nombre o del apellido.</p>';return}
+ s.disabled=false;s.innerHTML=L.map(d=>{const n=planesDe(d.id).filter(p=>p.est==='POR_ACTIVAR').length;return `<option value="${esc(d.id)}">${esc(d.n)}${n?' · '+n+' por activar':''}</option>`}).join('');
+ if(!L.some(d=>d.id===PSEL))PSEL=L[0].id;s.value=PSEL;perfilPl()}
+function perfilPl(){const d=depDe(PSEL);if(!d){$('pld').innerHTML='';return}const hoy=PLD.hoy,ps=planesDe(d.id),pa=planAct(d.id);
+ let cur='<p class="pempty" style="text-align:left">Sin plan activo.</p>';
+ if(pa){const dr=pa.vence?difD(hoy,pa.vence):null;
+  cur=`<div class="pk2"><div class="plh"><b>${esc(planNom(pa))}</b><span class="bdg">${pBadge(pa)}${pagoB(pa)}</span></div>
+  ${kv('Valor',money(pa.valor))}${kv('Pago',esc(pagoTxt(pa)))}${kv('Fecha de pago',fF(pa.fPago))}${kv('Método',esc(metTxt(pa)))}
+  ${kv('Inicio',fF(pa.ini))}${kv('Vence',fF(pa.vence)+(dr!=null?' ('+(dr>=0?'quedan '+dr+' días':'vencido')+')':''))}${kv('Sesiones',pa.tomadas+' de '+pa.total+' tomadas')}
+  ${pa.ext?kv('Semanas extendidas',pa.ext):''}${pa.nota?`<small class="hint2">${esc(pa.nota)}</small>`:''}
+  <div class="plac"><button type="button" class="b2 acc" data-pl="ext" data-id="${esc(pa.id)}" data-n="1">Extender +1 semana</button><button type="button" class="b2 acc" data-pl="ext" data-id="${esc(pa.id)}" data-n="2">Extender +2 semanas</button>${pa.pago!=='PAGADO'?`<button type="button" class="b2 ok" data-pl="saldo" data-id="${esc(pa.id)}">Registrar pago del saldo</button>`:''}</div></div>`}
+ const q=ps.filter(p=>p.est==='POR_ACTIVAR').map(p=>`<div class="pk2"><div class="plh"><b>${esc(planNom(p))}</b><span class="bdg">${pBadge(p)}${pagoB(p)}</span></div>
+  ${kv('Valor',money(p.valor))}${kv('Pago',esc(pagoTxt(p)))}${kv('Fecha de pago',fF(p.fPago))}${kv('Método',esc(metTxt(p)))}${p.nota?`<small class="hint2">${esc(p.nota)}</small>`:''}
+  <div class="plac"><button type="button" class="b2 ok" data-pl="activar" data-id="${esc(p.id)}"${pa?' disabled':''}>Activar plan</button>${p.pago!=='PAGADO'?`<button type="button" class="b2" data-pl="saldo" data-id="${esc(p.id)}">${p.pago==='PENDIENTE'?'Registrar el pago':'Registrar pago del saldo'}</button>`:''}<button type="button" class="b2 bad" data-pl="anular" data-id="${esc(p.id)}">Anular</button></div>
+  ${pa?`<small class="hint2">Se activa cuando termine el plan actual (vence el ${fF(pa.vence)}).</small>`:p.pago==='PENDIENTE'?'<small class="hint2 w">Para activarlo, registra primero el pago o un abono.</small>':''}</div>`).join('');
+ const hist=ps.filter(p=>p.est!=='ACTIVO'&&p.est!=='POR_ACTIVAR').sort((a,b)=>b.id.localeCompare(a.id)).map(p=>`<tr><td>${esc(planNom(p))}</td><td>${p.ini?fF(p.ini)+' → '+fF(p.vence):'—'}</td><td>${p.tomadas} de ${p.total}</td><td>${money(p.valor)}</td><td>${pagoB(p)||'—'}</td><td>${pBadge(p)}</td></tr><tr><td colspan="6" style="white-space:normal;color:var(--mut);font-size:12px;padding-top:0">${esc(p.id)} · pagado ${fF(p.fPago)} · ${esc(metTxt(p))}${p.nota?' · '+esc(p.nota):''}</td></tr>`).join('');
+ $('pld').innerHTML=`<div style="margin-top:12px"><b style="font-size:16px">${esc(d.n)}</b><small class="hint2">Código ${esc(d.cod||'—')} · ${esc(d.id)} · plan ${estadoDepPl(d.id)}${d.activo?'':' · <span class="poff">acceso desactivado</span>'}</small></div>
+ <div class="lbl">Plan actual</div>${cur}
+ <div class="lbl">Pagados por activar (acumulados)</div>${q||'<p class="pempty" style="text-align:left">Ninguno.</p>'}
+ <div class="lbl">Historial de planes</div>${hist?`<div class="tb"><table class="tpl"><thead><tr><th>Plan</th><th>Vigencia</th><th>Sesiones</th><th>Valor</th><th>Pago</th><th>Estado</th></tr></thead><tbody>${hist}</tbody></table></div>`:'<p class="pempty" style="text-align:left">Sin planes anteriores.</p>'}
+ <div class="plac"><button type="button" class="b2 acc" data-pl="nuevo" data-dep="${esc(d.id)}">+ Registrar pago para ${esc(d.n.split(' ')[0])}</button></div>`}
+$('vpla').oninput=e=>{if(e.target.id==='q_pl'){PQ=e.target.value;listaPl()}else if(e.target.id==='q_pd'){PQD=e.target.value;selPd()}};
+$('vpla').onchange=e=>{if(e.target.id==='sel_pd'){PSEL=e.target.value;perfilPl()}};
+$('vpla').onclick=e=>{const b=e.target.closest('[data-pl]');if(!b||ROL!=='A'||!PLD||b.disabled)return;const a=b.dataset.pl,p=PLD.planes.find(x=>x.id===b.dataset.id);
+ if(a==='nuevo')return formPago(b.dataset.dep||PSEL);
+ if(a==='fil'){PFIL=b.dataset.k;document.querySelectorAll('#vpla .fchip').forEach(x=>x.classList.toggle('on',x===b));return listaPl()}
+ if(a==='ver'){PSEL=b.dataset.dep;PQD='';$('q_pd').value='';selPd();$('plperf').scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(!p)return;
+ if(a==='activar')return formActivar(p);if(a==='ext')return formMotivo('ext',p,+b.dataset.n);if(a==='anular')return formMotivo('anu',p);if(a==='saldo')return formSaldo(p)};
+// tras cada acción: mensaje arriba y se recarga desde la hoja
+function trasAccion(r){if(!r.ok){$('f_ok').disabled=false;$('me').textContent=r.msg;return}cerrarModal();avisoPl(esc(r.msg));cargarPlanes();window.scrollTo(0,0)}
+function enviar(fn,...a){const btn=$('f_ok');btn.disabled=true;$('me').textContent='';srv(fn,...a).then(trasAccion).catch(er=>{btn.disabled=false;$('me').textContent='Error: '+er.message})}
+const ctaOpts=()=>PLD.cuentas.map(c=>`<option>${esc(c)}</option>`).join('');
+function formPago(dep){const T=PLD.tarifas,hoy=PLD.hoy;
+ if(!PLD.dep.length)return abrirModal('<h2>Registrar pago</h2><p class="rule">Aún no hay deportistas. Créalos en Perfiles y accesos.</p><div class="mbt"><button type="button" class="b2" id="f_x">Cerrar</button></div>'),$('f_x').onclick=cerrarModal;
+ abrirModal(`<h2>Registrar pago</h2>
+ <label for="np_q">Deportista</label><input id="np_q" type="search" placeholder="Buscar por nombre o código" autocomplete="off"><select id="np_dep" style="margin-top:6px" aria-label="Deportista elegido"></select>
+ <div class="fg"><div><label for="np_tipo">Tipo de plan</label><select id="np_tipo"><option value="PERSO">Personalizado</option><option value="SEMI">Semipersonalizado</option></select></div>
+ <div><label for="np_freq">Sesiones por semana</label><select id="np_freq"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></div>
+ <div><label for="np_valor">Valor del plan (pesos)</label><input id="np_valor" type="text" inputmode="numeric" maxlength="13" autocomplete="off"><small class="hint2" id="np_sug"></small></div>
+ <div><label for="np_fpago">Fecha de pago</label><input id="np_fpago" type="date" max="${hoy}" min="${addD(hoy,-365)}" value="${hoy}"></div>
+ <div><label for="np_pago">Estado del pago</label><select id="np_pago"><option value="PAGADO">Pagado completo</option><option value="ABONO">Abono (queda saldo)</option><option value="PENDIENTE">Pendiente (sin abono)</option></select></div>
+ <div id="np_ab" style="display:none"><label for="np_abono">Valor abonado</label><input id="np_abono" type="text" inputmode="numeric" maxlength="13" autocomplete="off"></div>
+ <div id="np_mw"><label for="np_met">Método de pago</label><select id="np_met"><option>Transferencia</option><option>Efectivo</option></select></div>
+ <div id="np_cw"><label for="np_cta">Cuenta donde llegó</label><select id="np_cta">${ctaOpts()}</select></div></div>
+ <label for="np_nota">Nota (opcional)</label><input id="np_nota" type="text" maxlength="200" placeholder="Ej.: comprobante enviado por WhatsApp" autocomplete="off">
+ <p class="rule" id="np_res"></p><div id="np_actw"></div>
+ <div id="me"></div><div class="mbt"><button type="button" class="b2" id="f_x">Cancelar</button><button type="button" class="b2 acc" id="f_ok">Registrar pago</button></div>`);
+ const deps=PLD.dep.slice().sort((a,b)=>a.n.localeCompare(b.n,'es'));
+ const opts=q=>{const L=buscar(deps,q,d=>d.n+' '+d.cod),s=$('np_dep'),cur=s.value||dep;s.innerHTML=L.length?L.map(d=>`<option value="${esc(d.id)}">${esc(d.n)}${d.cod?' · '+esc(d.cod):''}</option>`).join(''):'<option value="">Sin resultados</option>';if(L.some(d=>d.id===cur))s.value=cur;actw()};
+ const sug=()=>{const v=T[$('np_tipo').value][+$('np_freq').value]||0,f=+$('np_freq').value;$('np_valor').value=v?v.toLocaleString('es-CO'):'';
+  $('np_sug').textContent=v?'Tarifa: '+money(v)+' · puedes cambiarlo':'Sin tarifa en Ajustes: escribe el valor.';$('np_sug').className='hint2'+(v?'':' w');
+  $('np_res').innerHTML=`Paquete de <b>${f*4} sesiones</b> (4 semanas × ${f}). Vigencia: 30 días desde la activación.`};
+ const pagoV=()=>{const v=$('np_pago').value;$('np_ab').style.display=v==='ABONO'?'':'none';$('np_mw').style.display=v==='PENDIENTE'?'none':'';$('np_cw').style.display=v!=='PENDIENTE'&&$('np_met').value==='Transferencia'?'':'none';actw()};
+ function actw(){const id=$('np_dep').value,pa=id&&planAct(id),w=$('np_actw');if(!id){w.innerHTML='';return}
+  if(pa){w.innerHTML=`<p class="rule">Tiene un plan activo hasta el <b>${fF(pa.vence)}</b>: el nuevo queda <b>por activar</b> (acumulado) y lo activas cuando ese termine.</p>`;return}
+  if($('np_pago').value==='PENDIENTE'){w.innerHTML='<p class="rule">Con pago pendiente sin abono el plan queda <b>por activar</b>. Lo activas cuando registres el pago o un abono.</p>';return}
+  if(!$('np_act'))w.innerHTML=`<label class="ck"><input type="checkbox" id="np_act" checked> Activar el plan de una vez</label><div id="np_iw"><label for="np_ini">Fecha de inicio (vence 30 días después)</label><input id="np_ini" type="date" min="${addD(hoy,-7)}" max="${addD(hoy,30)}" value="${hoy}"></div>`,$('np_act').onchange=e=>{$('np_iw').style.display=e.target.checked?'':'none'}}
+ $('np_q').oninput=e=>opts(e.target.value);$('np_dep').onchange=actw;$('np_tipo').onchange=sug;$('np_freq').onchange=sug;$('np_pago').onchange=pagoV;$('np_met').onchange=pagoV;
+ opts('');$('np_dep').value=dep&&deps.some(d=>d.id===dep)?dep:deps[0].id;sug();pagoV();
+ $('f_x').onclick=cerrarModal;
+ $('f_ok').onclick=()=>{const g=i=>$(i)?$(i).value:'';if(!g('np_dep')){$('me').textContent='Elige el deportista.';return}
+  const act=$('np_act');enviar('PL_planRegistrar',{dep:g('np_dep'),tipo:g('np_tipo'),freq:+g('np_freq'),valor:g('np_valor'),pago:g('np_pago'),abono:g('np_abono'),fPago:g('np_fpago'),
+   metodo:g('np_met'),cuenta:g('np_cta'),nota:g('np_nota'),activar:!!(act&&act.checked),ini:g('np_ini')})}}
+function formActivar(p){const hoy=PLD.hoy,d=depDe(p.dep)||{n:''};
+ abrirModal(`<h2>Activar plan</h2><small style="color:var(--mut)">${esc(d.n)} · ${esc(planNom(p))}</small>
+ <div class="fg"><div><label for="ac_ini">Fecha de inicio</label><input id="ac_ini" type="date" min="${addD(hoy,-7)}" max="${addD(hoy,30)}" value="${hoy}"></div><div><label for="ac_fin">Vence (30 días)</label><input id="ac_fin" type="text" disabled value="${fF(addD(hoy,30))}"></div></div>
+ <p class="rule">La fecha de inicio puede ser desde hace 7 días hasta dentro de 30. Desde el inicio, el deportista tiene 30 días para usar sus sesiones. Si necesita más tiempo, puedes extender 1 o 2 semanas.</p>
+ <div id="me"></div><div class="mbt"><button type="button" class="b2" id="f_x">Volver</button><button type="button" class="b2 ok" id="f_ok">Activar</button></div>`);
+ $('ac_ini').oninput=e=>{$('ac_fin').value=/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)?fF(addD(e.target.value,30)):'—'};
+ $('f_x').onclick=cerrarModal;$('f_ok').onclick=()=>enviar('PL_planActivar',p.id,$('ac_ini').value)}
+function formMotivo(k,p,n){const d=depDe(p.dep)||{n:''},ext=k==='ext';
+ abrirModal(`<h2>${ext?'Extender vigencia +'+n+(n>1?' semanas':' semana'):'Anular plan por activar'}</h2><small style="color:var(--mut)">${esc(d.n)} · ${esc(planNom(p))}</small>
+ <p class="rule" style="font-size:14px">${ext?`Se suman ${n*7} días: el plan vencerá el <b>${fF(addD(p.vence,n*7))}</b> (hoy vence el ${fF(p.vence)}).`:'El plan queda ANULADO en el historial. Úsalo solo si el pago se registró por error o se devolvió el dinero.'}</p>
+ <label for="mt">Motivo (obligatorio)</label><textarea id="mt" maxlength="200" placeholder="${ext?'Ej.: incapacidad médica, viaje con la selección':'Ej.: pago registrado dos veces'}"></textarea>
+ <div id="me"></div><div class="mbt"><button type="button" class="b2" id="f_x">Volver</button><button type="button" class="b2 ${ext?'acc':'bad'}" id="f_ok">${ext?'Extender':'Anular plan'}</button></div>`);
+ $('mt').focus();$('f_x').onclick=cerrarModal;
+ $('f_ok').onclick=()=>{const m=$('mt').value.trim();if(m.length<5){$('me').textContent='Escribe el motivo (mínimo 5 letras).';return}ext?enviar('PL_planExtender',p.id,n,m):enviar('PL_planAnular',p.id,m)}}
+function formSaldo(p){const d=depDe(p.dep)||{n:''},falta=p.valor-(p.pago==='ABONO'?p.abono:0);
+ abrirModal(`<h2>${p.pago==='PENDIENTE'?'Registrar el pago':'Registrar pago del saldo'}</h2><small style="color:var(--mut)">${esc(d.n)} · ${esc(planNom(p))}</small>
+ <p class="rule" style="font-size:14px">Se registra el pago de <b>${money(falta)}</b> y el plan queda <b>PAGADO</b>.</p>
+ <div class="fg"><div><label for="sl_met">Método de pago</label><select id="sl_met"><option>Transferencia</option><option>Efectivo</option></select></div><div id="sl_cw"><label for="sl_cta">Cuenta donde llegó</label><select id="sl_cta">${ctaOpts()}</select></div></div>
+ <div id="me"></div><div class="mbt"><button type="button" class="b2" id="f_x">Volver</button><button type="button" class="b2 ok" id="f_ok">Registrar pago</button></div>`);
+ $('sl_met').onchange=e=>{$('sl_cw').style.display=e.target.value==='Transferencia'?'':'none'};
+ $('f_x').onclick=cerrarModal;$('f_ok').onclick=()=>enviar('PL_planSaldo',p.id,$('sl_met').value,$('sl_cta').value)}
+
+/* ===== v4 Fase 2: Ajustes (tarifas y cuentas de transferencia) ===== */
+function cargarAjustes(){if(!AJ)$('vaju').innerHTML='<div class="card"><p class="pempty">Cargando ajustes…</p></div>';
+ srv('PL_ajustesLeer').then(r=>{AJ=r;pintarAjustes()}).catch(e=>{$('vaju').innerHTML=`<div class="card"><div class="pmsg bad">No se pudieron cargar los ajustes: ${esc(e.message)}</div></div>`})}
+function pintarAjustes(){const t=AJ.tarifas;
+ $('vaju').innerHTML=`<div class="card"><h2 class="h2s">TARIFAS POR TIPO DE PLAN</h2><p class="rule" style="margin:4px 0 10px;color:var(--mut);font-size:13px">Valor del paquete de 4 semanas. Se propone al registrar un pago (allí se puede cambiar). Deja vacía una tarifa que no uses.</p>
+ <div class="tb"><table class="tpl"><thead><tr><th>Plan</th><th>1 por semana</th><th>2 por semana</th><th>3 por semana</th></tr></thead><tbody>${['PERSO','SEMI'].map(tp=>`<tr><td>${TIPO[tp]}</td>${[1,2,3].map(f=>`<td><input class="tin" id="tf_${tp}${f}" inputmode="numeric" maxlength="13" value="${t[tp][f]?t[tp][f].toLocaleString('es-CO'):''}" aria-label="${TIPO[tp]} ${f} por semana"></td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ <div class="plac"><button type="button" class="b2 acc" data-aj="tar">Guardar tarifas</button></div>${MSGAJ&&MSGAJ.k==='t'?`<div class="pmsg${MSGAJ.bad?' bad':''}">${MSGAJ.h}</div>`:''}</div>
+ <div class="card"><h2 class="h2s">CUENTAS DE DESTINO DE TRANSFERENCIAS</h2>${AJ.cuentas.map(c=>`<div class="prow"><b>${esc(c)}</b><div class="acts"><button type="button" class="b2 bad" data-aj="del" data-n="${esc(c)}">Quitar</button></div></div>`).join('')||'<p class="pempty">No hay cuentas.</p>'}
+ <label for="nc" style="display:block;font-size:12px;color:var(--mut);margin:12px 0 5px">Nueva cuenta (titular)</label><input id="nc" class="inp2" type="text" maxlength="40" placeholder="Ej.: Juan José" autocomplete="off">
+ <div class="plac"><button type="button" class="b2 acc" data-aj="add">+ Agregar cuenta</button></div>${MSGAJ&&MSGAJ.k==='c'?`<div class="pmsg${MSGAJ.bad?' bad':''}">${MSGAJ.h}</div>`:''}
+ <p class="rule" style="color:var(--mut);font-size:12px;margin-top:12px">Quitar una cuenta no cambia los pagos anteriores: la conservan.</p></div>`}
+$('vaju').onclick=e=>{const b=e.target.closest('[data-aj]');if(!b||ROL!=='A'||!AJ||b.disabled)return;const a=b.dataset.aj;
+ const fin=k=>r=>{MSGAJ={k,h:esc(r.ok?(k==='t'?'Tarifas guardadas.':a==='add'?'Cuenta agregada.':'Cuenta quitada.'):r.msg),bad:!r.ok};if(r.ok&&r.tarifas)AJ.tarifas=r.tarifas;if(r.ok&&r.cuentas)AJ.cuentas=r.cuentas;if(PLD&&r.ok){if(r.tarifas)PLD.tarifas=r.tarifas;if(r.cuentas)PLD.cuentas=r.cuentas}pintarAjustes()};
+ const err=k=>er=>{MSGAJ={k,h:esc(er.message),bad:true};pintarAjustes()};
+ if(a==='tar'){const t={};['PERSO','SEMI'].forEach(tp=>[1,2,3].forEach(f=>{t[tp+f]=$('tf_'+tp+f).value}));b.disabled=true;srv('PL_tarifasGuardar',t).then(fin('t')).catch(err('t'))}
+ if(a==='add'){const n=$('nc').value.trim();if(!n)return;b.disabled=true;srv('PL_cuentaDestino','add',n).then(fin('c')).catch(err('c'))}
+ if(a==='del'){if(!confirm('¿Quitar la cuenta de '+b.dataset.n+'?\n\nYa no aparecerá al registrar pagos. Los pagos anteriores la conservan.'))return;b.disabled=true;srv('PL_cuentaDestino','del',b.dataset.n).then(fin('c')).catch(err('c'))}};
 setModo('A');
 </script></body></html>
