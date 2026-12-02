@@ -176,6 +176,18 @@ body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;bac
 .agc.on{background:var(--acc);border-color:var(--acc);box-shadow:0 0 8px rgba(47,123,255,.5);color:#fff}
 #wl .btn.sec2{background:transparent;border:1px solid var(--acc);color:#cfe0ff;box-shadow:none}
 @media print{#vage{display:none!important}}
+/* Fase 4: estado del plan, avisos y asistencia */
+.cnt .cbig{font:700 34px ui-monospace,Menlo,monospace;margin-top:6px}.cnt .cbig small{font-size:15px;color:var(--mut);font-weight:400;font-family:system-ui,sans-serif}
+.cpb{display:flex;height:12px;border-radius:99px;background:#121826;border:1px solid var(--line);overflow:hidden;margin:10px 0 6px}.cpb i{display:block;height:100%}.cpb .a{background:#2f7bff}.cpb .r{background:#2f7bff55}
+.cleg{display:flex;gap:14px;font-size:12px;color:var(--mut);flex-wrap:wrap}.cleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.cnt .st{text-align:left}.cnt .st b{font-size:22px}
+.cexp{margin-top:12px;text-align:left;font-size:13px;color:#c9d3e3}.cexp summary{cursor:pointer;color:var(--lb);font-weight:700}.cexp dt{font-weight:700;margin-top:8px;color:#fff}.cexp dd{margin:2px 0 0;color:var(--mut);line-height:1.45}
+.pwarn{margin-top:8px;background:rgba(255,176,32,.1);border:1px solid rgba(255,176,32,.45);color:#ffd27a;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.45;text-align:left}
+.palert{border:1px solid rgba(255,90,82,.5);background:rgba(255,90,82,.07);border-radius:12px;padding:12px;margin-top:10px;text-align:left}
+.palert .ant{font-size:13.5px}
+.ckl{display:flex!important;gap:8px;align-items:center;font-size:14px;color:var(--txt);margin-top:10px;cursor:pointer}.ckl input{width:auto!important;margin:0;min-height:0;accent-color:#2f7bff}
+#wl .vtx{width:100%;box-sizing:border-box;min-height:96px;margin-top:10px;background:#0b0e14;color:#fff;border:1px solid #26324a;border-radius:10px;padding:10px 12px;font:15px system-ui,sans-serif}
+.ases .aacts .b2{min-height:36px}
 </style></head><body>
 <div id="lg"><form id="lgf" autocomplete="off" onsubmit="return false"><div id="lgl"></div><h1 id="lgh1">ANALISTA DE RENDIMIENTO</h1><h2 id="lgh2">POWER PEAK PROJECT SYSTEM</h2>
 <div id="lgt"><button type="button" data-r="A" class="on" onclick="setModo('A')">ADMINISTRADOR</button><button type="button" data-r="N" onclick="setModo('N')">ANALISTA</button><button type="button" data-r="D" onclick="setModo('D')">DEPORTISTA</button><button type="button" data-r="P" onclick="setModo('P')">PREPARADOR</button></div>
@@ -376,13 +388,15 @@ html(cr?`<h2>Estabilidad de los resultados</h2><div class="bd">Con todas las eva
 }
 if(T('plan')){sec('Estado del plan · paquete actual');const p=d.plan;
 if(!p){html(`<h2>Sin plan registrado</h2><div class="read" style="margin-top:8px"><p>Este deportista no tiene planes en PLANES Y PAGOS${ROL==='A'?' (regístralo desde el menú PLANES Y PAGOS)':''}. Si tiene planes y no aparecen aquí, revisa que su nombre en Perfiles y accesos sea igual al de BASE DE DATOS.</p></div>`)}
+else if(p.v4&&p.oculto){html(`<h2>Estado del plan</h2><div class="read" style="margin-top:8px"><p>No tienes permiso para ver el estado del plan de los deportistas. Si lo necesitas, pídeselo al administrador.</p></div>`)}
 else if(p.v4){const pc=p.total?Math.min(100,Math.round(p.tomadas/p.total*100)):0,e=PEST[p.estado]||[p.estado,'b-off'];
 html(`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="badge ${e[1]}">${esc(e[0])}</span>${p.pagoPend?'<span class="badge b-warn">PAGO PENDIENTE</span>':''}<span style="color:var(--mut);font-size:13px">${esc(d.n)}</span></div>
 <h2 style="margin-top:14px">${esc(p.tipo||'Plan')}${p.freq?' · '+esc(p.freq)+(p.freq>1?' sesiones':' sesión')+' por semana':''}</h2>
-<div class="big">${esc(p.tomadas)}<small> / ${esc(p.total)} sesiones</small></div><div class="bar"><i style="width:${pc}%"></i></div>
-<div style="color:var(--mut);font-size:13px">${pc}% del paquete usado · restantes ${esc(p.restantes)}${p.porActivar?' · '+esc(p.porActivar)+' plan(es) pagado(s) por activar':''}</div>
+${p.cnt?cntHTML(p.cnt,false)+(p.porActivar?`<div style="color:var(--mut);font-size:13px;margin-top:6px">${esc(p.porActivar)} plan(es) pagado(s) por activar</div>`:''):`<div class="big">${esc(p.tomadas)}<small> / ${esc(p.total)} sesiones</small></div><div class="bar"><i style="width:${pc}%"></i></div>
+<div style="color:var(--mut);font-size:13px">${pc}% del paquete usado · restantes ${esc(p.restantes)}${p.porActivar?' · '+esc(p.porActivar)+' plan(es) pagado(s) por activar':''}</div>`}
 <div class="st"><div><small>Inicio</small><b>${esc(fF(p.inicio))}</b></div><div><small>Vence</small><b>${esc(fF(p.vence))}</b></div><div><small>Días restantes</small><b>${p.dias==null?'—':esc(Math.max(0,p.dias))}</b></div><div><small>Semanas extendidas</small><b>${esc(p.ext||0)}</b></div></div>
-<p style="color:var(--mut);font-size:12.5px;margin:12px 0 0">Tomadas = sesiones descontadas (asistidas + inasistencias no devueltas, más las tomadas antes de la versión 4). Reservadas: ${esc(p.reservadas||0)}. Restantes = total − tomadas − reservadas.</p>`);
+${p.cnt?'':`<p style="color:var(--mut);font-size:12.5px;margin:12px 0 0">Tomadas = sesiones descontadas (asistidas + inasistencias no devueltas, más las tomadas antes de la versión 4). Reservadas: ${esc(p.reservadas||0)}. Restantes = total − tomadas − reservadas.</p>`}`);
+if(ROL==='P'&&p.pago)html(`<h2>Pago (permiso del administrador)</h2><div class="read" style="margin-top:8px"><p><b>Pago:</b> ${esc(p.pago==='PAGADO'?'pagado':p.pago==='ABONO'?'abono '+money(p.abono)+' (saldo '+money(p.valor-p.abono)+')':'pendiente')} · <b>Fecha de pago:</b> ${esc(fF(p.fPago))}</p></div>`);
 if(ROL==='A')html(`<h2>Uso interno (solo administrador)</h2><div class="read" style="margin-top:8px"><p><b>Valor:</b> ${money(p.valor)} · <b>Pago:</b> ${esc(p.pago==='PAGADO'?'pagado':p.pago==='ABONO'?'abono '+money(p.abono)+' (saldo '+money(p.valor-p.abono)+')':'pendiente')} · <b>Fecha de pago:</b> ${esc(fF(p.fPago))} · <b>Método:</b> ${esc(p.metodo?p.metodo+(p.cuenta?' · cuenta de '+p.cuenta:''):'—')}</p>${p.nota?`<p style="color:var(--mut);font-size:13px">${esc(p.nota)}</p>`:''}</div>`)}
 else{
 const pk=p.paquetes||[];let ci=0;pk.forEach((x,i)=>{if(x.ses.length)ci=i});const cp=pk[ci]||{n:1,ses:[],total:p.total};
@@ -478,6 +492,12 @@ function verInforme(){document.body.classList.add('dep');$('home').style.display
 function waOk(u){return typeof u==='string'&&u.indexOf('https:'+'/'+'/wa.me/')===0?u:'#'}
 function avatar(r){const ini=(r.nombre||'?').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
  const f=r.foto&&String(r.foto).indexOf('https:'+'/'+'/')===0?r.foto:'';return f?`<div class="av" style="background-image:url('${esc(f)}')"></div>`:`<div class="av">${esc(ini)}</div>`}
+// Plan vencido con sesiones sin usar: el deportista explica por qué (Fase 4)
+function vencHTML(v){if(!v)return'';const n=v.sinUsar,ses=n===1?'1 sesión':n+' sesiones';
+ if(v.estado==='RECHAZADA')return `<div class="warn"><b>Revisamos tu solicitud.</b> Tu plan venció el ${esc(fF(v.vence))} con ${ses} sin usar y esta vez no fue posible ampliar la vigencia.${v.respuesta?`<br>Respuesta del administrador: “${esc(v.respuesta)}”`:''}</div>`;
+ const form=`<textarea id="wvt" class="vtx" maxlength="500" placeholder="Ej.: estuve incapacitado dos semanas por una lesión">${esc(v.texto||'')}</textarea><div id="wvm" style="font-size:13px;margin-top:6px;color:#ffb4b0"></div><button class="btn" id="wvs" type="button">${v.estado==='PENDIENTE'?'GUARDAR CAMBIOS':'ENVIAR EXPLICACIÓN'}</button>`;
+ if(v.estado==='PENDIENTE')return `<div class="infob"><b>Tu explicación está en revisión.</b> El administrador de Power Peak la revisará y, si la razón es válida, te ampliará la vigencia 1 o 2 semanas para que uses ${n===1?'tu sesión pendiente':'tus '+n+' sesiones pendientes'}.<br>Lo que escribiste: “${esc(v.texto)}”<details style="margin-top:8px"><summary style="cursor:pointer">Corregir mi explicación</summary>${form}</details></div>`;
+ return `<div class="warn"><b>Tu plan venció el ${esc(fF(v.vence))} y te ${n===1?'quedó 1 sesión sin usar':'quedaron '+n+' sesiones sin usar'}.</b> ¿Por qué no alcanzaste a usarlas? Si tuviste una razón válida (por ejemplo, una incapacidad médica o un viaje con tu selección), cuéntanos. El administrador de Power Peak puede ampliarte la vigencia 1 o 2 semanas. Puedes escribir hasta el ${esc(fF(v.hasta))}.${form}</div>`}
 function pintar(r){RES=r;const b=$('wlb');const cab=`<div class="lg2">${LOGO}</div><h3>POWER PEAK PERFORMANCE SYSTEM</h3>`;
  const salida='<a href="#" class="out" id="wout">Salir</a>';let x;
  if(r.estado==='activo'){
@@ -487,24 +507,26 @@ function pintar(r){RES=r;const b=$('wlb');const cab=`<div class="lg2">${LOGO}</d
   <div class="k"><span>Frecuencia</span><b>${r.freq?esc(r.freq)+(r.freq>1?' sesiones':' sesión')+' por semana':'—'}</b></div>
   <div class="k"><span>Inicio</span><b>${esc(fF(r.inicio))}</b></div>
   <div class="k"><span>Vence</span><b>${esc(fF(r.vence)+dd)}</b></div></div>
-  <div class="cd"><div class="big2">${esc(r.tomadas)}<small> / ${r.total?esc(r.total):'—'} sesiones tomadas</small></div>
+  <div class="cd">${r.cnt?cntHTML(r.cnt,true):`<div class="big2">${esc(r.tomadas)}<small> / ${r.total?esc(r.total):'—'} sesiones tomadas</small></div>
   <div class="pb"><i style="width:${pc}%"></i></div>
-  <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--mut)"><span>Reservadas: <b style="color:#fff">${esc(r.reservadas||0)}</b> · Restantes: <b style="color:#fff">${r.restantes==null?'—':esc(r.restantes)}</b></span><span>${r.total?pc+'% usado':''}</span></div></div>
+  <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--mut)"><span>Reservadas: <b style="color:#fff">${esc(r.reservadas||0)}</b> · Restantes: <b style="color:#fff">${r.restantes==null?'—':esc(r.restantes)}</b></span><span>${r.total?pc+'% usado':''}</span></div>`}</div>
   ${r.ext?`<div class="infob">Tu plan se extendió ${esc(r.ext)} ${r.ext>1?'semanas':'semana'}: ya está incluido en la fecha de vencimiento.</div>`:''}
   ${r.porActivar?`<div class="infob">Tienes ${r.porActivar>1?esc(r.porActivar)+' planes ya pagados que se activarán':'1 plan ya pagado que se activará'} cuando termine el actual.</div>`:''}
   ${r.pagoPend?`<div class="warn">Tienes un pago pendiente. Cuando puedas, escríbenos para ponerlo al día. <a href="${waOk(r.wa)}" target="_blank" rel="noopener" style="color:#ffd27a">Escribir por WhatsApp</a></div>`:''}
   <button class="btn" id="wgo" type="button">CONSULTAR INFORME DE RENDIMIENTO</button><button class="btn sec2" id="wag" type="button">AGENDAR SESIÓN</button><div class="cd agz" id="wmis"><p class="pempty">Cargando tus sesiones…</p></div>${r.hayEval?'':'<div style="margin-top:10px;font-size:12px;color:var(--mut)">Aún no tienes evaluaciones registradas; tu informe se llenará con la primera.</div>'}${salida}`;
  }else if(r.estado==='pendiente'){
-  x=`${cab}${avatar(r)}<h1>${esc(r.nombre)}</h1><div class="msg">Tu pago ya está registrado. En cuanto el equipo active tu plan podrás ver tu informe de rendimiento.</div>
+  x=`${cab}${avatar(r)}<h1>${esc(r.nombre)}</h1><div class="msg">Tu pago ya está registrado. En cuanto el equipo active tu plan podrás ver tu informe de rendimiento.</div>${vencHTML(r.vencido)}
   <a class="btn wa" href="${waOk(r.wa)}" target="_blank" rel="noopener">ESCRIBIRNOS POR WHATSAPP</a>${salida}`;
  }else if(r.estado==='inactivo'){
-  x=`${cab}${avatar(r)}<h1>${esc(r.nombre)}</h1><div class="msg">Actualmente tu plan está inactivo. No tienes acceso a tu histórico ni a tu análisis de rendimiento. Renueva tu plan para desbloquear todas las métricas de Power Peak Performance System.</div>
+  x=`${cab}${avatar(r)}<h1>${esc(r.nombre)}</h1><div class="msg">Actualmente tu plan está inactivo. No tienes acceso a tu histórico ni a tu análisis de rendimiento. Renueva tu plan para desbloquear todas las métricas de Power Peak Performance System.</div>${vencHTML(r.vencido)}
   <a class="btn wa" href="${waOk(r.wa)}" target="_blank" rel="noopener">RENOVAR MI PLAN</a>${salida}`;
  }else{
   x=`${cab}${avatar(r)}<h1>${esc(r.nombre||'Deportista')}</h1><div class="msg">${r.estado==='sinplan'?'No encontramos un plan registrado a tu nombre.':'Tu código es válido, pero no encontramos tu registro en el sistema.'} Escríbenos y lo revisamos contigo.</div>
   <a class="btn wa" href="${waOk(r.wa)}" target="_blank" rel="noopener">ESCRIBIRNOS POR WHATSAPP</a>${salida}`;
  }
- b.innerHTML=x;const g=$('wgo');if(g)g.onclick=verInforme;const ga=$('wag');if(ga){ga.onclick=()=>{AGW=0;AGMSG=null;verAgendar()};cargarAgD(pintarMis)}$('wout').onclick=e=>{e.preventDefault();salir('')};vista('wl')}
+ b.innerHTML=x;const vs=$('wvs');if(vs)vs.onclick=()=>{const t=$('wvt').value.trim();if(t.length<10){$('wvm').textContent='Cuéntanos la razón con un poco más de detalle (mínimo 10 letras).';return}
+  vs.disabled=true;$('wvm').textContent='';srv('PL_solicitarExtension',t).then(q=>{if(!q.ok){vs.disabled=false;$('wvm').textContent=q.msg;return}resumen()}).catch(er=>{vs.disabled=false;$('wvm').textContent='Error de conexión: '+er.message})};
+ const g=$('wgo');if(g)g.onclick=verInforme;const ga=$('wag');if(ga){ga.onclick=()=>{AGW=0;AGMSG=null;verAgendar()};cargarAgD(pintarMis)}$('wout').onclick=e=>{e.preventDefault();salir('')};vista('wl')}
 function resumen(){
  document.body.classList.remove('dep');$('home').style.display='none';$('homesep').style.display='none';
  google.script.run.withSuccessHandler(pintar).withFailureHandler(err=>{if(errSesion(err))return;salir('No se pudo cargar tu información: '+err.message,true)}).PL_getResumen(TOKEN)}
@@ -578,7 +600,7 @@ function listaPerfiles(){
  const fila=(t,x,extra)=>`<div class="prow"><div><b>${esc(x.n)}</b><small>Código <b style="color:#fff">${esc(x.cod||'—')}</b>${x.clave?' + clave':''} · ${x.activo?'<span class="pon">acceso activo</span>':'<span class="poff">acceso desactivado</span>'}${extra}</small></div>
   <div class="acts"><button type="button" class="b2 acc" data-act="editar" data-t="${t}" data-id="${esc(x.id)}">Editar</button>${t==='D'?`<button type="button" class="b2" data-act="planes" data-t="D" data-id="${esc(x.id)}">Planes</button>`:''}<button type="button" class="b2" data-act="codigo" data-t="${t}" data-id="${esc(x.id)}">Código nuevo</button><button type="button" class="b2 ${x.activo?'bad':'ok'}" data-act="toggle" data-t="${t}" data-id="${esc(x.id)}">${x.activo?'Desactivar':'Activar'}</button></div></div>`;
  $('acl').innerHTML=`<div class="card"><h2 style="margin:0 0 4px;font-size:14px">Deportistas (${ds.length})</h2>${ds.map(d=>fila('D',d,` · ${esc(d.id)}${d.doc?' · doc. '+esc(d.doc):''} · PF ${esc(prepNombre(d.pf))}`)).join('')||'<p class="pempty">Sin resultados.</p>'}</div>
- <div class="card"><h2 style="margin:0 0 4px;font-size:14px">Preparadores (${ps.length})</h2>${ps.map(p=>fila('P',p,` · ${esc(p.id)} · nombre corto ${esc(p.corto)} · ${p.correo?'calendario: '+esc(p.correo):'<span style="color:#ffd27a">sin correo para el calendario</span>'}`)).join('')||'<p class="pempty">Sin resultados.</p>'}</div>
+ <div class="card"><h2 style="margin:0 0 4px;font-size:14px">Preparadores (${ps.length})</h2>${ps.map(p=>fila('P',p,` · ${esc(p.id)} · nombre corto ${esc(p.corto)} · ${p.verPlan?'ve el estado del plan':'<span style="color:#ffd27a">no ve el estado del plan</span>'}${p.verPagos?' · <b style="color:#ffd27a">ve pagos</b>':''} · ${p.correo?'calendario: '+esc(p.correo):'<span style="color:#ffd27a">sin correo para el calendario</span>'}`)).join('')||'<p class="pempty">Sin resultados.</p>'}</div>
  <div class="card"><h2 style="margin:0 0 4px;font-size:14px">Administradores y analistas (${cs.length})</h2><small style="color:var(--mut);display:block;margin-bottom:4px">Ingresan con correo y contraseña. Al crear una cuenta le llega un código al correo para poner su contraseña.</small>${cs.map(filaC).join('')||'<p class="pempty">Aún no hay cuentas con correo.</p>'}</div>`}
 function avisoAc(h,bad){MSGAC={h,bad:!!bad}}
 $('vacc').oninput=e=>{if(e.target.id==='q_ac'){QAC=e.target.value;listaPerfiles()}};
@@ -611,7 +633,8 @@ function formPerfil(t,x){const D_=t==='D',nuevo=!x;
  <label for="f_n">Nombre completo</label><input id="f_n" type="text" maxlength="80" value="${esc(x?x.n:'')}" autocomplete="off">
  <div class="fg">${D_?`<div><label for="f_doc">Documento (opcional)</label><input id="f_doc" type="text" inputmode="numeric" maxlength="15" value="${esc(x?x.doc:'')}" autocomplete="off"></div>
   <div><label for="f_pf">Preparador habitual</label><select id="f_pf"><option value="">— Sin asignar —</option>${preps.map(p=>`<option value="${esc(p.id)}"${x&&x.pf===p.id?' selected':''}>${esc(p.n)}</option>`).join('')}</select></div>`
- :`<div><label for="f_corto">Nombre corto (ej.: Leo)</label><input id="f_corto" type="text" maxlength="20" value="${esc(x?x.corto:'')}" autocomplete="off"></div><div><label for="f_correo">Correo para Google Calendar (opcional)</label><input id="f_correo" type="email" maxlength="120" value="${esc(x?x.correo||'':'')}" autocomplete="off" spellcheck="false"></div>`}
+ :`<div><label for="f_corto">Nombre corto (ej.: Leo)</label><input id="f_corto" type="text" maxlength="20" value="${esc(x?x.corto:'')}" autocomplete="off"></div><div><label for="f_correo">Correo para Google Calendar (opcional)</label><input id="f_correo" type="email" maxlength="120" value="${esc(x?x.correo||'':'')}" autocomplete="off" spellcheck="false"></div>
+  <div style="grid-column:1/-1"><label class="ckl"><input type="checkbox" id="f_vp"${!x||x.verPlan?' checked':''}> Puede ver el estado del plan de los deportistas (sesiones restantes, vencimiento)</label><label class="ckl"><input type="checkbox" id="f_vg"${x&&x.verPagos?' checked':''}> Puede ver los pagos (pagado, abono o pendiente y el saldo)</label></div>`}
  ${nuevo?'':`<div><label for="f_cod">Código de ingreso</label><input id="f_cod" type="text" maxlength="20" value="${esc(x.cod)}" autocapitalize="characters" spellcheck="false" autocomplete="off"></div>
   <div><label for="f_est">Acceso</label><select id="f_est"><option value="1"${x.activo?' selected':''}>Activo</option><option value="0"${x.activo?'':' selected'}>Desactivado</option></select></div>`}
  <div><label for="f_pa">Clave (además del código)</label><select id="f_pa"><option value="keep">${x&&x.clave?'Mantener la actual':'Sin clave'}</option><option value="set">${x&&x.clave?'Cambiar clave':'Poner clave'}</option>${x&&x.clave?'<option value="del">Quitar clave</option>':''}</select></div>
@@ -622,7 +645,7 @@ function formPerfil(t,x){const D_=t==='D',nuevo=!x;
  $('f_x').onclick=cerrarModal;
  $('f_ok').onclick=()=>{const v=k=>{const el=$(k);return el?el.value:null};
   const f={n:v('f_n'),pinAcc:v('f_pa'),pin:v('f_pin')};
-  if(D_){f.doc=v('f_doc');f.pf=v('f_pf')}else{f.corto=v('f_corto');f.correo=v('f_correo')}
+  if(D_){f.doc=v('f_doc');f.pf=v('f_pf')}else{f.corto=v('f_corto');f.correo=v('f_correo');f.verPlan=$('f_vp').checked;f.verPagos=$('f_vg').checked}
   if(!nuevo){f.cod=v('f_cod');f.activo=v('f_est')==='1'}
   if(f.pinAcc==='set'&&!/^\d{4,8}$/.test(String(f.pin||'').trim())){$('me').textContent='La clave debe tener de 4 a 8 números.';return}
   const btn=$('f_ok');btn.disabled=true;$('me').textContent='';
@@ -655,6 +678,21 @@ const PEST={ACTIVO:['ACTIVO','b-ok'],POR_ACTIVAR:['POR ACTIVAR','b-a'],FINALIZAD
 const pBadge=p=>{const e=PEST[p.est]||[p.est,'b-off'];return `<span class="badge ${e[1]}">${esc(e[0])}</span>`};
 const pagoB=p=>p.est==='ANULADO'?'':p.pago==='PAGADO'?'<span class="badge b-ok">PAGADO</span>':p.pago==='ABONO'?`<span class="badge b-warn">ABONO ${money(p.abono)}</span>`:'<span class="badge b-bad">PAGO PENDIENTE</span>';
 const kv=(k,v)=>`<div class="kv"><span>${k}</span><b>${v}</b></div>`;
+// Estado del plan (Fase 4): los 6 cuadros de la especificación. c = { total, desc, res, asis, canT, dev, rest, antes }
+function cntHTML(c,expl){if(!c)return'';const pa=c.total?Math.min(100,c.desc/c.total*100):0,pr=c.total?Math.min(100-pa,c.res/c.total*100):0;
+ const C=[['Reservadas',c.res],['Asistidas',c.asis],['Descontadas',c.desc],['Canceladas a tiempo',c.canT],['Devueltas por admin.',c.dev],['Restantes',c.rest]];
+ return `<div class="cnt"><div class="cbig">${esc(c.rest)}<small> de ${esc(c.total)} sesiones disponibles</small></div>
+ <div class="cpb"><i class="a" style="width:${pa}%"></i><i class="r" style="width:${pr}%"></i></div>
+ <div class="cleg"><span><i style="background:#2f7bff"></i>Descontadas</span><span><i style="background:#2f7bff55"></i>Reservadas</span></div>
+ <div class="st">${C.map(([k,v],i)=>`<div><small>${k}</small><b${i===5?' style="color:var(--lb)"':''}>${esc(v)}</b></div>`).join('')}</div>
+ ${c.antes?`<small class="hint2">Descontadas incluye ${esc(c.antes)} ${c.antes===1?'sesión tomada':'sesiones tomadas'} antes de la versión 4.</small>`:''}
+ ${expl?`<details class="cexp"><summary>¿Qué significa cada cuadro?</summary><dl>
+ <dt>Reservadas</dt><dd>Sesiones que ya agendaste y todavía no se han realizado. Mientras estén reservadas ocupan un lugar de tu paquete.</dd>
+ <dt>Asistidas</dt><dd>Sesiones a las que asististe, registradas por tu preparador.</dd>
+ <dt>Descontadas</dt><dd>Sesiones que ya se restaron de tu paquete: las asistidas más las inasistencias que no se cancelaron a tiempo.</dd>
+ <dt>Canceladas a tiempo</dt><dd>Sesiones que cancelaste con 12 horas o más de anticipación. No se descuentan y el cupo quedó libre.</dd>
+ <dt>Devueltas por admin.</dt><dd>Inasistencias que el administrador te devolvió por una causa justificada (por ejemplo, médica). Ya no se descuentan.</dd>
+ <dt>Restantes</dt><dd>Sesiones que todavía puedes agendar: total del paquete menos descontadas y reservadas.</dd></dl></details>`:''}</div>`}
 const depDe=id=>(PLD&&PLD.dep||[]).find(x=>x.id===id);
 const planesDe=id=>PLD.planes.filter(p=>p.dep===id);
 const planAct=id=>PLD.planes.find(p=>p.dep===id&&p.est==='ACTIVO');
@@ -665,11 +703,12 @@ function avisoPl(h,bad){MSGPL={h,bad:!!bad}}
 function cargarPlanes(){if(!PLD)$('vpla').innerHTML='<div class="card"><p class="pempty">Cargando planes…</p></div>';
  srv('PL_planesListar').then(r=>{PLD=r;if(!PSEL||!depDe(PSEL))PSEL=(r.dep.slice().sort((a,b)=>a.n.localeCompare(b.n,'es'))[0]||{}).id||'';pintarPlanes()})
  .catch(e=>{$('vpla').innerHTML=`<div class="card"><div class="pmsg bad">No se pudieron cargar los planes: ${esc(e.message)}</div></div>`})}
-function pintarPlanes(){const P=PLD.planes,hoy=PLD.hoy,act=P.filter(p=>p.est==='ACTIVO'),cola=P.filter(p=>p.est==='POR_ACTIVAR');
+function pintarPlanes(){const P=PLD.planes,hoy=PLD.hoy,AL=P.filter(p=>p.alerta),act=P.filter(p=>p.est==='ACTIVO'),cola=P.filter(p=>p.est==='POR_ACTIVAR');
  const pend=P.filter(p=>(p.est==='ACTIVO'||p.est==='POR_ACTIVAR')&&p.pago!=='PAGADO').length,ven=act.filter(p=>p.vence&&p.vence<=addD(hoy,7)).length;
  $('vpla').innerHTML=`<div class="card"><div class="acch"><h2>PLANES Y PAGOS</h2><div class="acts"><button type="button" class="b2 acc" data-pl="nuevo">+ Registrar pago</button></div></div>
  <div class="sum"><div><small>Planes activos</small><b>${act.length}</b></div><div><small>Por activar</small><b style="color:var(--lb)">${cola.length}</b></div><div><small>Con pago pendiente</small><b style="color:#ffb454">${pend}</b></div><div><small>Vencen en 7 días</small><b>${ven}</b></div></div>
  ${MSGPL?`<div class="pmsg${MSGPL.bad?' bad':''}">${MSGPL.h}</div>`:''}</div>
+ ${AL.length?`<div class="card"><h2 class="h2s" style="color:#ff8a84">ALERTAS · planes vencidos con sesiones sin usar (${AL.length})</h2><small class="hint2">El deportista puede explicar por qué no usó sus sesiones. Tú decides si reactivas el plan 1 o 2 semanas.</small>${AL.map(p=>{const d=depDe(p.dep)||{n:p.dep};return `<div class="prow"><div><b>${esc(d.n)}</b><small>${esc(planNom(p))} · venció el ${fF(p.vence)} · ${esc(p.cnt.porUsar)} sin usar</small><div class="plh bdg" style="margin:6px 0 0">${p.solEst==='PENDIENTE'?'<span class="badge b-warn">EXPLICACIÓN RECIBIDA</span>':'<span class="badge b-off">SIN EXPLICACIÓN AÚN</span>'}</div></div><div class="acts"><button type="button" class="b2 acc" data-pl="ver" data-dep="${esc(p.dep)}">Revisar</button></div></div>`}).join('')}</div>`:''}
  <div class="card"><h2 class="h2s">Lista de planes</h2><div class="fchips">${[['act','Activos'],['pac','Por activar'],['ven','Vencidos'],['pen','Pago pendiente'],['tod','Todos']].map(([k,t])=>`<button type="button" class="fchip${PFIL===k?' on':''}" data-pl="fil" data-k="${k}">${t}</button>`).join('')}</div>
  <input id="q_pl" class="inp2" type="search" placeholder="Filtrar por deportista o código" autocomplete="off" value="${esc(PQ)}"><div id="pll"></div></div>
  <div class="card" id="plperf"><h2 class="h2s">Planes de un deportista</h2><input id="q_pd" class="inp2" type="search" placeholder="Buscar deportista por nombre o código" autocomplete="off" value="${esc(PQD)}"><select id="sel_pd" class="inp2" style="margin-top:6px" aria-label="Deportista"></select><div id="pld"></div></div>`;
@@ -688,6 +727,28 @@ function selPd(){const L=buscar(PLD.dep.slice().sort((a,b)=>a.n.localeCompare(b.
  if(!L.length){s.innerHTML='<option value="">Sin resultados</option>';s.disabled=true;$('pld').innerHTML='<p class="pempty">Sin resultados. Prueba con el inicio del nombre o del apellido.</p>';return}
  s.disabled=false;s.innerHTML=L.map(d=>{const n=planesDe(d.id).filter(p=>p.est==='POR_ACTIVAR').length;return `<option value="${esc(d.id)}">${esc(d.n)}${n?' · '+n+' por activar':''}</option>`}).join('');
  if(!L.some(d=>d.id===PSEL))PSEL=L[0].id;s.value=PSEL;perfilPl()}
+// Fase 4: inasistencias de un plan (con "Devolver") y alerta de plan vencido con sesiones sin usar
+function inasHTML(id){const L=(PLD.inas||[]).filter(i=>i.plan===id);if(!L.length)return'';const pf=k=>((PLD.prep||[]).find(x=>x.id===k)||{n:k}).n;
+ return '<div class="lbl">Inasistencias de este plan</div>'+L.map(i=>`<div class="ases"><div class="ash"><b>${esc(aDia(i.ini.slice(0,10)))} · ${esc(aHL(+i.ini.slice(11,13)))}</b>${i.dev?'<span class="badge b-warn">DEVUELTA</span>':'<span class="badge b-bad">NO ASISTIÓ</span>'}</div><span class="hint2">${esc(i.id)} · con ${esc(pf(i.pf))}</span>${i.dev?`<span class="hint2">Motivo de la devolución: ${esc(i.devM)}</span>`:`<div class="aacts"><button type="button" class="b2 acc" data-pl="dev" data-ses="${esc(i.id)}">Devolver sesión (cortesía)</button></div>`}</div>`).join('')}
+function vencAdm(p){const c=p.cnt||{},n=c.porUsar;if(p.est!=='VENCIDO'||!(n>0))return'';const se=p.solEst;
+ return `<div class="palert"><b>${p.alerta?'⚠ ':''}Venció el ${fF(p.vence)} con ${n===1?'1 sesión':n+' sesiones'} sin usar.</b>
+ ${p.solTxt?`<div class="ant">Explicación del deportista${p.solFecha?' ('+esc(p.solFecha)+')':''}: “${esc(p.solTxt)}”</div>`:'<small class="hint2">El deportista aún no ha enviado una explicación.</small>'}
+ ${se==='ACEPTADA'||se==='RECHAZADA'?`<small class="hint2">Respuesta (${se==='ACEPTADA'?'se reactivó':'no se extendió'}): ${esc(p.solResp)}</small>`
+ :`<div class="plac"><button type="button" class="b2 ok" data-pl="venc" data-id="${esc(p.id)}" data-n="1">Reactivar +1 semana</button><button type="button" class="b2 ok" data-pl="venc" data-id="${esc(p.id)}" data-n="2">Reactivar +2 semanas</button><button type="button" class="b2 bad" data-pl="venc" data-id="${esc(p.id)}" data-n="no">No extender</button></div>`}</div>`}
+function formVencido(p,n){const d=depDe(p.dep)||{n:''},no=n==='no',sem=+n,hoy=PLD.hoy,base=p.vence>hoy?p.vence:hoy,k=p.cnt.porUsar;
+ abrirModal(`<h2>${no?'No extender el plan':'Reactivar plan +'+sem+(sem>1?' semanas':' semana')}</h2><small style="color:var(--mut)">${esc(d.n)} · ${esc(planNom(p))}</small>
+ <p class="rule" style="font-size:14px">${no?`Las ${k} sesiones sin usar se pierden. El deportista verá tu respuesta.`:`El plan vuelve a <b>ACTIVO</b> y vencerá el <b>${fF(addD(base,sem*7))}</b>. El deportista podrá agendar ${k===1?'su sesión pendiente':'sus '+k+' sesiones pendientes'}.`}</p>
+ ${p.solTxt?`<div class="ant">“${esc(p.solTxt)}”</div>`:''}
+ <label for="mt">${no?'Respuesta para el deportista':'Motivo'} (obligatorio, mínimo 5 letras)</label><textarea id="mt" maxlength="300" placeholder="${no?'Ej.: no hubo una causa justificada':'Ej.: incapacidad médica comprobada'}"></textarea>
+ <div id="me"></div><div class="mbt"><button type="button" class="b2" id="f_x">Volver</button><button type="button" class="b2 ${no?'bad':'ok'}" id="f_ok">${no?'No extender':'Reactivar'}</button></div>`);
+ $('mt').focus();$('f_x').onclick=cerrarModal;$('f_ok').onclick=()=>{const m=$('mt').value.trim();if(m.length<5){$('me').textContent='Escribe el motivo (mínimo 5 letras).';return}enviar('PL_planVencidoResolver',p.id,String(n),m)}}
+// Devolver una inasistencia (administrador). done(r) se llama si salió bien.
+function formDevolver(id,done){abrirModal(`<h2>Devolver sesión al deportista</h2><small style="color:var(--mut)">${esc(id)}</small><p class="rule" style="font-size:14px">La inasistencia <b>dejará de descontarse</b> del plan. Queda registrado quién lo hizo, cuándo y el motivo.</p>
+ <label for="mt">Motivo (obligatorio, mínimo 5 letras)</label><textarea id="mt" maxlength="300" placeholder="Ej.: justificación médica, petición de los padres"></textarea>
+ <div id="me"></div><div class="mbt"><button type="button" class="b2" id="f_x">Volver</button><button type="button" class="b2 acc" id="f_ok">Devolver sesión</button></div>`);
+ $('mt').focus();$('f_x').onclick=cerrarModal;
+ $('f_ok').onclick=()=>{const m=$('mt').value.trim(),b=$('f_ok');if(m.length<5){$('me').textContent='Escribe el motivo (mínimo 5 letras).';return}b.disabled=true;$('me').textContent='';
+  srv('PL_devolverSesion',id,m).then(r=>{if(!r.ok){b.disabled=false;$('me').textContent=r.msg;return}cerrarModal();done(r)}).catch(er=>{b.disabled=false;$('me').textContent='Error: '+er.message})}}
 function perfilPl(){const d=depDe(PSEL);if(!d){$('pld').innerHTML='';return}const hoy=PLD.hoy,ps=planesDe(d.id),pa=planAct(d.id);
  let cur='<p class="pempty" style="text-align:left">Sin plan activo.</p>';
  if(pa){const dr=pa.vence?difD(hoy,pa.vence):null;
@@ -695,7 +756,11 @@ function perfilPl(){const d=depDe(PSEL);if(!d){$('pld').innerHTML='';return}cons
   ${kv('Valor',money(pa.valor))}${kv('Pago',esc(pagoTxt(pa)))}${kv('Fecha de pago',fF(pa.fPago))}${kv('Método',esc(metTxt(pa)))}
   ${kv('Inicio',fF(pa.ini))}${kv('Vence',fF(pa.vence)+(dr!=null?' ('+(dr>=0?'quedan '+dr+' días':'vencido')+')':''))}${kv('Sesiones',pa.tomadas+' de '+pa.total+' tomadas')}
   ${pa.ext?kv('Semanas extendidas',pa.ext):''}${pa.nota?`<small class="hint2">${esc(pa.nota)}</small>`:''}
-  <div class="plac"><button type="button" class="b2 acc" data-pl="ext" data-id="${esc(pa.id)}" data-n="1">Extender +1 semana</button><button type="button" class="b2 acc" data-pl="ext" data-id="${esc(pa.id)}" data-n="2">Extender +2 semanas</button>${pa.pago!=='PAGADO'?`<button type="button" class="b2 ok" data-pl="saldo" data-id="${esc(pa.id)}">Registrar pago del saldo</button>`:''}</div></div>`}
+  <div class="plac"><button type="button" class="b2 acc" data-pl="ext" data-id="${esc(pa.id)}" data-n="1">Extender +1 semana</button><button type="button" class="b2 acc" data-pl="ext" data-id="${esc(pa.id)}" data-n="2">Extender +2 semanas</button>${pa.pago!=='PAGADO'?`<button type="button" class="b2 ok" data-pl="saldo" data-id="${esc(pa.id)}">Registrar pago del saldo</button>`:''}</div>${cntHTML(pa.cnt,false)}${inasHTML(pa.id)}</div>`}
+ const ul=pa?null:ps.filter(p=>p.est==='VENCIDO'||p.est==='FINALIZADO').sort((a,b)=>(b.vence||'').localeCompare(a.vence||''))[0];
+ if(ul)cur=`<p class="pempty" style="text-align:left">Sin plan activo. Este es su último plan:</p><div class="pk2"><div class="plh"><b>${esc(planNom(ul))}</b><span class="bdg">${pBadge(ul)}${pagoB(ul)}</span></div>${kv('Vigencia',fF(ul.ini)+' → '+fF(ul.vence))}${ul.ext?kv('Semanas extendidas',ul.ext):''}${vencAdm(ul)}${cntHTML(ul.cnt,false)}${inasHTML(ul.id)}</div>`;
+ const otras=ps.filter(p=>p.alerta&&p!==ul).map(p=>`<div class="pk2"><div class="plh"><b>${esc(planNom(p))}</b><span class="bdg">${pBadge(p)}</span></div>${vencAdm(p)}</div>`).join('');
+ if(otras)cur+='<div class="lbl">Planes vencidos por revisar</div>'+otras;
  const q=ps.filter(p=>p.est==='POR_ACTIVAR').map(p=>`<div class="pk2"><div class="plh"><b>${esc(planNom(p))}</b><span class="bdg">${pBadge(p)}${pagoB(p)}</span></div>
   ${kv('Valor',money(p.valor))}${kv('Pago',esc(pagoTxt(p)))}${kv('Fecha de pago',fF(p.fPago))}${kv('Método',esc(metTxt(p)))}${p.nota?`<small class="hint2">${esc(p.nota)}</small>`:''}
   <div class="plac"><button type="button" class="b2 ok" data-pl="activar" data-id="${esc(p.id)}"${pa?' disabled':''}>Activar plan</button>${p.pago!=='PAGADO'?`<button type="button" class="b2" data-pl="saldo" data-id="${esc(p.id)}">${p.pago==='PENDIENTE'?'Registrar el pago':'Registrar pago del saldo'}</button>`:''}<button type="button" class="b2 bad" data-pl="anular" data-id="${esc(p.id)}">Anular</button></div>
@@ -712,7 +777,9 @@ $('vpla').onclick=e=>{const b=e.target.closest('[data-pl]');if(!b||ROL!=='A'||!P
  if(a==='nuevo')return formPago(b.dataset.dep||PSEL);
  if(a==='fil'){PFIL=b.dataset.k;document.querySelectorAll('#vpla .fchip').forEach(x=>x.classList.toggle('on',x===b));return listaPl()}
  if(a==='ver'){PSEL=b.dataset.dep;PQD='';$('q_pd').value='';selPd();$('plperf').scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(a==='dev')return formDevolver(b.dataset.ses,r=>{avisoPl(esc(r.msg));cargarPlanes();window.scrollTo(0,0)});
  if(!p)return;
+ if(a==='venc')return formVencido(p,b.dataset.n);
  if(a==='activar')return formActivar(p);if(a==='ext')return formMotivo('ext',p,+b.dataset.n);if(a==='anular')return formMotivo('anu',p);if(a==='saldo')return formSaldo(p)};
 // tras cada acción: mensaje arriba y se recarga desde la hoja
 function trasAccion(r){if(!r.ok){$('f_ok').disabled=false;$('me').textContent=r.msg;return}cerrarModal();avisoPl(esc(r.msg));cargarPlanes();window.scrollTo(0,0)}
@@ -879,23 +946,51 @@ let AGS=null,AGL='',AGF='',AGV='lista',AGSUB='agenda',DISP=null,DRAFT=null,DMSG=
 const ESTA={reservada:['RESERVADA','b-a'],asistio:['ASISTIÓ','b-ok'],noasistio:['NO ASISTIÓ','b-bad'],cancelada:['CANCELADA','b-off']};
 const estB=a=>a.est==='noasistio'&&a.dev?'<span class="badge b-warn">DEVUELTA</span>':`<span class="badge ${(ESTA[a.est]||[0,'b-off'])[1]}">${esc((ESTA[a.est]||[a.est])[0])}</span>`;
 function cargarAgenda(){if(!AGS)$('vage').innerHTML='<div class="card"><p class="pempty">Cargando agenda…</p></div>';
- srv('PL_agendaSemana',AGL,AGF).then(r=>{AGS=r;AGL=r.lunes;AGF=r.pf;pintarAgenda()})
+ srv('PL_agendaSemana',AGL,AGF).then(r=>{AGS=r;r._t0=Date.now();AGL=r.lunes;AGF=r.pf;pintarAgenda()})
  .catch(e=>{$('vage').innerHTML=`<div class="card"><div class="pmsg bad">No se pudo cargar la agenda: ${esc(e.message)}</div></div>`})}
 function cargarDisp(pf){DISP=null;pintarAgenda();srv('PL_dispLeer',pf||'').then(r=>{DISP=r;DRAFT=new Set(r.ok?r.bloques:[]);pintarAgenda()})
  .catch(e=>{DISP={ok:false,msg:'No se pudo cargar: '+e.message};pintarAgenda()})}
 function pintarAgenda(){const P=ROL==='P';
  const sub=`<div class="fchips">${[['agenda',P?'Mi agenda':'Agenda'],['disp',P?'Mi disponibilidad':'Disponibilidad']].concat(P?[['correo','Mi correo']]:[]).map(([k,n])=>`<button type="button" class="fchip ${AGSUB===k?'on':''}" data-ag="sub" data-k="${k}">${n}</button>`).join('')}</div>`;
  $('vage').innerHTML=`<div class="card agz"><h2 class="h2s">${P?'MI AGENDA':'AGENDA'}</h2>${sub}${AGSUB==='disp'?dispHTML():AGSUB==='correo'?correoHTML():agendaHTML()}</div>
- <div class="card"><p class="hint2" style="margin:0">${P?'Solo ves y modificas lo tuyo. Marcar asistió / no asistió estará disponible pronto. Los pagos los maneja el administrador.':'Ves la agenda de todos los preparadores; filtra por uno para ver también sus horas libres. Marcar asistencia y devolver sesiones estará disponible pronto.'}</p></div>`}
+ <div class="card"><p class="hint2" style="margin:0">${P?'Solo ves y modificas tus sesiones. Marca "No asistió" solo si el deportista no vino y no canceló a tiempo: se descuenta de su plan (el administrador puede devolverla). Cada sesión se marca una sola vez; si te equivocas, avísale al administrador.':'Ves la agenda de todos los preparadores; filtra por uno para ver también sus horas libres. Puedes marcar o corregir cualquier sesión (corregir pide motivo) y devolver inasistencias. Todo queda en el registro de cambios.'}</p></div>`}
 function agendaHTML(){const A=AGS;if(!A)return'<p class="pempty">Cargando…</p>';
  const sel=ROL==='A'?`<label class="albl" for="ag_pf">Preparador</label><select id="ag_pf" class="inp2" data-agc="pf"><option value="">Todos los preparadores</option>${A.preparadores.map(p=>`<option value="${esc(p.id)}" ${p.id===A.pf?'selected':''}>${esc(p.n)}${p.activo?'':' (inactivo)'}</option>`).join('')}</select>`:'';
  const L=A.lunes,W=Math.round(difD(A.lunesHoy,L)/7),S=A.sesiones,c=e=>S.filter(a=>a.est===e).length;
- return `${sel}<div class="aacts" style="margin-top:12px"><button type="button" class="b2" data-ag="hoy" ${W===0?'disabled':''}>Hoy</button><label class="ajl">Ir a la semana del <input type="date" id="ag_j" data-agc="jump" min="${A.min}" max="${addD(A.max,6)}" value="${L}"></label></div>
+ return `${sel}${aMsg(AMSG)}<div class="aacts" style="margin-top:12px"><button type="button" class="b2" data-ag="hoy" ${W===0?'disabled':''}>Hoy</button><label class="ajl">Ir a la semana del <input type="date" id="ag_j" data-agc="jump" min="${A.min}" max="${addD(A.max,6)}" value="${L}"></label></div>
  <div class="awn"><button type="button" class="b2" data-ag="wk" data-d="-1" ${L<=A.min?'disabled':''} aria-label="Semana anterior">‹</button><b>${W===0?'Esta semana':W===1?'Próxima semana':W===-1?'Semana pasada':'Semana'} · ${esc(aWk(L))}</b><button type="button" class="b2" data-ag="wk" data-d="1" ${L>=A.max?'disabled':''} aria-label="Semana siguiente">›</button></div>
  <div class="fchips" style="margin-top:10px">${[['lista','Lista'],['semana','Semana en columnas']].map(([k,n])=>`<button type="button" class="fchip ${AGV===k?'on':''}" data-ag="agv" data-k="${k}">${n}</button>`).join('')}</div>
  <div class="aacts"><span class="badge b-a">Reservadas ${c('reservada')}</span><span class="badge b-ok">Asistió ${c('asistio')}</span><span class="badge b-bad">No asistió ${c('noasistio')}</span>${c('cancelada')?`<span class="badge b-off">Canceladas ${c('cancelada')}</span>`:''}</div>
  ${AGV==='semana'?agGrid():agLista()}`}
-const sesCard=a=>`<div class="ases"><div class="ash"><b>${esc(aHL(+a.ini.slice(11,13)))} · ${esc(a.depN)}</b>${estB(a)}</div><span class="hint2">${esc(aDia(a.ini.slice(0,10)))}${!AGS.pf?' · '+esc(a.pfN):''}${a.extra?' · sesión extra':''}</span>${a.nota?`<div class="ant">“${esc(a.nota)}”</div>`:''}</div>`;
+const sesCard=a=>`<div class="ases"><div class="ash"><b>${esc(aHL(+a.ini.slice(11,13)))} · ${esc(a.depN)}</b>${estB(a)}</div><span class="hint2">${esc(aDia(a.ini.slice(0,10)))}${!AGS.pf?' · '+esc(a.pfN):''}${a.extra?' · sesión extra':''}</span>${a.nota?`<div class="ant">“${esc(a.nota)}”</div>`:''}${a.dev?`<span class="hint2 w">Devuelta por el administrador: ${esc(a.devM)}</span>`:''}${sesPlan(a)}${actHTML(a)}</div>`;
+// Fase 4: estado del plan del deportista en la tarjeta (si el preparador tiene permiso) y aviso cuando se le acaba
+const PAGOT={PAGADO:'pagado',ABONO:'abono (queda saldo)',PENDIENTE:'pendiente'};
+function sesPlan(a){const P=AGS.planes;if(!P||!a.plan||!P[a.plan])return'';const p=P[a.plan],n=p.porUsar,d=p.dias;
+ const pocas=n<=2,pronto=d!=null&&d<=7,av=p.est==='ACTIVO'&&(pocas||pronto);
+ const t1=pocas?(n===0?'ya usó todas las sesiones de su plan':n===1?'le queda 1 sesión de su plan':'le quedan '+n+' sesiones de su plan'):'';
+ const t2=pronto?(d<0?'su plan ya venció':d===0?'su plan vence hoy':'su plan vence en '+d+(d===1?' día':' días')):'';
+ return `<span class="hint2">Plan: ${esc(n)} de ${esc(p.total)} sesiones por usar${p.res?' (incluye '+esc(p.res)+' reservada'+(p.res===1?'':'s')+')':''} · vence el ${esc(fF(p.vence))}${p.est!=='ACTIVO'?' · '+esc((PEST[p.est]||[p.est])[0]):''}${p.pagoEst?' · pago: '+esc(PAGOT[p.pagoEst]||p.pagoEst):''}</span>${av?`<div class="pwarn">Avísale: ${t1}${t1&&t2?' y ':''}${t2}. Recuérdale renovar su plan.</div>`:''}`}
+// Botones de asistencia: el preparador solo en sesiones reservadas; el administrador corrige cualquiera
+function actHTML(a){const A=ROL==='A';if(!(a.est==='reservada'||A&&a.est!=='cancelada_a_tiempo'))return'';
+ const ini=Date.parse(a.ini.replace(' ','T')+':00-05:00'),now=(AGS.ahoraMs||Date.now())+(Date.now()-(AGS._t0||Date.now())),started=ini<=now,dv=a.est==='noasistio'&&a.dev;
+ const bt=(e,t,c)=>`<button type="button" class="b2 ${c}" data-ag="marcar" data-id="${esc(a.id)}" data-e="${e}"${a.est===e&&!(e==='noasistio'&&dv)?' disabled':''}>${t}</button>`;
+ return `<div class="aacts">${started?bt('asistio','Asistió','ok')+bt('noasistio',dv?'No asistió (quitar devolución)':'No asistió','bad'):''}${bt('cancelada','Cancelada','')}${A&&a.est==='noasistio'&&!a.dev?`<button type="button" class="b2 acc" data-ag="devag" data-id="${esc(a.id)}">Devolver sesión</button>`:''}</div>${started?'':'<span class="hint2">La asistencia se marca cuando empiece la sesión.</span>'}`}
+let AMSG=null;
+function marcarUI(id,e){const a=AGS&&AGS.sesiones.find(x=>x.id===id);if(!a)return;const corr=a.est!=='reservada';
+ const T={asistio:'Marcar ASISTIÓ',noasistio:'Marcar NO ASISTIÓ',cancelada:'Marcar CANCELADA'};
+ const X={asistio:'La sesión cuenta como asistida y se descuenta del plan.',noasistio:'La sesión <b>se descontará</b> del plan del deportista. El administrador puede devolverla si hay una causa justificada.',cancelada:'La sesión queda cancelada y <b>no se descuenta</b> del plan. Se borra del calendario y se avisa al preparador.'};
+ if(e==='asistio'&&!corr)return enviarMarca(a.id,e,'',null);
+ const antes=a.est==='noasistio'&&a.dev?'no asistió (devuelta)':String((ESTA[a.est]||[a.est])[0]).toLowerCase();
+ abrirModal(`<h2>${corr?'Corregir: ':''}${T[e]}</h2><small style="color:var(--mut)">${esc(a.depN)} · ${esc(aDia(a.ini.slice(0,10)))} · ${esc(aHL(+a.ini.slice(11,13)))}</small>
+ <p class="rule" style="font-size:14px">${X[e]}${corr?' Esta sesión estaba marcada como <b>'+esc(antes)+'</b>: la corrección queda en el registro con su motivo.':''}</p>
+ ${corr?'<label for="mt">Motivo de la corrección (obligatorio, mínimo 5 letras)</label><textarea id="mt" maxlength="300" placeholder="Ej.: el preparador marcó por error"></textarea>':''}
+ <div id="me"></div><div class="mbt"><button type="button" class="b2" data-ag="cerrar">Volver</button><button type="button" class="b2 ${e==='asistio'?'ok':e==='noasistio'?'bad':'acc'}" id="f_ok" data-ag="confmar" data-id="${esc(a.id)}" data-e="${e}">Confirmar</button></div>`);
+ if($('mt'))$('mt').focus()}
+function enviarMarca(id,e,m,btn){if(btn)btn.disabled=true;
+ srv('PL_marcarSesion',id,e,m).then(r=>{if(!r.ok&&btn&&$('me')){btn.disabled=false;$('me').textContent=r.msg;return}cerrarModal();AMSG={h:esc(r.msg),bad:!r.ok};cargarAgenda()})
+ .catch(er=>{if(btn&&$('me')){btn.disabled=false;$('me').textContent='Error: '+er.message}else{AMSG={h:esc(er.message),bad:true};pintarAgenda()}})}
+function confirmarMarca(b){const t=$('mt'),m=t?t.value.trim():'';if(t&&m.length<5){$('me').textContent='Escribe el motivo de la corrección (mínimo 5 letras).';return}enviarMarca(b.dataset.id,b.dataset.e,m,b)}
+const devAgenda=id=>formDevolver(id,r=>{AMSG={h:esc(r.msg)};cargarAgenda()});
 function agLista(){const S=AGS.sesiones;if(!S.length)return '<p class="pempty">No hay sesiones en esta semana.</p>';
  let last='',h='';S.forEach(a=>{const d=a.ini.slice(0,10);if(d!==last){h+=`<h3 class="aday">${esc(aDia(d))}</h3>`;last=d}h+=sesCard(a)});return h}
 function agGrid(){const A=AGS,L=A.lunes,hoy=A.ahora.slice(0,10),dsp=A.disp||[];
@@ -904,7 +999,7 @@ function agGrid(){const A=AGS,L=A.lunes,hoy=A.ahora.slice(0,10),dsp=A.disp||[];
   for(let i=0;i<7;i++){const t=aSlot(addD(L,i),h),it=A.sesiones.filter(a=>a.ini.slice(0,13)===t.slice(0,13));
    g+=`<td>${it.map(a=>`<button type="button" class="abk e-${esc(a.est)}${a.dev?' dev':''}" data-ag="ses" data-id="${esc(a.id)}">${esc(a.depN.split(' ').slice(0,2).join(' '))}${!A.pf?`<small>PF ${esc(a.pfC)}</small>`:''}</button>`).join('')||(A.disp&&t>A.ahora&&dsp.indexOf((i+1)+'-'+h)>=0?'<span class="alib">libre</span>':'')}</td>`}
   g+='</tr>'}
- return `<div class="ascroll" style="margin-top:10px"><table class="aag">${g}</table></div><div class="alegx"><span><span class="abk" style="width:14px;height:14px;padding:0"></span>Reservada</span><span><span class="abk e-asistio" style="width:14px;height:14px;padding:0"></span>Asistió</span><span><span class="abk e-noasistio" style="width:14px;height:14px;padding:0"></span>No asistió</span><span><span class="abk e-cancelada" style="width:14px;height:14px;padding:0"></span>Cancelada</span></div><span class="hint2">Toca una sesión para ver la nota.</span>`}
+ return `<div class="ascroll" style="margin-top:10px"><table class="aag">${g}</table></div><div class="alegx"><span><span class="abk" style="width:14px;height:14px;padding:0"></span>Reservada</span><span><span class="abk e-asistio" style="width:14px;height:14px;padding:0"></span>Asistió</span><span><span class="abk e-noasistio" style="width:14px;height:14px;padding:0"></span>No asistió</span><span><span class="abk e-cancelada" style="width:14px;height:14px;padding:0"></span>Cancelada</span></div><span class="hint2">Toca una sesión para ver la nota y marcar la asistencia.</span>`}
 function dispHTML(){if(!DISP)return'<p class="pempty">Cargando…</p>';if(!DISP.ok)return aMsg({h:esc(DISP.msg),bad:true});
  const sel=ROL==='A'?`<label class="albl" for="ag_dpf">Preparador</label><select id="ag_dpf" class="inp2" data-agc="dpf">${DISP.preparadores.map(p=>`<option value="${esc(p.id)}" ${p.id===DISP.pf?'selected':''}>${esc(p.n)}${p.activo?'':' (inactivo)'}</option>`).join('')}</select>`:'';
  let rows='';for(let h=6;h<=20;h++)rows+=`<tr><td>${aHL(h)}</td>${DNs.map((n,i)=>{const k=(i+1)+'-'+h,on=DRAFT.has(k);return `<td><button type="button" class="agc ${on?'on':''}" data-ag="cell" data-k="${k}" aria-label="${n} ${aHL(h)}" aria-pressed="${on}">P</button></td>`}).join('')}</tr>`;
@@ -912,6 +1007,9 @@ function dispHTML(){if(!DISP)return'<p class="pempty">Cargando…</p>';if(!DISP.
  <div class="ascroll" style="margin-top:10px"><table class="agr"><thead><tr><th></th>${DNs.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
  <span class="hint2" id="nblk">${DRAFT.size} bloques seleccionados</span>${aMsg(DMSG)}<div class="plac"><button type="button" class="b2 acc" data-ag="savedisp">Guardar disponibilidad</button></div>`}
 $('vage').onclick=e=>{const b=e.target.closest('[data-ag]');if(!b||(ROL!=='A'&&ROL!=='P')||b.disabled)return;const a=b.dataset.ag;
+ if(a==='marcar')return marcarUI(b.dataset.id,b.dataset.e);
+ if(a==='devag')return devAgenda(b.dataset.id);
+ if(a!=='ses'&&a!=='cell')AMSG=null;
  if(a==='sub'){AGSUB=b.dataset.k;DMSG=null;if(AGSUB==='disp'&&!DISP)cargarDisp(ROL==='A'?AGF:'');else pintarAgenda()}
  else if(a==='hoy'){AGL='';cargarAgenda()}
  else if(a==='wk'){AGL=addD(AGS.lunes,7*b.dataset.d);cargarAgenda()}
@@ -929,6 +1027,6 @@ $('vage').onchange=e=>{const t=e.target,k=t.dataset&&t.dataset.agc;if(!k)return;
  else if(k==='jump'&&/^\d{4}-\d{2}-\d{2}$/.test(t.value)){AGL=aLun(t.value);cargarAgenda()}
  else if(k==='dpf'){DMSG=null;cargarDisp(t.value)}};
 $('mdl').addEventListener('click',e=>{const b=e.target.closest('[data-ag]');if(!b||b.disabled)return;const a=b.dataset.ag;
- if(a==='cerrar')cerrarModal();else if(a==='pickpf'&&RSV)openReserva(RSV.t,b.dataset.k);else if(a==='confres'&&RSV)confirmarReserva(b)});
+ if(a==='cerrar')cerrarModal();else if(a==='marcar')marcarUI(b.dataset.id,b.dataset.e);else if(a==='confmar')confirmarMarca(b);else if(a==='devag')devAgenda(b.dataset.id);else if(a==='pickpf'&&RSV)openReserva(RSV.t,b.dataset.k);else if(a==='confres'&&RSV)confirmarReserva(b)});
 setModo('A');
 </script></body></html>
