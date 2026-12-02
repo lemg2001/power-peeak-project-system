@@ -115,14 +115,29 @@ body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;bac
 #mbox label{display:block;font-size:12px;color:var(--mut);margin:12px 0 5px}#mbox .fg{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media(max-width:560px){#mbox .fg{grid-template-columns:1fr}}
 #mbox .rule{font-size:12px;color:var(--mut);line-height:1.5;margin:12px 0 0}.mbt{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}#me{color:var(--bad);font-size:13px;margin-top:10px}
 .dep #anav{display:none!important}@media print{#anav,#vacc,#mdl,#selq{display:none!important}}
+
+#em,#rst input{width:100%;box-sizing:border-box;background:#0b0e14;color:#eef2f8;border:1px solid var(--line);border-radius:10px;padding:13px;font-size:16px;text-align:center;outline:none}#em{margin-bottom:10px}#em:focus,#rst input:focus{border-color:var(--acc);box-shadow:0 0 14px rgba(47,123,255,.4)}
+#rst input{margin-top:10px}#rs_ok{width:100%;margin-top:12px;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:13px;font-size:14px;letter-spacing:.14em;font-weight:700;cursor:pointer}
+.rbt2{width:100%;margin-top:8px;background:transparent;color:#cfe0ff;border:1px solid var(--acc);border-radius:10px;padding:11px;font-size:12px;letter-spacing:.12em;font-weight:700;cursor:pointer}#rst button:disabled{opacity:.5}
+.rtx{color:var(--mut);font-size:13px;line-height:1.5;margin:0}#rse{min-height:20px;margin-top:10px;font-size:13px;color:#ff5a52;line-height:1.5}#rse.ok{color:#7be0b0}
+#olv,#rs_vol{display:inline-block;margin-top:10px;color:#8fb8ff;font-size:12px}
 </style></head><body>
 <div id="lg"><form id="lgf" autocomplete="off" onsubmit="return false"><div id="lgl"></div><h1 id="lgh1">ANALISTA DE RENDIMIENTO</h1><h2 id="lgh2">POWER PEAK PROJECT SYSTEM</h2>
 <div id="lgt"><button type="button" data-r="A" class="on" onclick="setModo('A')">ADMINISTRADOR</button><button type="button" data-r="N" onclick="setModo('N')">ANALISTA</button><button type="button" data-r="D" onclick="setModo('D')">DEPORTISTA</button><button type="button" data-r="P" onclick="setModo('P')">PREPARADOR</button></div>
+<input id="em" type="email" placeholder="Correo electrónico" autocomplete="username" spellcheck="false" aria-label="Correo electrónico">
 <input id="pw" type="password" placeholder="Contraseña" autocomplete="current-password" aria-label="Contraseña">
 <input id="cd" type="text" placeholder="Código personal" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código personal" style="display:none">
 <input id="dc" type="text" inputmode="numeric" placeholder="Número de documento" autocomplete="off" aria-label="Documento" style="display:none">
 <input id="pn" type="password" inputmode="numeric" maxlength="8" placeholder="Clave (números)" autocomplete="off" aria-label="Clave" style="display:none">
-<button id="lgb" type="submit">INGRESAR</button><div id="lge"></div><div id="lgh">Deportistas: usa el código personal que te entregó Power Peak.</div><div style="margin-top:22px;font-size:10px;color:#4a5870;letter-spacing:.12em">VERSIÓN 4 · PILOTO</div></form></div>
+<button id="lgb" type="submit">INGRESAR</button><div id="lge"></div>
+<a href="#" id="olv">¿Olvidaste tu contraseña o tienes un código?</a>
+<div id="rst" style="display:none"><p class="rtx" id="rtx">Escribe tu correo y te enviamos un código de 6 números.</p>
+<input id="rs_em" type="email" placeholder="Correo electrónico" autocomplete="username" spellcheck="false" aria-label="Correo para el código">
+<button type="button" class="rbt2" id="rs_env">ENVIAR CÓDIGO</button>
+<input id="rs_cod" type="text" inputmode="numeric" maxlength="6" placeholder="Código de 6 números" autocomplete="one-time-code" aria-label="Código">
+<input id="rs_p1" type="password" placeholder="Contraseña nueva (8+ letras y números)" autocomplete="new-password" aria-label="Contraseña nueva">
+<input id="rs_p2" type="password" placeholder="Repite la contraseña nueva" autocomplete="new-password" aria-label="Repite la contraseña nueva">
+<button type="button" id="rs_ok">GUARDAR CONTRASEÑA</button><div id="rse"></div><a href="#" id="rs_vol">← Volver al ingreso</a></div><div id="lgh">Deportistas: usa el código personal que te entregó Power Peak.</div><div style="margin-top:22px;font-size:10px;color:#4a5870;letter-spacing:.12em">VERSIÓN 4 · PILOTO</div></form></div>
 <div id="mdl" role="dialog" aria-modal="true"><div id="mbox"></div></div>
 <div id="wl"><div class="wmk" id="wmk"></div><div class="bx" id="wlb"></div></div>
 <div class="wrap" id="app" style="display:none">
@@ -365,15 +380,15 @@ function vista(v){$('lg').style.display=v==='lg'?'grid':'none';$('wl').style.dis
 function idleReset(){clearTimeout(idleT);if(!TOKEN)return;idleT=setTimeout(()=>salir('Sesión cerrada por inactividad. Ingresa de nuevo.'),IDLE*60000)}
 function idleInit(){if(idleOn)return;idleOn=true;['click','keydown','touchstart','mousemove','scroll'].forEach(ev=>document.addEventListener(ev,idleReset,{passive:true}))}
 function salir(msg,noServer){const t=TOKEN;if(t&&!noServer){try{google.script.run.withFailureHandler(()=>{}).PL_logout(t)}catch(e){}}
-TOKEN=null;ROL=null;RES=null;D=[];PERF=null;QAC='';MSGAC=null;cerrarModal();$('anav').style.display='none';clearTimeout(idleT);document.body.classList.remove('dep');vista('lg');setModo(MODO);$('lge').textContent=msg||'';$('pw').value='';$('cd').value='';$('dc').value='';$('dc').style.display='none';$('pn').value='';$('pn').style.display='none';$('lgb').disabled=false}
+TOKEN=null;ROL=null;RES=null;D=[];PERF=null;QAC='';MSGAC=null;cerrarModal();$('anav').style.display='none';clearTimeout(idleT);document.body.classList.remove('dep');vista('lg');setModo(MODO);$('lge').textContent=msg||'';$('pw').value='';$('cd').value='';$('dc').value='';$('dc').style.display='none';$('pn').value='';$('pn').style.display='none';$('lgb').disabled=false;$('em').value=''}
 function pantalla(login,msg){if(login)salir(msg,true);else vista('app')}
 const TIT={A:'ADMINISTRADOR',N:'ANALISTA DE RENDIMIENTO',P:'PREPARADOR FÍSICO',D:'POWER PEAK PROJECT SYSTEM'};
-const AYU={P:'Preparadores: usa el código que te entregó el administrador.',D:'Deportistas: usa el código personal que te entregó Power Peak.'};
+const AYU={A:'Ingresa con tu correo y tu contraseña. Si aún no tienes cuenta con correo, deja el correo vacío y usa la contraseña anterior.',N:'Ingresa con tu correo y tu contraseña. Si aún no tienes cuenta con correo, deja el correo vacío y usa la contraseña anterior.',P:'Preparadores: usa el código que te entregó el administrador.',D:'Deportistas: usa el código personal que te entregó Power Peak.'};
 const conClave=m=>m==='A'||m==='N';
 function setModo(m){MODO=m;$('lgh1').textContent=TIT[m];$('lgh2').textContent=m==='D'?'PERFORMANCE LAB':'POWER PEAK PROJECT SYSTEM';document.querySelectorAll('#lgt button').forEach(b=>b.classList.toggle('on',b.dataset.r===m));
 $('pw').style.display=conClave(m)?'':'none';$('cd').style.display=conClave(m)?'none':'';$('cd').placeholder=m==='P'?'Código de preparador':'Código personal';
-$('dc').style.display='none';$('pn').style.display='none';$('pn').value='';
-$('lgh').textContent=AYU[m]||'';$('lgh').style.display=AYU[m]?'':'none';$('lge').textContent='';setTimeout(()=>{(conClave(m)?$('pw'):$('cd')).focus()},30)}
+$('dc').style.display='none';$('pn').style.display='none';$('pn').value='';$('em').style.display=conClave(m)?'':'none';$('olv').style.display=conClave(m)?'':'none';modoRst(false);
+$('lgh').textContent=AYU[m]||'';$('lgh').style.display=AYU[m]?'':'none';$('lge').textContent='';setTimeout(()=>{(conClave(m)?$('em'):$('cd')).focus()},30)}
 $('out').onclick=e=>{e.preventDefault();salir('')};
 $('home').onclick=e=>{e.preventDefault();resumen()};
 function errSesion(err){const m=String(err&&err.message||err);
@@ -425,15 +440,32 @@ function resumen(){
  document.body.classList.remove('dep');$('home').style.display='none';$('homesep').style.display='none';
  google.script.run.withSuccessHandler(pintar).withFailureHandler(err=>{if(errSesion(err))return;salir('No se pudo cargar tu información: '+err.message,true)}).PL_getResumen(TOKEN)}
 $('lgf').onsubmit=e=>{e.preventDefault();
- const m=MODO,pass=conClave(m),v=pass?$('pw').value:$('cd').value.trim();if(!v)return;$('lgb').disabled=true;$('lge').textContent='';
+ if(RSTON)return;const m=MODO,pass=conClave(m),v=pass?$('pw').value:$('cd').value.trim(),em=$('em').value.trim();if(!v)return;$('lgb').disabled=true;$('lge').textContent='';
  const ok=r=>{if(r&&r.ok&&['A','N','P','D'].indexOf(r.rol)>=0){TOKEN=r.token;ROL=r.rol;IDLE=r.idle||20;idleInit();idleReset();$('pw').value='';$('cd').value='';$('dc').value='';$('pn').value='';$('pn').style.display='none';$('lgb').disabled=false;
    if(ROL!=='D'){document.body.classList.remove('dep');$('home').style.display='none';$('homesep').style.display='none';vista('app');cargar()}else resumen()}
   else{$('lgb').disabled=false;if(pass)$('pw').value='';$('pn').value='';if(r&&r.pedirDoc)$('dc').style.display='';
    if(r&&r.pedirClave){$('pn').style.display='';$('pn').focus()}$('lge').textContent=(r&&r.msg)||'No se pudo ingresar.'}};
  const fail=er=>{$('lgb').disabled=false;$('lge').textContent='Error de conexión: '+er.message};
  const run=google.script.run.withSuccessHandler(ok).withFailureHandler(fail);
- if(m==='A')run.PL_loginAdmin(v);else if(m==='N')run.PL_loginAnalista(v);
+ if(pass&&em)run.PL_loginCorreo(em,v);else if(m==='A')run.PL_loginAdmin(v);else if(m==='N')run.PL_loginAnalista(v);
  else if(m==='P')run.PL_loginPreparador(v,$('pn').value);else run.PL_loginDeportista(v,$('dc').value,$('pn').value)};
+/* ===== v4: recuperar contraseña con código por correo ===== */
+let RSTON=false;
+function modoRst(on){RSTON=on;['pw','lgb','lge','olv'].forEach(k=>$(k).style.display=on?'none':'');$('em').style.display=on?'none':(conClave(MODO)?'':'none');
+ if(!conClave(MODO))$('olv').style.display='none';$('rst').style.display=on?'':'none';$('rse').textContent='';$('rse').className='';
+ if(on){$('rs_em').value=$('em').value;['rs_cod','rs_p1','rs_p2'].forEach(k=>$(k).value='');setTimeout(()=>$('rs_em').focus(),30)}}
+$('olv').onclick=e=>{e.preventDefault();modoRst(true)};
+$('rs_vol').onclick=e=>{e.preventDefault();modoRst(false)};
+const rsMsg=(t,ok)=>{$('rse').textContent=t;$('rse').className=ok?'ok':''};
+$('rs_env').onclick=()=>{const em=$('rs_em').value.trim();if(!em)return rsMsg('Escribe tu correo.');const b=$('rs_env');b.disabled=true;
+ google.script.run.withSuccessHandler(r=>{b.disabled=false;rsMsg(r.msg,r.ok);if(r.ok)$('rs_cod').focus()}).withFailureHandler(er=>{b.disabled=false;rsMsg('Error de conexión: '+er.message)}).PL_pedirCodigo(em)};
+$('rs_ok').onclick=()=>{const em=$('rs_em').value.trim(),c=$('rs_cod').value.trim(),p1=$('rs_p1').value,p2=$('rs_p2').value;
+ if(!em||!/^\d{6}$/.test(c))return rsMsg('Escribe tu correo y el código de 6 números.');
+ if(p1.length<8||!/\d/.test(p1)||!/[A-Za-zÁÉÍÓÚÑáéíóúñ]/.test(p1))return rsMsg('La contraseña debe tener al menos 8 caracteres, con letras y números.');
+ if(p1!==p2)return rsMsg('Las dos contraseñas no son iguales.');const b=$('rs_ok');b.disabled=true;
+ google.script.run.withSuccessHandler(r=>{b.disabled=false;if(!r.ok)return rsMsg(r.msg);modoRst(false);$('em').value=em;$('pw').value='';$('pw').focus();$('lge').style.color='#7be0b0';$('lge').textContent=r.msg;setTimeout(()=>{$('lge').style.color=''},6000)})
+  .withFailureHandler(er=>{b.disabled=false;rsMsg('Error de conexión: '+er.message)}).PL_cambiarClaveConCodigo(em,c,p1)};
+
 /* ===== v4: buscador (nombre, apellido, código o documento; sin tildes; tolera un error de tipeo) ===== */
 const nrm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function lev1(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length===b.length&&a[i]===b[j+1]&&a[i+1]===b[j]){i+=2;j+=2;continue}if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}return e+(a.length-i)+(b.length-j)<=1}
@@ -459,23 +491,33 @@ function srv(fn,...a){return new Promise((ok,ko)=>{google.script.run.withSuccess
 
 /* ===== v4: Perfiles y accesos ===== */
 function cargarPerfiles(){if(!PERF)$('vacc').innerHTML='<div class="card"><p class="pempty">Cargando perfiles…</p></div>';
- srv('PL_perfilesListar').then(r=>{PERF=r;pintarPerfiles()}).catch(e=>{$('vacc').innerHTML=`<div class="card"><div class="pmsg bad">No se pudo cargar: ${esc(e.message)}</div></div>`})}
+ Promise.all([srv('PL_perfilesListar'),srv('PL_cuentasListar')]).then(([r,c])=>{r.cuentas=c;PERF=r;pintarPerfiles()}).catch(e=>{$('vacc').innerHTML=`<div class="card"><div class="pmsg bad">No se pudo cargar: ${esc(e.message)}</div></div>`})}
 function pintarPerfiles(){
- $('vacc').innerHTML=`<div class="card"><div class="acch"><h2>PERFILES Y ACCESOS</h2><div class="acts"><button type="button" class="b2 acc" data-act="nuevo" data-t="D">+ Deportista</button><button type="button" class="b2 acc" data-act="nuevo" data-t="P">+ Preparador</button></div></div>
+ $('vacc').innerHTML=`<div class="card"><div class="acch"><h2>PERFILES Y ACCESOS</h2><div class="acts"><button type="button" class="b2 acc" data-act="nuevo" data-t="D">+ Deportista</button><button type="button" class="b2 acc" data-act="nuevo" data-t="P">+ Preparador</button><button type="button" class="b2 acc" data-act="nuevo" data-t="C">+ Administrador / analista</button></div></div>
  <input id="q_ac" class="inp2" type="search" placeholder="Buscar persona por nombre, código o documento" autocomplete="off" value="${esc(QAC)}">
  ${MSGAC?`<div class="pmsg${MSGAC.bad?' bad':''}">${MSGAC.h}</div>`:''}</div><div id="acl"></div>`;listaPerfiles()}
 const prepNombre=id=>{const p=(PERF&&PERF.prep||[]).find(x=>x.id===id);return p?p.corto||p.n:'—'};
 function listaPerfiles(){
  const ds=buscar(PERF.dep.slice().sort((a,b)=>a.n.localeCompare(b.n,'es')),QAC,d=>d.n+' '+d.cod+' '+(d.doc||''));
  const ps=buscar(PERF.prep.slice().sort((a,b)=>a.n.localeCompare(b.n,'es')),QAC,p=>p.n+' '+p.cod+' '+p.corto);
+ const cs=buscar((PERF.cuentas||[]).slice().sort((a,b)=>a.rol.localeCompare(b.rol)||a.n.localeCompare(b.n,'es')),QAC,c=>c.n+' '+c.correo);
+ const filaC=c=>`<div class="prow"><div><b>${esc(c.n)}</b>${c.yo?' <small style="display:inline;color:var(--lb)">(tú)</small>':''}<small>${esc(c.correo)} · <b style="color:#fff">${c.rol==='A'?'Administrador':'Analista'}</b> · ${c.activo?'<span class="pon">activa</span>':'<span class="poff">desactivada</span>'}${c.clave?'':' · <span style="color:#ffd27a">aún no pone su contraseña</span>'}</small></div>
+  <div class="acts"><button type="button" class="b2 acc" data-act="editar" data-t="C" data-id="${esc(c.id)}">Editar</button><button type="button" class="b2" data-act="codigo" data-t="C" data-id="${esc(c.id)}">Enviar código</button>${c.yo?'':`<button type="button" class="b2 ${c.activo?'bad':'ok'}" data-act="toggle" data-t="C" data-id="${esc(c.id)}">${c.activo?'Desactivar':'Activar'}</button>`}</div></div>`;
  const fila=(t,x,extra)=>`<div class="prow"><div><b>${esc(x.n)}</b><small>Código <b style="color:#fff">${esc(x.cod||'—')}</b>${x.clave?' + clave':''} · ${x.activo?'<span class="pon">acceso activo</span>':'<span class="poff">acceso desactivado</span>'}${extra}</small></div>
   <div class="acts"><button type="button" class="b2 acc" data-act="editar" data-t="${t}" data-id="${esc(x.id)}">Editar</button><button type="button" class="b2" data-act="codigo" data-t="${t}" data-id="${esc(x.id)}">Código nuevo</button><button type="button" class="b2 ${x.activo?'bad':'ok'}" data-act="toggle" data-t="${t}" data-id="${esc(x.id)}">${x.activo?'Desactivar':'Activar'}</button></div></div>`;
  $('acl').innerHTML=`<div class="card"><h2 style="margin:0 0 4px;font-size:14px">Deportistas (${ds.length})</h2>${ds.map(d=>fila('D',d,` · ${esc(d.id)}${d.doc?' · doc. '+esc(d.doc):''} · PF ${esc(prepNombre(d.pf))}`)).join('')||'<p class="pempty">Sin resultados.</p>'}</div>
- <div class="card"><h2 style="margin:0 0 4px;font-size:14px">Preparadores (${ps.length})</h2>${ps.map(p=>fila('P',p,` · ${esc(p.id)} · nombre corto ${esc(p.corto)}`)).join('')||'<p class="pempty">Sin resultados.</p>'}</div>`}
+ <div class="card"><h2 style="margin:0 0 4px;font-size:14px">Preparadores (${ps.length})</h2>${ps.map(p=>fila('P',p,` · ${esc(p.id)} · nombre corto ${esc(p.corto)}`)).join('')||'<p class="pempty">Sin resultados.</p>'}</div>
+ <div class="card"><h2 style="margin:0 0 4px;font-size:14px">Administradores y analistas (${cs.length})</h2><small style="color:var(--mut);display:block;margin-bottom:4px">Ingresan con correo y contraseña. Al crear una cuenta le llega un código al correo para poner su contraseña.</small>${cs.map(filaC).join('')||'<p class="pempty">Aún no hay cuentas con correo.</p>'}</div>`}
 function avisoAc(h,bad){MSGAC={h,bad:!!bad}}
 $('vacc').oninput=e=>{if(e.target.id==='q_ac'){QAC=e.target.value;listaPerfiles()}};
 $('vacc').onclick=e=>{const b=e.target.closest('[data-act]');if(!b||ROL!=='A'||!PERF)return;const t=b.dataset.t,id=b.dataset.id,act=b.dataset.act;
- const L=t==='D'?PERF.dep:PERF.prep,x=L.find(y=>y.id===id);
+ const L=t==='D'?PERF.dep:t==='P'?PERF.prep:(PERF.cuentas||[]),x=L.find(y=>y.id===id);
+ if(t==='C'){if(act==='nuevo')return formCuenta(null);if(!x)return;if(act==='editar')return formCuenta(x);
+  if(act==='codigo'){if(!confirm('¿Enviar un código a '+x.correo+'?\n\nCon ese código podrá poner (o cambiar) su contraseña. Vale 6 horas.'))return;
+   b.disabled=true;srv('PL_cuentaAccion',id,'codigo').then(r=>{avisoAc(r.ok?`Código enviado a <b>${esc(r.correo)}</b>. Dile que revise también la carpeta de spam.`:esc(r.msg),!r.ok);cargarPerfiles()}).catch(er=>{avisoAc(esc(er.message),true);pintarPerfiles()})}
+  if(act==='toggle'){if(x.activo&&!confirm('¿Desactivar la cuenta de '+x.n+'?\n\nNo podrá ingresar hasta que la actives de nuevo.'))return;
+   b.disabled=true;srv('PL_cuentaAccion',id,'toggle').then(r=>{avisoAc(r.ok?`Cuenta de <b>${esc(x.n)}</b> ${r.activo?'activada':'desactivada'}.`:esc(r.msg),!r.ok);cargarPerfiles()}).catch(er=>{avisoAc(esc(er.message),true);pintarPerfiles()})}
+  return}
  if(act==='nuevo')return formPerfil(t,null);
  if(!x)return;
  if(act==='editar')return formPerfil(t,x);
@@ -513,6 +555,20 @@ function formPerfil(t,x){const D_=t==='D',nuevo=!x;
   const btn=$('f_ok');btn.disabled=true;$('me').textContent='';
   srv('PL_perfilGuardar',t,nuevo?'':x.id,f).then(r=>{if(!r.ok){btn.disabled=false;$('me').textContent=r.msg;return}
    cerrarModal();avisoAc(r.nuevo?`Creado: <b>${esc(r.n)}</b> con código <b style="color:#fff">${esc(r.cod)}</b>. Entrégale este código para que ingrese.`:`Cambios guardados para <b>${esc(r.n)}</b>.`);cargarPerfiles()})
+  .catch(er=>{btn.disabled=false;$('me').textContent='Error: '+er.message})}}
+function formCuenta(x){const nuevo=!x;
+ abrirModal(`<h2>${nuevo?'Nueva cuenta con correo':'Editar cuenta'}</h2>${nuevo?'':`<small style="color:var(--mut)">${esc(x.id)}</small>`}
+ <label for="c_n">Nombre completo</label><input id="c_n" type="text" maxlength="80" value="${esc(x?x.n:'')}" autocomplete="off">
+ <label for="c_em">Correo electrónico</label><input id="c_em" type="email" maxlength="120" value="${esc(x?x.correo:'')}" autocomplete="off" spellcheck="false">
+ <div class="fg"><div><label for="c_rol">Rol</label><select id="c_rol"><option value="A"${x&&x.rol==='A'?' selected':''}>Administrador</option><option value="N"${!x||x.rol==='N'?' selected':''}>Analista de rendimiento</option></select></div>
+ ${nuevo?'<div></div>':`<div><label for="c_est">Acceso</label><select id="c_est"><option value="1"${x.activo?' selected':''}>Activa</option><option value="0"${x.activo?'':' selected'}>Desactivada</option></select></div>`}</div>
+ <p class="rule">${nuevo?'Al crearla, le llega un correo con un código de 6 números (vale 6 horas) para poner su contraseña. En la app debe elegir “¿Olvidaste tu contraseña o tienes un código?”.':'Si cambias el correo, le llega un código al correo nuevo y debe poner su contraseña otra vez.'} El administrador puede ver y cambiar todo, incluidos pagos y accesos; el analista solo ve informes (sin pagos).</p>
+ <div id="me"></div><div class="mbt"><button type="button" class="b2" id="f_x">Cancelar</button><button type="button" class="b2 acc" id="f_ok">${nuevo?'Crear y enviar código':'Guardar'}</button></div>`);
+ $('f_x').onclick=cerrarModal;
+ $('f_ok').onclick=()=>{const f={n:$('c_n').value,correo:$('c_em').value,rol:$('c_rol').value,activo:nuevo?true:$('c_est').value==='1'};
+  const btn=$('f_ok');btn.disabled=true;$('me').textContent='';
+  srv('PL_cuentaGuardar',nuevo?'':x.id,f).then(r=>{if(!r.ok){btn.disabled=false;$('me').textContent=r.msg;return}
+   cerrarModal();avisoAc((r.nuevo?`Cuenta creada para <b>${esc(r.n)}</b>.`:`Cambios guardados para <b>${esc(r.n)}</b>.`)+(r.enviado?` Se envió un código a <b>${esc(r.correo)}</b> para poner su contraseña.`:''));cargarPerfiles()})
   .catch(er=>{btn.disabled=false;$('me').textContent='Error: '+er.message})}}
 setModo('A');
 </script></body></html>

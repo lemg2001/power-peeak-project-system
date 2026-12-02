@@ -9,7 +9,7 @@ Base técnica: Google Apps Script como aplicación web, ligada a una copia del S
 
 | Función | Deportista | Preparador | Analista | Administrador |
 |---|---|---|---|---|
-| Ingreso | Código (+ clave opcional) | Código (+ clave opcional) | Contraseña de analista | Contraseña de administrador |
+| Ingreso | Código (+ clave opcional) | Código (+ clave opcional) | Correo + contraseña | Correo + contraseña |
 | Estado de su plan y foto de perfil | ✔ (solo el suyo) | — | — | — |
 | Agendar / cancelar sus sesiones | ✔ | — | — | — |
 | Informe de rendimiento | Solo el suyo, **solo primera y última evaluación**, sin líneas de análisis, sin PDF, manual sin fórmulas | Completo, todos los deportistas | Completo, todos | Completo, todos |
@@ -24,7 +24,7 @@ Base técnica: Google Apps Script como aplicación web, ligada a una copia del S
 | Perfiles y accesos (crear, editar, activar, códigos y claves) | — | — | — | ✔ |
 | Registro de cambios | — | — | — | ✔ |
 
-Contraseñas de administrador y analista: se guardan solo como hash (SHA-256 con sal) en Propiedades del script, con funciones `PL_configurarClave()` y `PL_configurarClaveAnalista()`. Bloqueo de 10 minutos tras 5 intentos fallidos. Códigos de deportista y preparador: formato real `PP-001-K7X4` / `PF-001-X7K2` (los códigos cortos `d1`, `p1` son solo de la demo). Clave opcional de 4–8 números, guardada como hash.
+Administradores y analistas (decisión del 2 de diciembre de 2026): ingresan con **correo + contraseña**. Las cuentas viven en la pestaña ADMINISTRADORES y el administrador las crea, edita y desactiva en Perfiles y accesos (sección "Administradores y analistas"). Puede haber varios administradores; el REGISTRO DE CAMBIOS anota el nombre de quién hizo cada cambio. La contraseña (mínimo 8 caracteres, con letras y números) se guarda solo como hash con sal. Para ponerla o recuperarla se envía un código de 6 números al correo (vale 15 minutos; 6 horas si es una cuenta nueva). La primera cuenta se crea desde el editor con `PL_crearAdministrador()`. Mientras no exista ninguna cuenta con contraseña para ese rol, siguen sirviendo las contraseñas antiguas (`PL_configurarClave()` / `PL_configurarClaveAnalista()`). Bloqueo de 10 minutos tras 5 intentos fallidos por correo. No se puede desactivar al último administrador activo ni a uno mismo. Códigos de deportista y preparador: formato real `PP-001-K7X4` / `PF-001-X7K2` (los códigos cortos `d1`, `p1` son solo de la demo). Clave opcional de 4–8 números, guardada como hash.
 
 ---
 
@@ -46,6 +46,7 @@ Nuevas:
 | CUENTAS | TITULAR · ACTIVA |
 | CATÁLOGO | MODALIDAD · POSICIÓN |
 | REGISTRO DE CAMBIOS | FECHA · QUIÉN · ROL · ACCIÓN · DEPORTISTA · MOTIVO |
+| ADMINISTRADORES | ID · CORREO · NOMBRE · ROL (ADMINISTRADOR/ANALISTA) · ESTADO · CLAVE HASH · SAL · CREADA |
 
 Fotos de perfil: carpeta de Drive "Power Peak · Fotos deportistas". El servidor recibe la imagen ya recortada (320×320 JPG), la guarda y escribe el enlace en `FOTO`.
 

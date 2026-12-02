@@ -31,12 +31,13 @@ function pl_loginContrasena_(clave, propHash, propSal, llaveFallos, rol, funcion
   const cache = CacheService.getScriptCache();
   const fallos = +(cache.get(llaveFallos) || 0);
   if (fallos >= PL_MAX_INTENTOS) return { ok: false, msg: 'Demasiados intentos fallidos. Espera 10 minutos.' };
+  if (pl_hayCuentas_(rol)) return { ok: false, msg: 'Ahora se ingresa con correo y contraseña. Escribe tu correo arriba.' };
   const props = PropertiesService.getScriptProperties();
   const hash = props.getProperty(propHash), sal = props.getProperty(propSal);
   if (!hash || !sal) return { ok: false, msg: 'La contraseña aún no está configurada (ejecuta ' + funcionConfig + ').' };
   if (pl_igual_(pl_hash_(String(clave == null ? '' : clave), sal), hash)) {
     cache.remove(llaveFallos);
-    return { ok: true, rol: rol, idle: PL_MIN_IDLE, token: pl_crearSesion_({ r: rol }, PL_SESION_SEG) };
+    return { ok: true, rol: rol, idle: PL_MIN_IDLE, token: pl_crearSesion_({ r: rol, legado: true }, PL_SESION_SEG) };
   }
   cache.put(llaveFallos, String(fallos + 1), PL_BLOQUEO_SEG);
   const q = PL_MAX_INTENTOS - fallos - 1;
@@ -97,6 +98,11 @@ function pl_exigir_(token, roles) {
     const p = pl_leerPreparadores_().filter(x => x.id === ses.id)[0];
     if (!p || !p.activo) { CacheService.getScriptCache().remove('pl_s_' + token); throw new Error('SESION_EXPIRADA'); }
     ses.nombre = p.nombre;
+  }
+  if ((ses.r === 'A' || ses.r === 'N') && !ses.legado) {   // cuenta con correo: si la desactivan o le cambian el rol, se cierra la sesión
+    const a = pl_leerCuentas_().filter(x => x.id === ses.id)[0];
+    if (!a || !a.activo || a.rol !== ses.r) { CacheService.getScriptCache().remove('pl_s_' + token); throw new Error('SESION_EXPIRADA'); }
+    ses.n = a.nombre;
   }
   return ses;
 }

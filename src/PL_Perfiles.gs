@@ -77,7 +77,7 @@ function PL_perfilesListar(token) {
 // Crear (id vacío) o editar. tipo: 'D' deportista | 'P' preparador.
 // f = { n, doc, pf, corto, cod, activo, pinAcc: 'keep'|'set'|'del', pin }
 function PL_perfilGuardar(token, tipo, id, f) {
-  pl_exigir_(token, ['A']);
+  const ses = pl_exigir_(token, ['A']);
   if (tipo !== 'D' && tipo !== 'P') throw new Error('Tipo de perfil no válido.');
   f = f || {};
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
@@ -142,14 +142,14 @@ function PL_perfilGuardar(token, tipo, id, f) {
     const quien = tipo === 'D' ? 'deportista' : 'preparador';
     const accion = x ? 'Editó el perfil del ' + quien + ': ' + cambios.join(', ')
       : 'Creó el ' + quien + ' ' + val[tipo === 'D' ? 'ID DEPORTISTA' : 'ID'] + ' con código ' + codigo + (pinAcc === 'set' ? ' y clave' : '');
-    pl_registrar_('Administrador', 'A', accion, n, '');
+    pl_registrar_(ses.n || 'Administrador', 'A', accion, n, '');
     return { ok: true, nuevo: !x, cod: codigo, n: n };
   } finally { lock.releaseLock(); }
 }
 
 // Acciones rápidas: 'toggle' (activar / desactivar) · 'codigo' (código nuevo; el anterior deja de servir)
 function PL_perfilAccion(token, tipo, id, accion) {
-  pl_exigir_(token, ['A']);
+  const ses = pl_exigir_(token, ['A']);
   if (tipo !== 'D' && tipo !== 'P') throw new Error('Tipo de perfil no válido.');
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
@@ -161,7 +161,7 @@ function PL_perfilAccion(token, tipo, id, accion) {
     if (accion === 'toggle') {
       const est = x.activo ? PL_ESTADO_INACTIVO[tipo] : 'ACTIVO';
       pl_escribirFila_(h, x.fila, { [tipo === 'D' ? 'ESTADO DEL CÓDIGO' : 'ESTADO']: est });
-      pl_registrar_('Administrador', 'A', (est === 'ACTIVO' ? 'Activó' : 'Desactivó') + ' el acceso del ' + quien, x.nombre, '');
+      pl_registrar_(ses.n || 'Administrador', 'A', (est === 'ACTIVO' ? 'Activó' : 'Desactivó') + ' el acceso del ' + quien, x.nombre, '');
       return { ok: true, activo: est === 'ACTIVO' };
     }
     if (accion === 'codigo') {
@@ -171,7 +171,7 @@ function PL_perfilAccion(token, tipo, id, accion) {
       const num = m ? +m[1] : (idNum ? +idNum[1] : pl_siguienteNumero_(tipo));
       const cod = pl_codigoNuevo_(pre, num, pl_codigosEnUso_());
       pl_escribirFila_(h, x.fila, { 'CÓDIGO': cod });
-      pl_registrar_('Administrador', 'A', 'Generó un código nuevo para el ' + quien + ' (el anterior ya no sirve)', x.nombre, '');
+      pl_registrar_(ses.n || 'Administrador', 'A', 'Generó un código nuevo para el ' + quien + ' (el anterior ya no sirve)', x.nombre, '');
       return { ok: true, cod: cod };
     }
     throw new Error('Acción no válida.');
