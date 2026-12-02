@@ -1,0 +1,131 @@
+# Power Peak Performance System v4 — Especificación
+
+Versión de la demo aprobada: **4.3** (`prototipo/demo-v4.3.html`). Fecha: 1 de diciembre de 2026.
+Base técnica: Google Apps Script como aplicación web, ligada a una copia del Sheet **DEPORTISTAS POWERPEAK**.
+
+---
+
+## 1. Perfiles y permisos
+
+| Función | Deportista | Preparador | Analista | Administrador |
+|---|---|---|---|---|
+| Ingreso | Código (+ clave opcional) | Código (+ clave opcional) | Contraseña de analista | Contraseña de administrador |
+| Estado de su plan y foto de perfil | ✔ (solo el suyo) | — | — | — |
+| Agendar / cancelar sus sesiones | ✔ | — | — | — |
+| Informe de rendimiento | Solo el suyo, **solo primera y última evaluación**, sin líneas de análisis, sin PDF, manual sin fórmulas | Completo, todos los deportistas | Completo, todos | Completo, todos |
+| Ver pagos y valores | — | — | — | ✔ |
+| Su agenda y su disponibilidad | — | ✔ (solo lo suyo) | — | ve y controla todo |
+| Marcar asistió / no asistió / cancelada | — | ✔ (solo sus sesiones, una vez) | — | ✔ (puede corregir) |
+| Devolver una sesión descontada | — | — | — | ✔ (con motivo) |
+| Registrar / editar evaluaciones | — | ✔ | ✔ | ✔ |
+| Filtrar deportistas y baremos | — | — | ✔ | — |
+| Modalidades y posiciones (catálogo) | — | — | ✔ | — |
+| Planes, pagos, tarifas, cuentas | — | — | — | ✔ |
+| Perfiles y accesos (crear, editar, activar, códigos y claves) | — | — | — | ✔ |
+| Registro de cambios | — | — | — | ✔ |
+
+Contraseñas de administrador y analista: se guardan solo como hash (SHA-256 con sal) en Propiedades del script, con funciones `PL_configurarClave()` y `PL_configurarClaveAnalista()`. Bloqueo de 10 minutos tras 5 intentos fallidos. Códigos de deportista y preparador: formato real `PP-001-K7X4` / `PF-001-X7K2` (los códigos cortos `d1`, `p1` son solo de la demo). Clave opcional de 4–8 números, guardada como hash.
+
+---
+
+## 2. Hojas del Sheet (copia)
+
+Existentes (se conservan):
+- **BASE DE DATOS** (encabezados en la fila 4). Se agregan columnas al final: `ID EVALUACIÓN`, `FECHA FIN EVALUACIÓN`, `NOTAS EVALUACIÓN`, `LATERALIDAD`, `10 METROS`, `15 METROS`, `20 METROS`, `30 METROS`, `REGISTRADO POR`, `EDITADO POR`. El encoder usa los bloques ya existentes `C-1…C-6` / `V-1…V-6` (bloque 1 = sentadilla, bloque 2 = press banco). La columna `FOTO` guarda el enlace de Drive de la foto de perfil.
+- **ACCESOS**: `NOMBRE`, `CÓDIGO`, `ESTADO DEL CÓDIGO`, `DOCUMENTO` + se agregan `ID DEPORTISTA`, `PREPARADOR HABITUAL`, `CLAVE HASH`, `SAL`.
+- **PLAN DEPORTIVO**: queda como histórico. Ver decisión pendiente D4.
+
+Nuevas:
+| Hoja | Columnas |
+|---|---|
+| PREPARADORES | ID · NOMBRE · NOMBRE CORTO · CÓDIGO · ESTADO · CLAVE HASH · SAL |
+| DISPONIBILIDAD | PREPARADOR ID · DÍA (1=lun…7=dom) · HORA (6…20) |
+| AGENDA | ID · DEPORTISTA ID · PREPARADOR ID · PLAN ID · INICIO (fecha y hora) · ESTADO (reservada / asistio / noasistio / cancelada / cancelada_a_tiempo) · NOTA · EXTRA (sí/no) · DEVUELTA (sí/no) · MOTIVO DEVOLUCIÓN · CREADA · ACTUALIZADA POR |
+| PLANES | ID · DEPORTISTA ID · TIPO (PERSO/SEMI) · SESIONES POR SEMANA · TOTAL SESIONES · VALOR · ESTADO PAGO (PAGADO/ABONO/PENDIENTE) · ABONO · MÉTODO (Efectivo/Transferencia) · CUENTA · FECHA PAGO · ESTADO PLAN (POR_ACTIVAR/ACTIVO/FINALIZADO/VENCIDO/ANULADO) · INICIO · VENCE · SEMANAS EXTENDIDAS · NOTA |
+| TARIFAS | TIPO · 1 POR SEMANA · 2 POR SEMANA · 3 POR SEMANA |
+| CUENTAS | TITULAR · ACTIVA |
+| CATÁLOGO | MODALIDAD · POSICIÓN |
+| REGISTRO DE CAMBIOS | FECHA · QUIÉN · ROL · ACCIÓN · DEPORTISTA · MOTIVO |
+
+Fotos de perfil: carpeta de Drive "Power Peak · Fotos deportistas". El servidor recibe la imagen ya recortada (320×320 JPG), la guarda y escribe el enlace en `FOTO`.
+
+---
+
+## 3. Reglas de negocio (todas validadas en el servidor)
+
+### Planes y pagos
+- Paquete = 4 semanas × sesiones por semana (1, 2 o 3). Tipos: Personalizado (PERSO) y Semipersonalizado (SEMI).
+- Al registrar un pago, el valor se propone desde TARIFAS y se puede editar.
+- Método: Efectivo o Transferencia; si es transferencia, se elige la cuenta (Anderson, Wilson, Leonardo, Juan José; la lista se edita en Ajustes).
+- Todo pago nuevo queda **POR ACTIVAR** (se acumulan). Si el deportista no tiene plan activo, se puede activar de una vez.
+- Activar: se elige la fecha de inicio (entre hace 7 días y dentro de 30) y **vence a los 30 días**. Solo un plan activo a la vez.
+- No se activa un plan con pago PENDIENTE sin abono. Con ABONO sí, y el deportista ve un aviso amable de pago pendiente (sin montos).
+- Extender vigencia: +1 o +2 semanas, con motivo obligatorio; queda en el plan y en el registro.
+- Un plan pasa a **FINALIZADO** cuando se descuentan todas sus sesiones y a **VENCIDO** cuando pasa la fecha de vencimiento (las sesiones no usadas se pierden; las reservas futuras se cancelan).
+- Estado del deportista: activo (tiene plan ACTIVO) · por activar (solo planes por activar) · inactivo (tuvo planes) · sin plan.
+
+### Agenda
+- Sesiones de 1 hora, entre 6:00 a. m. y 9:00 p. m. Disponibilidad semanal repetitiva por preparador.
+- Cupo por preparador y hora: **1** (ver decisión D1 para SEMI).
+- Solo se reserva dentro de la vigencia del plan activo y si quedan sesiones.
+- Máximo semanal = sesiones por semana del plan. Si se pasa, se permite como **sesión extra** (el deportista confirma) y se descuenta del paquete como de otra semana.
+- Choques: dentro de un `LockService`, se relee la AGENDA antes de guardar; si el cupo ya se tomó, el segundo recibe "Otro deportista acaba de reservar este cupo".
+- Cancelación del deportista: con **12 horas o más** se elimina, libera el cupo y no se descuenta. Con menos de 12 horas el botón está deshabilitado y se muestra la vía de WhatsApp para causas justificadas.
+- Preparador: marca asistió / no asistió (solo cuando la sesión ya empezó) o cancelada; no puede modificar una sesión ya marcada. No asistió = se descuenta.
+- Administrador: puede corregir cualquier marca y **devolver** una inasistencia (motivo obligatorio).
+- Conteo del estado del plan: reservadas · asistidas · descontadas (asistidas + inasistencias no devueltas) · canceladas a tiempo · devueltas · restantes (total − descontadas − reservadas).
+- Agenda del administrador y del preparador: lista o semana en columnas; navegación de 8 semanas atrás a 22 semanas adelante (~5 meses), botón Hoy e "ir a la semana del…".
+
+### Evaluaciones
+- Se registran por secciones: Antropometría · Saltabilidad · Fuerza prensil · Fuerza–velocidad (encoder, hasta 6 cargas por ejercicio) · Velocidad y aceleración (5, 10, 15, 20, 30 m) · Perfil deportivo (modalidad y posición del catálogo, lateralidad, club, PF).
+- Fecha de inicio y de fin; los gráficos usan la de inicio. Más de 5 días entre ambas pide confirmación; más de 14 no se permite. Fechas futuras no.
+- Editar: solo cambian las secciones marcadas; el resto queda igual.
+- Rangos válidos (ejemplos): CMJ 3–100 cm, peso 15–200 kg, talla 1–2,3 m, 5 m 0,6–3 s; los tiempos deben aumentar con la distancia; encoder: carga 1–400 kg, velocidad 0,05–3 m/s.
+- Las columnas con fórmulas de BASE DE DATOS (índices, % de contribución, RESULT.) se llenan copiando la fórmula de la fila anterior.
+
+### Informe
+- Deportista: recibe del servidor solo su primera y su última evaluación; sin filtro de fechas, sin líneas de tendencia/promedio/banda/mejor marca/base, sin exportar PDF, sin pestañas de récords/consistencia, plan y tabla; manual en lenguaje sencillo, sin fórmulas.
+- Preparador, analista y administrador: informe completo v3 (todas las funciones), con buscador de deportista.
+
+### Analista: filtrar deportistas y baremos
+- Filtros: modalidad, posición, lateralidad, estado del plan, rangos de edad, peso y talla; selección de variables.
+- Usa la última medición de cada variable por deportista.
+- Baremos del grupo filtrado: n, media, DE, mínimo, máximo, corte "sobresaliente" (media + 1 DE en la dirección buena) y "por debajo" (media − 1 DE). En tiempos y asimetrías, menos es mejor. Aviso: con menos de 20 deportistas por grupo los baremos son orientativos.
+- Listado ordenable con celdas coloreadas; comparación de un deportista contra el grupo (valor, media, percentil, clasificación).
+
+### Búsqueda (en todo el sistema)
+Coincide por inicio de nombre o apellido, por texto contenido, por código o documento, sin importar tildes ni mayúsculas, y tolera un error de tipeo (una letra de más, de menos, cambiada o dos letras invertidas).
+
+---
+
+## 4. Datos, seguridad y crecimiento
+- **El Sheet es la base de datos y se actualiza solo**: toda reserva, cancelación, asistencia, pago, plan, evaluación, foto o persona creada en la app se escribe en su pestaña. Nadie edita esas pestañas a mano.
+- **Carpeta privada**: el Sheet vive en la carpeta de Drive `Power Peak Sistema (privado)`, compartida solo con el dueño y quien él decida. La app se implementa como "Ejecutar como: Yo", así nadie más necesita acceso al Sheet.
+- **Protección**: las pestañas que maneja la app (ACCESOS, PREPARADORES, DISPONIBILIDAD, AGENDA, PLANES, TARIFAS, CUENTAS, CATÁLOGO, REGISTRO DE CAMBIOS) quedan protegidas para que solo el dueño pueda editarlas.
+- **Copias de seguridad**: un activador diario (madrugada) copia el Sheet a `Power Peak Sistema (privado)/Respaldos` y conserva los últimos 30. Opcional: exportación semanal a Excel (.xlsx) en la misma carpeta.
+- **Archivo anual**: cada 1 de enero, un activador mueve las filas de AGENDA y REGISTRO DE CAMBIOS de años anteriores a pestañas `AGENDA 2026`, `REGISTRO 2026`, etc. Las consultas del deportista leen solo la agenda vigente.
+- **Rendimiento**: cada función lee solo las filas que necesita y usa `CacheService` para tarifas, catálogo, preparadores y disponibilidad. Objetivo: cada pantalla responde en menos de 3 segundos.
+- **Capacidad**: pensado para ~100 deportistas durante 2 o más años (≈30.000 filas de agenda en 2 años, ~5 % del límite de un Sheet). Si se superan varios cientos de deportistas activos o se vende a otros clubes, migrar a una base de datos (Firebase o Supabase); el diseño por hojas con ID facilita esa migración.
+
+## 5. Fases de construcción
+
+| Fase | Contenido | Prueba de cierre |
+|---|---|---|
+| 0 | Copia del Sheet en carpeta privada, proyecto Apps Script, clasp, git; activador de copia diaria | `clasp push` funciona, la v3 abre igual y aparece la primera copia en Respaldos |
+| 1 | Hojas nuevas, 4 perfiles, ingreso con código + clave, PREPARADORES, Perfiles y accesos, buscador | Entran los 4 perfiles; un código desactivado no entra |
+| 2 | Planes y pagos, tarifas, cuentas, activación, extensión, migración inicial desde PLAN DEPORTIVO | Registrar pago → activar → el deportista ve su plan |
+| 3 | Disponibilidad, calendario del deportista, reservas, extra, choques, cancelación 12 h | Dos reservas simultáneas: la segunda se bloquea |
+| 4 | Asistencia, devoluciones, estado del plan, registro de cambios | Los conteos cuadran con la AGENDA |
+| 5 | Evaluaciones por secciones escritas en BASE DE DATOS, catálogo de modalidades | Una evaluación nueva aparece en el informe |
+| 6 | Informe limitado del deportista; filtros y baremos del analista | El deportista solo ve primera y última |
+| 7 | Foto de perfil en Drive, protección de pestañas, archivo anual, pulido, pruebas completas, publicación | Lista de pruebas de la demo, en la copia |
+
+---
+
+## 6. Decisiones pendientes
+- **D1** Cupos por hora en planes SEMI (hoy 1).
+- **D2** ¿El plan acumulado se activa solo al terminar el actual, o a mano (hoy a mano)?
+- **D3** ¿El preparador ve el informe de todos los deportistas o solo de los suyos? (hoy: todos).
+- **D4** PLAN DEPORTIVO y el correo de los sábados: ¿el correo pasa a leer PLANES + AGENDA, o al marcar "asistió" se sigue escribiendo la fecha en SEM 1–4 durante la transición?
+- **D5** ¿Agregar SEXO a la evaluación? Recomendado para que los baremos se separen por sexo además de edad.
+- **D6** Número de WhatsApp de Power Peak (`PL_WHATSAPP`).
