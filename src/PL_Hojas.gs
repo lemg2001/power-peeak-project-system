@@ -8,13 +8,15 @@
  */
 
 const PL_HOJAS_V4 = {
-  'PREPARADORES': ['ID', 'NOMBRE', 'NOMBRE CORTO', 'CÓDIGO', 'ESTADO', 'CLAVE HASH', 'SAL', 'CORREO'],
+  'PREPARADORES': ['ID', 'NOMBRE', 'NOMBRE CORTO', 'CÓDIGO', 'ESTADO', 'CLAVE HASH', 'SAL', 'CORREO',
+    'VER PLAN', 'VER PAGOS'],     // permisos del preparador (los pone el administrador)
   'DISPONIBILIDAD': ['PREPARADOR ID', 'DÍA', 'HORA'],
   'AGENDA': ['ID', 'DEPORTISTA ID', 'PREPARADOR ID', 'PLAN ID', 'INICIO', 'ESTADO', 'NOTA', 'EXTRA', 'DEVUELTA',
     'MOTIVO DEVOLUCIÓN', 'CREADA', 'ACTUALIZADA POR', 'EVENTO'],     // EVENTO = ID del evento en Google Calendar
   'PLANES': ['ID', 'DEPORTISTA ID', 'TIPO', 'SESIONES POR SEMANA', 'TOTAL SESIONES', 'VALOR', 'ESTADO PAGO', 'ABONO',
     'MÉTODO', 'CUENTA', 'FECHA PAGO', 'ESTADO PLAN', 'INICIO', 'VENCE', 'SEMANAS EXTENDIDAS', 'NOTA',
-    'SESIONES TOMADAS ANTES'],     // sesiones ya usadas antes de la v4 (migración desde PLAN DEPORTIVO)
+    'SESIONES TOMADAS ANTES',      // sesiones ya usadas antes de la v4 (migración desde PLAN DEPORTIVO)
+    'SOLICITUD', 'SOLICITUD ESTADO', 'SOLICITUD FECHA', 'SOLICITUD RESPUESTA'],   // plan vencido con sesiones sin usar (Fase 4)
   'TARIFAS': ['TIPO', '1 POR SEMANA', '2 POR SEMANA', '3 POR SEMANA'],
   'CUENTAS': ['TITULAR', 'ACTIVA'],
   'CATÁLOGO': ['MODALIDAD', 'POSICIÓN'],

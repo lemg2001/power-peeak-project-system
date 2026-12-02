@@ -70,7 +70,7 @@ function PL_perfilesListar(token) {
   const prep = pl_leerPreparadores_();
   return {
     dep: acc.filter(f => f.id).map(f => ({ id: f.id, n: f.nombre, cod: f.codTxt, activo: f.activo, doc: f.doc, pf: f.prepHab, clave: !!(f.hash && f.sal) })),
-    prep: prep.filter(p => p.id).map(p => ({ id: p.id, n: p.nombre, corto: p.corto, cod: p.codTxt, activo: p.activo, clave: !!(p.hash && p.sal), correo: p.correo }))
+    prep: prep.filter(p => p.id).map(p => ({ id: p.id, n: p.nombre, corto: p.corto, cod: p.codTxt, activo: p.activo, clave: !!(p.hash && p.sal), correo: p.correo, verPlan: p.verPlan, verPagos: p.verPagos }))
   };
 }
 
@@ -130,6 +130,9 @@ function PL_perfilGuardar(token, tipo, id, f) {
         if (ct && !correo) return { ok: false, msg: 'El correo del preparador no es válido.' };
         if (!x || x.correo !== correo) { val['CORREO'] = correo; if (x) cambios.push('correo'); }
       }
+      const vp = f.verPlan == null ? (x ? x.verPlan : true) : f.verPlan !== false, vg = f.verPagos == null ? (x ? x.verPagos : false) : f.verPagos === true;          // permisos: ver estado del plan / ver pagos
+      if (!x || x.verPlan !== vp) { val['VER PLAN'] = vp ? 'SÍ' : 'NO'; if (x) cambios.push(vp ? 'ahora ve el estado del plan' : 'ya no ve el estado del plan'); }
+      if (!x || x.verPagos !== vg) { val['VER PAGOS'] = vg ? 'SÍ' : 'NO'; if (x) cambios.push(vg ? 'ahora ve los pagos' : 'ya no ve los pagos'); }
     }
     if (pinAcc === 'set') {
       const sal = Utilities.getUuid();

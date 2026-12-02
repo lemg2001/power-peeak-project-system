@@ -88,7 +88,7 @@ function pl_leerAgenda_() {
         if (!id || !ini) return;
         out.push({ fila: i + 2, id: id, dep: t(f, 'DEPORTISTA ID').toUpperCase(), pf: t(f, 'PREPARADOR ID').toUpperCase(),
           plan: t(f, 'PLAN ID').toUpperCase(), ini: ini, ms: pl_agMs_(ini), est: t(f, 'ESTADO').toLowerCase() || 'reservada',
-          nota: t(f, 'NOTA'), extra: pl_siNo_(g(f, 'EXTRA')), dev: pl_siNo_(g(f, 'DEVUELTA')), evento: t(f, 'EVENTO') });
+          nota: t(f, 'NOTA'), extra: pl_siNo_(g(f, 'EXTRA')), dev: pl_siNo_(g(f, 'DEVUELTA')), devM: t(f, 'MOTIVO DEVOLUCIÓN'), por: t(f, 'ACTUALIZADA POR'), evento: t(f, 'EVENTO') });
       });
     }
   }
@@ -311,9 +311,23 @@ function PL_agendaSemana(token, lunes, pfId) {
   const ses7 = pl_leerAgenda_().filter(a => a.ms >= desde && a.ms < hasta && a.est !== 'cancelada_a_tiempo' && (!pf || a.pf === pf))
     .sort((a, b) => a.ms - b.ms || (a.pf < b.pf ? -1 : 1))
     .map(a => ({ id: a.id, ini: a.ini, dep: a.dep, depN: nom[a.dep] || a.dep, pf: a.pf, pfN: porId[a.pf] ? porId[a.pf].nombre : a.pf,
-      pfC: porId[a.pf] ? porId[a.pf].corto : a.pf, est: a.est, nota: a.nota, extra: a.extra, dev: a.dev }));
+      pfC: porId[a.pf] ? porId[a.pf].corto : a.pf, est: a.est, nota: a.nota, extra: a.extra, dev: a.dev, devM: a.dev ? a.devM : '', plan: a.plan,
+      mia: ses.r === 'A' || a.pf === ses.id }));
+  // Estado del plan de cada sesión: el administrador siempre; el preparador según sus permisos (Perfiles y accesos)
+  const verPlan = ses.r === 'A' || ses.verPlan, verPagos = ses.r === 'A' || ses.verPagos, planes = {};
+  if (verPlan) {
+    const hoy = pl_hoy_(), usados = {};
+    ses7.forEach(a => { if (a.plan) usados[a.plan] = true; });
+    pl_leerPlanes_().forEach(p => {
+      if (!usados[p.id]) return;
+      const st = pl_conteosPlan_(p), x = { est: p.est, nom: pl_planNombre_(p), vence: p.vence, dias: p.vence ? pl_diasEntre_(hoy, p.vence) : null,
+        total: st.total, desc: st.desc, res: st.res, rest: st.rest, porUsar: st.porUsar };
+      if (verPagos) x.pagoEst = p.pago;
+      planes[p.id] = x;
+    });
+  }
   return { ok: true, ahora: hoyTxt, lunes: L, lunesHoy: lunHoy, min: min, max: max, pf: pf, horas: [PL_HORA_MIN, PL_HORA_MAX],
-    sesiones: ses7, disp: pf ? pl_bloques_(pl_leerDisp_()[pf]) : null,
+    sesiones: ses7, planes: verPlan ? planes : null, ahoraMs: pl_ahoraMs_(), disp: pf ? pl_bloques_(pl_leerDisp_()[pf]) : null,
     preparadores: ses.r === 'A' ? prep.map(x => ({ id: x.id, n: x.nombre, corto: x.corto, activo: x.activo })) : [],
     miCorreo: ses.r === 'P' && porId[ses.id] ? porId[ses.id].correo : null };
 }

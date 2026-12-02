@@ -193,7 +193,8 @@ function pl_leerPlanes_() {
       metodo: t(f, 'MÉTODO'), cuenta: t(f, 'CUENTA'), fPago: pl_iso_(g(f, 'FECHA PAGO')),
       est: pl_norm_(g(f, 'ESTADO PLAN')).replace(/ /g, '_') || 'POR_ACTIVAR',
       ini: pl_iso_(g(f, 'INICIO')), vence: pl_iso_(g(f, 'VENCE')), ext: pl_pesos_(g(f, 'SEMANAS EXTENDIDAS')),
-      nota: t(f, 'NOTA'), antes: pl_pesos_(g(f, 'SESIONES TOMADAS ANTES')) });
+      nota: t(f, 'NOTA'), antes: pl_pesos_(g(f, 'SESIONES TOMADAS ANTES')),
+      solTxt: t(f, 'SOLICITUD'), solEst: pl_norm_(g(f, 'SOLICITUD ESTADO')), solFecha: t(f, 'SOLICITUD FECHA'), solResp: t(f, 'SOLICITUD RESPUESTA') });
   });
   return out;
 }
@@ -272,7 +273,12 @@ function PL_planesListar(token) {
     dep: acc.filter(f => f.id).map(f => ({ id: f.id, n: pl_titulo_(f.nombre) || f.nombre, cod: f.codTxt, activo: f.activo })),
     planes: pl_leerPlanes_().map(p => ({ id: p.id, dep: p.dep, tipo: p.tipo, freq: p.freq, total: p.total, tomadas: pl_tomadas_(p), reservadas: pl_conteoAgenda_(p.id).res,
       valor: p.valor, pago: p.pago, abono: p.abono, metodo: p.metodo, cuenta: p.cuenta, fPago: p.fPago, est: p.est,
-      ini: p.ini, vence: p.vence, ext: p.ext, nota: p.nota })),
+      ini: p.ini, vence: p.vence, ext: p.ext, nota: p.nota, cnt: pl_conteosPlan_(p),
+      alerta: pl_alertaVencido_(p, pl_hoy_()), solTxt: p.solTxt, solEst: p.solEst, solFecha: p.solFecha, solResp: p.solResp })),
+    // Inasistencias (descontadas o devueltas) para la lista "Devolver sesión" de cada plan
+    inas: pl_leerAgenda_().filter(a => a.est === 'noasistio' && a.plan).sort((a, b) => b.ms - a.ms)
+      .map(a => ({ id: a.id, plan: a.plan, ini: a.ini, dev: a.dev, devM: a.devM, pf: a.pf })),
+    prep: pl_leerPreparadores_().filter(x => x.id).map(x => ({ id: x.id, n: x.nombre })),
     tarifas: pl_leerTarifas_(), cuentas: pl_cuentasActivas_()
   };
 }
@@ -424,16 +430,19 @@ function pl_planResumen_(ps, hoy) {
   const vencido = p.est === 'ACTIVO' && p.vence && p.vence < hoy;
   return { v4: true, id: p.id, estado: vencido ? 'VENCIDO' : p.est, depEstado: pl_estadoDep_(ps, hoy), tipo: PL_TIPOS[p.tipo] || p.tipo, freq: p.freq,
     total: p.total, tomadas: tomadas, reservadas: reservadas, restantes: Math.max(0, p.total - tomadas - reservadas), inicio: p.ini, vence: p.vence, ext: p.ext,
+    cnt: pl_conteosPlan_(p), vencido: pl_vencidoParaDep_(ps, hoy),
     dias: p.vence ? pl_diasEntre_(hoy, p.vence) : null, porActivar: porActivar.filter(x => x !== p).length,
     pagoPend: p.pago !== 'PAGADO', valor: p.valor, pago: p.pago, abono: p.abono, metodo: p.metodo, cuenta: p.cuenta, fPago: p.fPago, nota: p.nota };
 }
 // Qué parte del plan recibe cada perfil. Administrador: todo. Deportista: sin montos (solo el aviso de pago pendiente).
 // Analista y preparador: nada de pagos.
-function pl_planPara_(plan, rol) {
+// ses: la sesión del preparador (sus permisos: ver estado del plan / ver pagos)
+function pl_planPara_(plan, rol, ses) {
   if (!plan) return null;
   if (rol === 'A') return plan;
+  if (rol === 'P') return pl_planParaPrep_(plan, ses || {});
   const out = {};
-  ['v4', 'estado', 'depEstado', 'tipo', 'freq', 'total', 'tomadas', 'reservadas', 'restantes', 'inicio', 'vence', 'ext', 'dias', 'porActivar'].forEach(k => { out[k] = plan[k]; });
+  ['v4', 'estado', 'depEstado', 'tipo', 'freq', 'total', 'tomadas', 'reservadas', 'restantes', 'inicio', 'vence', 'ext', 'dias', 'porActivar', 'cnt'].forEach(k => { out[k] = plan[k]; });
   if (rol === 'D') out.pagoPend = !!plan.pagoPend;
   return out;
 }

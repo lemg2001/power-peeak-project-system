@@ -61,7 +61,8 @@ function pl_leerPreparadores_() {
     const nombre = t(f, 'NOMBRE'); if (!nombre) return;
     out.push({ fila: i + 2, id: t(f, 'ID').toUpperCase(), nombre: nombre, corto: t(f, 'NOMBRE CORTO') || nombre.split(/\s+/)[0],
       cod: pl_codigoNorm_(t(f, 'CÓDIGO')), codTxt: t(f, 'CÓDIGO'), activo: pl_norm_(t(f, 'ESTADO') || 'ACTIVO') === 'ACTIVO',
-      hash: t(f, 'CLAVE HASH'), sal: t(f, 'SAL'), correo: pl_correoNorm_(t(f, 'CORREO')) });
+      hash: t(f, 'CLAVE HASH'), sal: t(f, 'SAL'), correo: pl_correoNorm_(t(f, 'CORREO')),
+      verPlan: pl_norm_(t(f, 'VER PLAN')) !== 'NO', verPagos: pl_siNo_(t(f, 'VER PAGOS')) });   // por defecto: ve el plan, no ve pagos
   });
   return out;
 }
@@ -97,7 +98,7 @@ function pl_exigir_(token, roles) {
   if (ses.r === 'P') {     // si el administrador lo inactivó, la sesión se cierra en la siguiente acción
     const p = pl_leerPreparadores_().filter(x => x.id === ses.id)[0];
     if (!p || !p.activo) { CacheService.getScriptCache().remove('pl_s_' + token); throw new Error('SESION_EXPIRADA'); }
-    ses.nombre = p.nombre;
+    ses.nombre = p.nombre; ses.verPlan = p.verPlan; ses.verPagos = p.verPagos;
   }
   if ((ses.r === 'A' || ses.r === 'N') && !ses.legado) {   // cuenta con correo: si la desactivan o le cambian el rol, se cierra la sesión
     const a = pl_leerCuentas_().filter(x => x.id === ses.id)[0];
