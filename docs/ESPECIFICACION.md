@@ -41,7 +41,7 @@ Nuevas:
 | PREPARADORES | ID · NOMBRE · NOMBRE CORTO · CÓDIGO · ESTADO · CLAVE HASH · SAL |
 | DISPONIBILIDAD | PREPARADOR ID · DÍA (1=lun…7=dom) · HORA (6…20) |
 | AGENDA | ID · DEPORTISTA ID · PREPARADOR ID · PLAN ID · INICIO (fecha y hora) · ESTADO (reservada / asistio / noasistio / cancelada / cancelada_a_tiempo) · NOTA · EXTRA (sí/no) · DEVUELTA (sí/no) · MOTIVO DEVOLUCIÓN · CREADA · ACTUALIZADA POR |
-| PLANES | ID · DEPORTISTA ID · TIPO (PERSO/SEMI) · SESIONES POR SEMANA · TOTAL SESIONES · VALOR · ESTADO PAGO (PAGADO/ABONO/PENDIENTE) · ABONO · MÉTODO (Efectivo/Transferencia) · CUENTA · FECHA PAGO · ESTADO PLAN (POR_ACTIVAR/ACTIVO/FINALIZADO/VENCIDO/ANULADO) · INICIO · VENCE · SEMANAS EXTENDIDAS · NOTA |
+| PLANES | ID · DEPORTISTA ID · TIPO (PERSO/SEMI) · SESIONES POR SEMANA · TOTAL SESIONES · VALOR · ESTADO PAGO (PAGADO/ABONO/PENDIENTE) · ABONO · MÉTODO (Efectivo/Transferencia) · CUENTA · FECHA PAGO · ESTADO PLAN (POR_ACTIVAR/ACTIVO/FINALIZADO/VENCIDO/ANULADO) · INICIO · VENCE · SEMANAS EXTENDIDAS · NOTA · SESIONES TOMADAS ANTES (las ya usadas antes de la v4; la llena la migración) |
 | TARIFAS | TIPO · 1 POR SEMANA · 2 POR SEMANA · 3 POR SEMANA |
 | CUENTAS | TITULAR · ACTIVA |
 | CATÁLOGO | MODALIDAD · POSICIÓN |
@@ -64,6 +64,8 @@ Fotos de perfil: carpeta de Drive "Power Peak · Fotos deportistas". El servidor
 - Extender vigencia: +1 o +2 semanas, con motivo obligatorio; queda en el plan y en el registro.
 - Un plan pasa a **FINALIZADO** cuando se descuentan todas sus sesiones y a **VENCIDO** cuando pasa la fecha de vencimiento (las sesiones no usadas se pierden; las reservas futuras se cancelan).
 - Estado del deportista: activo (tiene plan ACTIVO) · por activar (solo planes por activar) · inactivo (tuvo planes) · sin plan.
+- Detalles de la Fase 2 (2 de diciembre de 2026): tarifas vacías permitidas (el valor se escribe a mano); quitar una cuenta la deja `ACTIVA = NO` (los pagos anteriores la conservan; agregarla de nuevo la reactiva); el saldo se registra con método y cuenta y el plan queda PAGADO; solo se anula un plan POR ACTIVAR; el activador diario `PL_revisarPlanes` (se instala con `PL_instalarRevisionPlanes`) pasa a VENCIDO los planes vencidos y a FINALIZADO los que usaron todas sus sesiones. D2: el plan acumulado se activa a mano. Hasta la Fase 3 las sesiones tomadas = `SESIONES TOMADAS ANTES`.
+- Migración (`PL_migrarPlanesRevisar` → `PL_migrarPlanesEscribir`): de cada deportista se copia solo su paquete actual de PLAN DEPORTIVO; se salta a quien no está en ACCESOS, a quien ya tiene planes en la app y a quien ya fue migrado.
 
 ### Agenda
 - Sesiones de 1 hora, entre 6:00 a. m. y 9:00 p. m. Disponibilidad semanal repetitiva por preparador.
