@@ -16,7 +16,7 @@ Aplicación web en **Google Apps Script** ligada al Google Sheet **DEPORTISTAS P
 ## Reglas de trabajo
 1. Trabaja por fases (ver la especificación). Una fase a la vez; al final de cada una, el dueño prueba en la copia del Sheet.
 2. Nunca confíes en la página: cada función que la página llama (`google.script.run`) revisa la sesión (token), el rol y los datos.
-3. Cada perfil recibe del servidor **solo** lo que le corresponde (el deportista: solo lo suyo y solo su primera y última evaluación; el preparador y el analista: nada de pagos).
+3. Cada perfil recibe del servidor **solo** lo que le corresponde (el deportista: solo lo suyo y solo su primera y última evaluación; el analista: nada de pagos; el preparador: pagos solo si el administrador le da el permiso "Ver pagos", y nunca método ni cuenta).
 4. Escrituras en hojas con `LockService` (evita dos reservas del mismo cupo).
 5. Todo cambio importante queda en la hoja **REGISTRO DE CAMBIOS** (fecha, quién, rol, acción, deportista, motivo).
 6. Lee las columnas por **nombre de encabezado**, nunca por número fijo (la hoja puede cambiar de orden).

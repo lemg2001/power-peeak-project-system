@@ -13,7 +13,7 @@ Base técnica: Google Apps Script como aplicación web, ligada a una copia del S
 | Estado de su plan y foto de perfil | ✔ (solo el suyo) | — | — | — |
 | Agendar / cancelar sus sesiones | ✔ | — | — | — |
 | Informe de rendimiento | Solo el suyo, **solo primera y última evaluación**, sin líneas de análisis, sin PDF, manual sin fórmulas | Completo, todos los deportistas | Completo, todos | Completo, todos |
-| Ver pagos y valores | — | — | — | ✔ |
+| Ver pagos y valores | — | Solo si el administrador le da el permiso "Ver pagos" (estado del pago y saldo) | — | ✔ |
 | Su agenda y su disponibilidad | — | ✔ (solo lo suyo) | — | ve y controla todo |
 | Marcar asistió / no asistió / cancelada | — | ✔ (solo sus sesiones, una vez) | — | ✔ (puede corregir) |
 | Devolver una sesión descontada | — | — | — | ✔ (con motivo) |
@@ -38,10 +38,10 @@ Existentes (se conservan):
 Nuevas:
 | Hoja | Columnas |
 |---|---|
-| PREPARADORES | ID · NOMBRE · NOMBRE CORTO · CÓDIGO · ESTADO · CLAVE HASH · SAL |
+| PREPARADORES | ID · NOMBRE · NOMBRE CORTO · CÓDIGO · ESTADO · CLAVE HASH · SAL · CORREO · VER PLAN (SÍ por defecto) · VER PAGOS (NO por defecto) |
 | DISPONIBILIDAD | PREPARADOR ID · DÍA (1=lun…7=dom) · HORA (6…20) |
 | AGENDA | ID · DEPORTISTA ID · PREPARADOR ID · PLAN ID · INICIO (fecha y hora) · ESTADO (reservada / asistio / noasistio / cancelada / cancelada_a_tiempo) · NOTA · EXTRA (sí/no) · DEVUELTA (sí/no) · MOTIVO DEVOLUCIÓN · CREADA · ACTUALIZADA POR |
-| PLANES | ID · DEPORTISTA ID · TIPO (PERSO/SEMI) · SESIONES POR SEMANA · TOTAL SESIONES · VALOR · ESTADO PAGO (PAGADO/ABONO/PENDIENTE) · ABONO · MÉTODO (Efectivo/Transferencia) · CUENTA · FECHA PAGO · ESTADO PLAN (POR_ACTIVAR/ACTIVO/FINALIZADO/VENCIDO/ANULADO) · INICIO · VENCE · SEMANAS EXTENDIDAS · NOTA · SESIONES TOMADAS ANTES (las ya usadas antes de la v4; la llena la migración) |
+| PLANES | ID · DEPORTISTA ID · TIPO (PERSO/SEMI) · SESIONES POR SEMANA · TOTAL SESIONES · VALOR · ESTADO PAGO (PAGADO/ABONO/PENDIENTE) · ABONO · MÉTODO (Efectivo/Transferencia) · CUENTA · FECHA PAGO · ESTADO PLAN (POR_ACTIVAR/ACTIVO/FINALIZADO/VENCIDO/ANULADO) · INICIO · VENCE · SEMANAS EXTENDIDAS · NOTA · SESIONES TOMADAS ANTES (las ya usadas antes de la v4; la llena la migración) · SOLICITUD · SOLICITUD ESTADO (PENDIENTE/ACEPTADA/RECHAZADA) · SOLICITUD FECHA · SOLICITUD RESPUESTA |
 | TARIFAS | TIPO · 1 POR SEMANA · 2 POR SEMANA · 3 POR SEMANA |
 | CUENTAS | TITULAR · ACTIVA |
 | CATÁLOGO | MODALIDAD · POSICIÓN |
@@ -77,6 +77,12 @@ Fotos de perfil: carpeta de Drive "Power Peak · Fotos deportistas". El servidor
 - Preparador: marca asistió / no asistió (solo cuando la sesión ya empezó) o cancelada; no puede modificar una sesión ya marcada. No asistió = se descuenta.
 - Administrador: puede corregir cualquier marca y **devolver** una inasistencia (motivo obligatorio).
 - Conteo del estado del plan: reservadas · asistidas · descontadas (asistidas + inasistencias no devueltas) · canceladas a tiempo · devueltas · restantes (total − descontadas − reservadas).
+- Detalles de la Fase 4 (2 de diciembre de 2026):
+  - Corregir una sesión ya marcada (solo el administrador) pide motivo; devolver también. Motivos: mínimo 5 letras, hasta 300.
+  - Si una devolución o corrección deja un plan FINALIZADO con sesiones libres y sigue vigente, vuelve a ACTIVO (si el deportista no tiene otro plan activo).
+  - Pasar una sesión a cancelada borra su evento de Google Calendar y avisa al preparador por correo.
+  - Permisos del preparador (Perfiles y accesos): "Ver estado del plan" (por defecto sí: en la agenda ve "quedan N sesiones · vence el…" y un aviso "Avísale" si le quedan 2 o menos o vence en 7 días o menos) y "Ver pagos" (por defecto no: estado del pago y saldo; nunca método ni cuenta). El analista nunca ve pagos.
+  - Plan VENCIDO con sesiones sin usar: el deportista ve una alerta durante 30 días y puede escribir por qué no las usó. El administrador ve la alerta en Planes y pagos y decide: reactivar +1 o +2 semanas (contadas desde hoy o desde el vencimiento, lo que sea más tarde; el plan vuelve a ACTIVO) o no extender (el deportista ve la respuesta). Las reservas canceladas al vencer no vuelven.
 - Agenda del administrador y del preparador: lista o semana en columnas; navegación de 8 semanas atrás a 22 semanas adelante (~5 meses), botón Hoy e "ir a la semana del…".
 
 ### Evaluaciones
