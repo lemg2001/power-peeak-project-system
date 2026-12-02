@@ -22,7 +22,10 @@ const CONFIG = {
 
 // Ejecuta esta función UNA sola vez para programar el envío del sábado 12:00
 function crearTrigger() {
-  ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
+  // Solo borra el activador del correo; el de respaldos diarios queda intacto.
+  ScriptApp.getProjectTriggers()
+    .filter(t => t.getHandlerFunction() === 'enviarResumenSemanal')
+    .forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('enviarResumenSemanal')
     .timeBased()
     .onWeekDay(ScriptApp.WeekDay.SATURDAY)
