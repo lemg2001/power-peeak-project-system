@@ -260,7 +260,7 @@ function PL_reservar(token, pfId, ini, nota, extraOk) {
     pl_registrar_(nombre, 'D', 'Agendó sesión ' + id + ' con ' + prep.nombre + ' · ' + pl_sesionTxt_(ini) +
       (extra ? ' (sesión extra: se descuenta como de otra semana)' : ''), nombre, '');
     return { ok: true, id: id, extra: extra,
-      msg: 'Sesión reservada con ' + prep.nombre + ': ' + pl_sesionTxt_(ini) + '.' + (extra ? ' Es una sesión extra: se descuenta de tu paquete.' : '') };
+      msg: 'Sesión reservada con ' + prep.nombre + ' para el ' + pl_sesionTxt_(ini) + (extra ? '. Es una sesión extra: se descuenta de tu paquete.' : '') };
   } finally { lock.releaseLock(); }
 }
 

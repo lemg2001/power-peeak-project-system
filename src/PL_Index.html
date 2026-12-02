@@ -137,6 +137,45 @@ body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;bac
 .rbt2{width:100%;margin-top:8px;background:transparent;color:#cfe0ff;border:1px solid var(--acc);border-radius:10px;padding:11px;font-size:12px;letter-spacing:.12em;font-weight:700;cursor:pointer}#rst button:disabled{opacity:.5}
 .rtx{color:var(--mut);font-size:13px;line-height:1.5;margin:0}#rse{min-height:20px;margin-top:10px;font-size:13px;color:#ff5a52;line-height:1.5}#rse.ok{color:#7be0b0}
 #olv,#rs_vol{display:inline-block;margin-top:10px;color:#8fb8ff;font-size:12px}
+/* ===== v4 Fase 3: agenda ===== */
+#vage{margin-top:12px;display:grid;gap:12px}
+.agz{text-align:left}.agt{margin:0 0 8px;font-size:13px;letter-spacing:.14em;color:var(--lb)}.atx{color:var(--mut);font-size:14px;line-height:1.5;margin:0}
+.alnk{display:inline-block;margin-top:14px;color:#8fb8ff;font-size:14px;text-decoration:none}
+.albl{display:block;color:var(--mut);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:14px 0 6px}
+.ases{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:#090c13;text-align:left}
+.ash{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}.ash>span{color:var(--lb);font-size:14px}
+.ant{margin-top:6px;color:#c9d3e3;font-size:14px;font-style:italic;word-break:break-word}
+.aacts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.awa{display:inline-block;margin-top:8px;border-color:#1f9d55;color:#7be0b0;text-decoration:none;line-height:22px}
+.ainfo{margin-top:12px;background:rgba(47,123,255,.08);border:1px solid rgba(47,123,255,.35);color:#cfe0ff;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5;text-align:left}
+.awarn{margin-top:12px;background:rgba(255,180,84,.1);border:1px solid rgba(255,180,84,.45);color:#ffd27a;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5}
+.awn{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}.awn b{text-align:center;font-size:15px}.awn button{min-width:44px}
+.ajl{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px;flex-wrap:wrap}.ajl input{background:#0b0e14;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px;font-size:16px;color-scheme:dark}
+.aday{margin:16px 0 0;font-size:14px;color:var(--lb)}
+.ascroll{overflow-x:auto}
+.apg,.aag{border-collapse:separate;border-spacing:3px;width:100%;table-layout:fixed}.apg{min-width:410px}.aag{min-width:560px}
+.apg th,.aag th{font-size:11px;color:var(--mut);font-weight:600;text-align:center;padding:2px 0;line-height:1.2}.apg th b,.aag th b{display:block;color:var(--txt);font-size:14px}.apg th.hoy b,.aag th.hoy b{color:var(--lb)}
+.apg th:first-child,.apg td:first-child,.aag th:first-child,.aag td:first-child{width:38px;text-align:right;color:var(--mut);font-size:11px;white-space:nowrap;padding-right:4px;position:sticky;left:0;background:#090b11;z-index:1}
+.apg td{padding:0;text-align:center}
+.acx{width:100%;height:46px;border-radius:8px;border:1px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;position:relative;background:#06080d;padding:0 1px;box-sizing:border-box;color:var(--txt)}
+.acx.lb{cursor:pointer;background:linear-gradient(180deg,#132443,#0c1628);border-color:var(--acc)}.acx.lb i{font:800 15px/1 system-ui,sans-serif;font-style:normal;color:#fff}
+.acx small{font:700 6.6px/1.05 system-ui,sans-serif;letter-spacing:.03em;color:#cfe0ff;white-space:nowrap}
+.acx.lb:hover,.acx.lb:focus-visible{background:var(--acc);box-shadow:0 0 12px rgba(47,123,255,.6);outline:none}
+.acx.oc{background:repeating-linear-gradient(135deg,#141a26 0 4px,#0b0f17 4px 8px);border-color:#1e2a3d}
+.acx.me{background:rgba(62,207,142,.15);border-color:var(--good);color:var(--good);font-weight:800}
+.acx.fv{background:#05060a;border-color:#11161f}
+.acx sup{position:absolute;top:2px;right:4px;font-size:9px;color:var(--lb)}
+.alegx{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:10px;align-items:center}.alegx>span{display:flex;gap:5px;align-items:center}.alegx .acx{width:24px;height:20px}.alegx .acx i{font-size:10px}
+.aag td{vertical-align:top;background:#06080d;border-radius:6px;height:34px;padding:2px}
+.abk{display:block;width:100%;text-align:left;border:0;border-left:3px solid var(--acc);background:#10203d;color:#fff;border-radius:5px;padding:3px 5px;font-size:11.5px;line-height:1.25;cursor:pointer;margin-bottom:2px;word-break:break-word}
+.abk small{display:block;color:var(--lb);font-size:10px}
+.abk.e-asistio{border-color:var(--good);background:#0f2a22}.abk.e-noasistio{border-color:var(--bad);background:#2b1214}.abk.e-cancelada{border-color:#4a5870;background:#12161f;color:var(--mut);text-decoration:line-through}.abk.dev{border-color:#ffb454}
+.alib{display:block;color:#33507e;font-size:10px;text-align:center;padding-top:6px}
+.agr{border-collapse:separate;border-spacing:3px}.agr td,.agr th{text-align:center;padding:0;font-size:12px;color:var(--mut)}.agr td:first-child{text-align:right;white-space:nowrap;padding-right:6px}
+.agc{width:40px;height:34px;border-radius:8px;border:1px solid var(--line);background:#0a0d14;cursor:pointer;color:transparent;font-weight:800}
+.agc.on{background:var(--acc);border-color:var(--acc);box-shadow:0 0 8px rgba(47,123,255,.5);color:#fff}
+#wl .btn.sec2{background:transparent;border:1px solid var(--acc);color:#cfe0ff;box-shadow:none}
+@media print{#vage{display:none!important}}
 </style></head><body>
 <div id="lg"><form id="lgf" autocomplete="off" onsubmit="return false"><div id="lgl"></div><h1 id="lgh1">ANALISTA DE RENDIMIENTO</h1><h2 id="lgh2">POWER PEAK PROJECT SYSTEM</h2>
 <div id="lgt"><button type="button" data-r="A" class="on" onclick="setModo('A')">ADMINISTRADOR</button><button type="button" data-r="N" onclick="setModo('N')">ANALISTA</button><button type="button" data-r="D" onclick="setModo('D')">DEPORTISTA</button><button type="button" data-r="P" onclick="setModo('P')">PREPARADOR</button></div>
@@ -158,12 +197,12 @@ body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;bac
 <div id="wl"><div class="wmk" id="wmk"></div><div class="bx" id="wlb"></div></div>
 <div class="wrap" id="app" style="display:none">
 <div class="ban"><svg class="logo" viewBox="0 0 275 230" width="115" height="96" role="img" aria-label="Power Peak Project"><path fill="#cfd4dc" fill-rule="evenodd" d="M183.7 212.0 175.3 212.0 174.5 212.7 174.5 214.3 176.5 214.5 177.3 215.2 176.8 218.5 175.8 221.8 175.8 222.5 176.3 223.0 178.0 223.0 178.7 222.7 179.2 219.7 179.8 218.0 180.0 215.7 180.7 214.7 183.5 214.5 184.2 213.2 184.2 212.5ZM162.0 212.2 160.8 213.2 160.2 214.8 159.8 217.7 158.8 221.2 159.0 222.2 159.3 222.7 160.2 223.0 167.2 223.0 168.8 221.3 169.0 220.5 168.3 219.5 166.5 219.7 165.5 220.7 162.5 220.7 162.0 220.2 163.0 215.2 163.8 214.5 166.3 214.5 167.7 215.5 169.3 215.7 170.0 215.0 170.2 213.0 169.2 212.0ZM147.5 212.2 147.0 212.7 145.0 222.7 145.5 223.0 153.8 222.8 154.3 221.7 154.0 220.8 148.8 220.7 148.3 220.2 148.3 219.7 149.2 218.8 152.7 218.8 153.7 218.0 153.7 216.7 153.2 216.3 149.5 216.2 149.3 215.2 149.8 214.7 155.3 214.5 156.0 213.7 156.0 212.3 155.5 212.0ZM141.7 212.0 140.2 212.0 139.7 212.3 139.0 214.0 138.8 216.2 138.0 218.7 138.0 219.5 137.3 220.7 135.8 220.7 135.3 220.2 135.3 219.2 134.7 218.7 133.3 218.7 132.8 219.0 132.2 220.7 132.2 221.8 132.8 222.8 138.7 223.0 139.8 222.3 140.8 220.2 141.0 218.0 141.8 215.3 142.2 212.7ZM120.7 212.2 119.7 213.0 119.0 214.2 118.8 216.2 118.2 218.0 117.7 220.8 118.0 222.7 118.7 223.0 126.2 222.8 127.0 222.0 127.8 220.0 128.0 217.8 129.0 214.2 128.8 212.8 127.7 212.0ZM122.5 214.5 125.3 214.5 125.8 215.2 124.8 220.0 124.2 220.7 121.3 220.7 120.8 220.2 121.0 217.8 121.5 216.0ZM105.3 212.0 104.8 212.7 104.0 215.5 103.8 217.7 102.7 222.2 102.8 222.7 103.3 223.0 105.2 222.8 105.7 222.2 106.0 220.0 106.7 219.3 107.3 219.3 108.7 220.3 109.2 221.8 110.0 222.8 112.8 222.8 113.0 222.2 112.0 220.7 111.8 219.5 113.0 218.5 113.8 216.8 114.2 214.5 114.0 212.7 113.2 212.0ZM106.8 215.7 107.2 214.8 107.7 214.5 110.3 214.5 111.0 215.2 111.0 216.3 110.3 217.0 107.5 217.0 106.8 216.5ZM99.3 212.7 98.3 212.0 90.5 212.2 90.0 212.7 88.0 222.7 88.5 223.0 90.5 222.8 91.0 222.2 91.0 220.8 91.7 220.0 96.8 220.0 97.7 219.7 98.8 218.2 99.0 216.2 99.7 214.3 99.7 213.2ZM92.2 215.5 93.2 214.5 95.8 214.5 96.5 215.2 96.0 217.0 95.3 217.7 92.5 217.7 92.0 217.2ZM241.3 180.8 241.0 181.3 240.7 184.2 240.0 185.8 238.8 192.8 238.0 195.3 237.8 197.5 237.0 200.2 236.8 202.2 236.0 205.2 236.0 206.7 236.3 207.0 242.0 206.8 242.8 205.0 243.0 202.8 243.8 200.3 244.2 197.5 245.2 196.7 250.8 196.7 251.8 197.7 252.0 199.3 252.7 200.8 253.0 203.2 253.8 205.2 254.0 206.5 254.7 207.0 261.0 206.8 261.2 205.8 260.8 204.0 260.0 202.0 259.8 200.3 259.0 198.2 258.8 196.5 258.0 193.8 266.3 181.8 266.5 180.8 265.8 180.5 260.5 180.5 259.7 180.8 253.7 189.5 252.2 191.0 246.5 191.0 245.8 190.3 246.2 188.0 246.8 186.2 247.0 184.0 247.8 181.7 247.3 180.7 242.3 180.5ZM190.0 181.3 189.7 184.2 189.0 185.8 188.7 188.8 188.0 190.7 187.8 192.8 187.0 195.3 186.8 197.5 185.0 204.7 185.0 206.8 206.0 207.0 207.3 206.5 208.2 207.0 213.5 207.0 214.7 206.0 216.3 202.7 217.3 202.0 227.0 202.0 227.7 202.5 227.8 205.5 228.3 206.8 234.3 207.0 234.8 206.7 233.8 195.7 233.0 191.2 232.8 187.2 232.2 184.0 232.0 181.3 231.5 180.7 222.3 180.5 221.0 181.2 213.7 195.2 207.3 206.3 207.0 206.0 207.0 204.7 207.7 202.8 207.5 201.7 193.5 201.5 192.8 201.0 193.2 197.5 194.2 196.7 204.5 196.7 205.2 196.0 205.7 194.7 206.2 191.7 206.0 191.2 205.3 190.8 195.2 190.8 194.8 190.3 195.5 187.0 196.2 186.2 210.7 186.0 211.0 185.8 211.7 184.0 212.0 181.0 211.3 180.5 191.5 180.5 190.3 180.8ZM225.5 186.8 225.8 187.3 226.0 191.2 226.8 195.2 226.7 196.2 226.3 196.5 220.5 196.5 220.2 196.2 220.3 195.3 224.3 188.0ZM185.8 182.0 184.8 181.0 182.8 180.5 164.3 180.5 163.3 180.8 163.0 181.3 162.7 184.2 162.0 185.8 160.8 192.8 160.0 195.3 159.8 197.5 159.0 200.0 158.8 202.2 158.0 204.8 158.0 206.8 164.0 206.8 164.7 205.7 165.0 202.8 165.7 200.5 166.5 199.5 178.3 199.7 181.2 199.0 182.5 198.0 183.8 195.8 184.0 193.8 185.8 186.7 186.2 184.3ZM168.7 186.5 169.2 186.0 178.5 186.0 179.0 187.2 177.7 193.3 176.2 194.0 167.3 193.8 167.0 193.2 167.5 192.2 168.0 188.7ZM126.3 180.8 125.0 186.0 124.7 188.8 124.0 190.7 123.8 192.8 123.0 195.3 122.8 197.5 122.0 200.0 121.7 203.0 121.0 204.8 121.0 206.8 127.0 206.8 127.8 205.0 128.0 202.8 129.0 198.7 129.5 198.2 133.7 198.2 134.5 198.7 137.0 204.3 138.5 206.8 145.7 207.0 146.2 206.3 146.0 205.7 144.0 202.2 142.5 198.5 145.7 196.8 146.8 195.2 147.8 191.3 148.0 189.2 148.8 186.7 149.2 184.3 148.8 182.0 147.8 181.0 145.8 180.5 127.3 180.5ZM131.7 186.7 132.5 186.0 141.3 186.0 142.0 187.0 141.7 189.2 140.7 192.2 140.0 192.7 131.0 192.7 130.5 192.2ZM102.7 180.7 102.0 181.5 101.8 183.3 101.0 185.8 99.8 192.8 98.0 200.0 97.7 203.0 97.0 204.7 97.0 206.8 118.5 206.8 119.0 206.0 119.0 204.7 119.7 203.0 119.5 201.7 105.5 201.5 104.8 201.0 105.2 197.5 106.2 196.7 116.5 196.7 117.0 196.3 117.7 194.7 118.2 191.7 118.0 191.2 117.3 190.8 107.2 190.8 106.8 190.3 107.5 187.0 108.2 186.2 122.7 186.0 123.2 185.5 123.7 184.0 124.0 181.0 123.3 180.5ZM67.3 206.5 68.2 207.0 73.5 207.0 74.0 206.7 74.8 205.3 75.0 204.3 76.8 200.8 77.2 199.5 78.8 196.3 80.0 193.2 80.7 192.3 81.0 192.3 81.3 192.7 81.8 206.7 82.3 207.0 88.2 206.8 88.8 206.2 90.2 202.8 90.7 202.3 93.2 196.7 93.7 196.2 94.0 195.0 96.0 191.3 96.0 190.8 99.0 185.2 99.0 184.7 100.7 181.7 100.7 180.8 100.2 180.5 95.3 180.5 94.2 180.8 89.8 190.8 89.0 192.2 87.8 195.5 87.3 195.8 87.0 195.5 86.8 181.3 86.3 180.7 81.0 180.5 79.8 181.2 73.5 195.5 72.8 194.8 72.7 181.2 71.5 180.5 66.2 180.7 65.8 181.2 66.0 187.3 66.7 193.3ZM43.2 181.0 41.2 182.8 40.2 185.3 39.8 188.2 39.0 190.7 38.8 192.8 38.0 195.3 37.8 197.5 37.0 200.2 36.5 203.2 36.8 205.5 38.8 207.0 56.2 207.0 57.3 206.7 59.8 204.3 60.7 201.5 61.0 198.7 61.8 196.2 62.0 194.0 62.8 191.3 63.0 189.2 63.8 186.7 64.2 184.3 64.0 182.3 62.8 181.0 60.8 180.5 45.3 180.5ZM47.7 186.0 56.3 186.0 56.8 186.5 56.8 188.3 56.0 191.0 55.8 193.2 55.0 195.7 54.8 197.8 54.2 200.2 53.3 201.3 44.5 201.5 43.8 200.8 44.0 198.2 45.8 191.0 46.2 188.0 46.8 186.7ZM36.8 182.0 35.8 181.0 33.8 180.5 15.3 180.5 14.3 180.8 13.0 185.8 11.8 192.8 11.0 195.3 10.8 197.5 10.0 200.0 9.8 202.2 9.0 204.8 9.0 206.8 15.0 206.8 15.7 205.7 16.0 202.8 16.7 200.5 17.5 199.5 29.3 199.7 32.2 199.0 33.5 198.0 34.8 195.8 35.0 193.8 35.8 191.3 36.0 189.2 36.8 186.7 37.2 184.3ZM19.7 186.5 20.2 186.0 29.5 186.0 30.0 187.2 29.7 189.2 29.0 190.8 28.7 193.3 27.2 194.0 18.3 193.8 18.0 193.2 18.7 191.5 19.0 188.7ZM34.0 7.5 34.0 8.8 34.7 9.8 38.8 10.0 39.5 10.3 38.5 10.7 35.5 10.7 34.8 11.5 36.2 13.8 37.5 14.8 37.7 16.8 39.0 18.8 40.0 19.7 40.0 21.2 41.0 22.8 42.5 24.0 44.8 23.8 45.7 24.2 45.0 24.5 42.7 24.7 42.3 25.3 43.0 26.8 44.5 28.8 45.0 30.7 47.2 33.5 47.2 34.5 48.3 36.0 119.8 36.0 120.3 36.3 119.8 39.8 119.0 42.3 118.8 44.5 118.0 47.2 117.8 49.2 117.0 51.8 116.8 53.8 116.0 56.5 115.7 59.3 115.0 61.2 114.8 63.3 114.0 65.8 113.8 68.2 112.0 75.3 111.8 77.5 111.2 80.2 110.7 80.8 73.3 80.8 72.3 81.3 73.2 83.2 74.5 84.7 74.5 85.5 75.7 86.7 75.5 87.3 76.8 89.2 77.0 90.3 78.7 92.8 78.8 93.7 80.0 94.8 80.2 96.2 81.3 97.5 81.3 98.3 83.2 101.8 83.8 102.5 84.0 103.5 85.0 104.5 86.2 107.5 87.2 108.5 87.2 109.8 88.3 111.5 103.3 111.5 104.2 112.0 102.8 120.0 102.0 122.5 101.8 124.7 101.0 127.2 100.7 130.2 100.0 131.8 98.8 138.8 98.0 141.3 97.8 143.5 96.0 150.7 95.8 153.0 95.2 154.7 95.2 156.0 95.5 156.3 130.3 156.3 131.0 155.3 131.0 154.3 131.8 151.7 132.0 149.5 133.8 142.3 134.0 140.2 134.8 137.5 135.2 134.7 135.8 132.8 136.0 130.7 136.8 128.2 137.0 126.0 137.8 123.3 138.2 120.5 138.8 118.7 139.0 116.5 139.3 115.3 140.5 114.3 215.2 114.3 219.7 113.8 221.0 113.2 223.0 112.8 223.8 112.2 227.0 110.8 230.7 108.2 233.8 105.2 236.8 101.2 238.8 97.2 240.8 89.5 241.2 86.7 241.8 84.8 242.0 82.7 243.8 75.5 244.0 73.3 245.8 66.0 246.0 63.8 246.8 61.3 247.2 58.5 247.8 56.7 248.0 54.5 248.8 52.0 249.0 49.8 249.8 47.2 250.0 45.2 250.8 42.5 251.0 40.5 251.8 37.8 252.0 35.7 252.8 33.2 253.0 31.0 253.7 29.0 253.8 27.3 253.7 23.8 252.8 19.8 251.2 16.5 248.2 13.0 246.3 11.7 243.2 10.0 238.0 9.0 204.5 9.0 204.0 8.5 203.8 7.2 203.3 6.8 34.8 6.8ZM155.5 39.5 156.2 38.8 157.0 38.7 211.5 38.8 212.3 39.0 213.8 40.3 214.5 41.8 214.5 43.5 214.0 45.0 213.8 47.2 213.0 49.7 212.8 52.0 212.0 54.5 211.8 56.7 211.2 58.5 210.8 61.5 210.0 64.0 209.8 66.2 209.0 68.8 208.8 71.0 208.0 73.7 207.8 75.8 207.0 78.3 206.8 80.0 205.8 81.7 203.3 83.7 202.2 84.0 146.5 84.0 146.2 82.8 146.8 81.2 147.0 79.0 147.8 76.5 148.0 74.3 148.8 71.7 149.2 68.8 149.8 67.0 150.0 64.8 150.8 62.3 151.0 60.2 151.7 58.3 152.2 54.7 152.8 52.8 153.0 50.7 153.8 48.2 154.0 46.0 154.8 43.3Z"/></svg><div class="bt">Performance Lab<small>INFORME DE RENDIMIENTO</small></div><div class="sw"><input id="selq" type="search" placeholder="Buscar deportista por nombre o código" autocomplete="off" aria-label="Buscar deportista"><select id="sel" aria-label="Deportista"></select></div></div>
-<div id="anav" style="display:none"><button type="button" data-v="rep" class="on">INFORME</button><button type="button" data-v="pla">PLANES Y PAGOS</button><button type="button" data-v="acc">PERFILES Y ACCESOS</button><button type="button" data-v="aju">AJUSTES</button></div>
+<div id="anav" style="display:none"><button type="button" data-v="rep" data-roles="AP" class="on">INFORME</button><button type="button" data-v="age" data-roles="AP">AGENDA</button><button type="button" data-v="pla">PLANES Y PAGOS</button><button type="button" data-v="acc">PERFILES Y ACCESOS</button><button type="button" data-v="aju">AJUSTES</button></div>
 <div id="vrep"><div class="hero"><div class="ph" id="ph"></div><div><h1 id="nm"></h1><div class="sub" id="sb"></div><div class="tags" id="tg"></div><div class="pr" id="gen"></div></div></div>
 <div class="flt"><span>Evaluaciones</span><button class="chip" data-m="all">Todas</button><button class="chip" data-m="pl">Primera + última</button><button class="chip" data-m="last">Última</button><button class="chip" data-m="range">Rango</button><span>Desde</span><select id="fi"></select><span>Hasta</span><select id="ti"></select></div>
 <div class="tabs" id="tabs"></div>
 <div id="area"><p style="color:var(--mut);text-align:center;padding:40px">Cargando datos de la hoja…</p></div>
-</div><div id="vacc" style="display:none"></div><div id="vpla" style="display:none"></div><div id="vaju" style="display:none"></div>
+</div><div id="vacc" style="display:none"></div><div id="vpla" style="display:none"></div><div id="vaju" style="display:none"></div><div id="vage" style="display:none"></div>
 <div class="note"><a href="#" id="home" style="color:#8fb8ff;display:none">Inicio</a><span id="homesep" style="display:none"> · </span><a href="#" id="out" style="color:#8fb8ff">Salir</a> · Filtro global: aplica a todos los gráficos · para una sola evaluación pon la misma fecha en Desde y Hasta · foto del deportista: pendiente</div></div>
 <script>
 let D=[],TOKEN=null,ROL=null;
@@ -343,7 +382,7 @@ html(`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span 
 <div class="big">${esc(p.tomadas)}<small> / ${esc(p.total)} sesiones</small></div><div class="bar"><i style="width:${pc}%"></i></div>
 <div style="color:var(--mut);font-size:13px">${pc}% del paquete usado · restantes ${esc(p.restantes)}${p.porActivar?' · '+esc(p.porActivar)+' plan(es) pagado(s) por activar':''}</div>
 <div class="st"><div><small>Inicio</small><b>${esc(fF(p.inicio))}</b></div><div><small>Vence</small><b>${esc(fF(p.vence))}</b></div><div><small>Días restantes</small><b>${p.dias==null?'—':esc(Math.max(0,p.dias))}</b></div><div><small>Semanas extendidas</small><b>${esc(p.ext||0)}</b></div></div>
-<p style="color:var(--mut);font-size:12.5px;margin:12px 0 0">Hasta que empiece la agenda, el conteo muestra las sesiones tomadas antes de la versión 4.</p>`);
+<p style="color:var(--mut);font-size:12.5px;margin:12px 0 0">Tomadas = sesiones descontadas (asistidas + inasistencias no devueltas, más las tomadas antes de la versión 4). Reservadas: ${esc(p.reservadas||0)}. Restantes = total − tomadas − reservadas.</p>`);
 if(ROL==='A')html(`<h2>Uso interno (solo administrador)</h2><div class="read" style="margin-top:8px"><p><b>Valor:</b> ${money(p.valor)} · <b>Pago:</b> ${esc(p.pago==='PAGADO'?'pagado':p.pago==='ABONO'?'abono '+money(p.abono)+' (saldo '+money(p.valor-p.abono)+')':'pendiente')} · <b>Fecha de pago:</b> ${esc(fF(p.fPago))} · <b>Método:</b> ${esc(p.metodo?p.metodo+(p.cuenta?' · cuenta de '+p.cuenta:''):'—')}</p>${p.nota?`<p style="color:var(--mut);font-size:13px">${esc(p.nota)}</p>`:''}</div>`)}
 else{
 const pk=p.paquetes||[];let ci=0;pk.forEach((x,i)=>{if(x.ses.length)ci=i});const cp=pk[ci]||{n:1,ses:[],total:p.total};
@@ -404,7 +443,7 @@ function vista(v){$('lg').style.display=v==='lg'?'grid':'none';$('wl').style.dis
 function idleReset(){clearTimeout(idleT);if(!TOKEN)return;idleT=setTimeout(()=>salir('Sesión cerrada por inactividad. Ingresa de nuevo.'),IDLE*60000)}
 function idleInit(){if(idleOn)return;idleOn=true;['click','keydown','touchstart','mousemove','scroll'].forEach(ev=>document.addEventListener(ev,idleReset,{passive:true}))}
 function salir(msg,noServer){const t=TOKEN;if(t&&!noServer){try{google.script.run.withFailureHandler(()=>{}).PL_logout(t)}catch(e){}}
-TOKEN=null;ROL=null;RES=null;D=[];PERF=null;QAC='';MSGAC=null;PLD=null;PSEL='';PQ='';PQD='';MSGPL=null;AJ=null;MSGAJ=null;cerrarModal();$('anav').style.display='none';clearTimeout(idleT);document.body.classList.remove('dep');vista('lg');setModo(MODO);$('lge').textContent=msg||'';$('pw').value='';$('cd').value='';$('dc').value='';$('dc').style.display='none';$('pn').value='';$('pn').style.display='none';$('lgb').disabled=false;$('em').value=''}
+TOKEN=null;ROL=null;RES=null;D=[];PERF=null;QAC='';MSGAC=null;PLD=null;PSEL='';PQ='';PQD='';MSGPL=null;AJ=null;MSGAJ=null;AGD=null;AGW=0;AGPF='all';AGMSG=null;AGS=null;AGL='';AGF='';AGV='lista';AGSUB='agenda';REPV=false;DISP=null;DRAFT=null;DMSG=null;cerrarModal();$('anav').style.display='none';clearTimeout(idleT);document.body.classList.remove('dep');vista('lg');setModo(MODO);$('lge').textContent=msg||'';$('pw').value='';$('cd').value='';$('dc').value='';$('dc').style.display='none';$('pn').value='';$('pn').style.display='none';$('lgb').disabled=false;$('em').value=''}
 function pantalla(login,msg){if(login)salir(msg,true);else vista('app')}
 const TIT={A:'ADMINISTRADOR',N:'ANALISTA DE RENDIMIENTO',P:'PREPARADOR FÍSICO',D:'POWER PEAK PROJECT SYSTEM'};
 const AYU={A:'Ingresa con tu correo y tu contraseña. Si aún no tienes cuenta con correo, deja el correo vacío y usa la contraseña anterior.',N:'Ingresa con tu correo y tu contraseña. Si aún no tienes cuenta con correo, deja el correo vacío y usa la contraseña anterior.',P:'Preparadores: usa el código que te entregó el administrador.',D:'Deportistas: usa el código personal que te entregó Power Peak.'};
@@ -420,7 +459,7 @@ function errSesion(err){const m=String(err&&err.message||err);
  if(m.indexOf('SIN_PERMISO')>=0){salir('Tu perfil no tiene permiso para esta acción.',true);return true}
  if(m.indexOf('PLAN_INACTIVO')>=0){resumen();return true}return false}
 function cargar(){
-$('anav').style.display=ROL==='A'?'':'none';verVista('rep');
+$('anav').style.display=ROL==='A'||ROL==='P'?'':'none';document.querySelectorAll('#anav button').forEach(b=>b.style.display=(b.dataset.roles||'A').indexOf(ROL)>=0?'':'none');REPV=ROL!=='P';verVista(ROL==='P'?'age':'rep');
 $('area').innerHTML='<p style="color:#7f8da3;text-align:center;padding:40px">Cargando datos de la hoja…</p>';
 google.script.run
   .withSuccessHandler(data=>{
@@ -450,11 +489,11 @@ function pintar(r){RES=r;const b=$('wlb');const cab=`<div class="lg2">${LOGO}</d
   <div class="k"><span>Vence</span><b>${esc(fF(r.vence)+dd)}</b></div></div>
   <div class="cd"><div class="big2">${esc(r.tomadas)}<small> / ${r.total?esc(r.total):'—'} sesiones tomadas</small></div>
   <div class="pb"><i style="width:${pc}%"></i></div>
-  <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--mut)"><span>Sesiones restantes: <b style="color:#fff">${r.restantes==null?'—':esc(r.restantes)}</b></span><span>${r.total?pc+'% usado':''}</span></div></div>
+  <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--mut)"><span>Reservadas: <b style="color:#fff">${esc(r.reservadas||0)}</b> · Restantes: <b style="color:#fff">${r.restantes==null?'—':esc(r.restantes)}</b></span><span>${r.total?pc+'% usado':''}</span></div></div>
   ${r.ext?`<div class="infob">Tu plan se extendió ${esc(r.ext)} ${r.ext>1?'semanas':'semana'}: ya está incluido en la fecha de vencimiento.</div>`:''}
   ${r.porActivar?`<div class="infob">Tienes ${r.porActivar>1?esc(r.porActivar)+' planes ya pagados que se activarán':'1 plan ya pagado que se activará'} cuando termine el actual.</div>`:''}
   ${r.pagoPend?`<div class="warn">Tienes un pago pendiente. Cuando puedas, escríbenos para ponerlo al día. <a href="${waOk(r.wa)}" target="_blank" rel="noopener" style="color:#ffd27a">Escribir por WhatsApp</a></div>`:''}
-  <button class="btn" id="wgo" type="button">CONSULTAR INFORME DE RENDIMIENTO</button>${r.hayEval?'':'<div style="margin-top:10px;font-size:12px;color:var(--mut)">Aún no tienes evaluaciones registradas; tu informe se llenará con la primera.</div>'}${salida}`;
+  <button class="btn" id="wgo" type="button">CONSULTAR INFORME DE RENDIMIENTO</button><button class="btn sec2" id="wag" type="button">AGENDAR SESIÓN</button><div class="cd agz" id="wmis"><p class="pempty">Cargando tus sesiones…</p></div>${r.hayEval?'':'<div style="margin-top:10px;font-size:12px;color:var(--mut)">Aún no tienes evaluaciones registradas; tu informe se llenará con la primera.</div>'}${salida}`;
  }else if(r.estado==='pendiente'){
   x=`${cab}${avatar(r)}<h1>${esc(r.nombre)}</h1><div class="msg">Tu pago ya está registrado. En cuanto el equipo active tu plan podrás ver tu informe de rendimiento.</div>
   <a class="btn wa" href="${waOk(r.wa)}" target="_blank" rel="noopener">ESCRIBIRNOS POR WHATSAPP</a>${salida}`;
@@ -465,7 +504,7 @@ function pintar(r){RES=r;const b=$('wlb');const cab=`<div class="lg2">${LOGO}</d
   x=`${cab}${avatar(r)}<h1>${esc(r.nombre||'Deportista')}</h1><div class="msg">${r.estado==='sinplan'?'No encontramos un plan registrado a tu nombre.':'Tu código es válido, pero no encontramos tu registro en el sistema.'} Escríbenos y lo revisamos contigo.</div>
   <a class="btn wa" href="${waOk(r.wa)}" target="_blank" rel="noopener">ESCRIBIRNOS POR WHATSAPP</a>${salida}`;
  }
- b.innerHTML=x;const g=$('wgo');if(g)g.onclick=verInforme;$('wout').onclick=e=>{e.preventDefault();salir('')};vista('wl')}
+ b.innerHTML=x;const g=$('wgo');if(g)g.onclick=verInforme;const ga=$('wag');if(ga){ga.onclick=()=>{AGW=0;AGMSG=null;verAgendar()};cargarAgD(pintarMis)}$('wout').onclick=e=>{e.preventDefault();salir('')};vista('wl')}
 function resumen(){
  document.body.classList.remove('dep');$('home').style.display='none';$('homesep').style.display='none';
  google.script.run.withSuccessHandler(pintar).withFailureHandler(err=>{if(errSesion(err))return;salir('No se pudo cargar tu información: '+err.message,true)}).PL_getResumen(TOKEN)}
@@ -513,12 +552,13 @@ $('selq').oninput=e=>opcionesSel(e.target.value);
 
 /* ===== v4: menú del administrador ===== */
 let PERF=null,QAC='',MSGAC=null;
-const VISTAS={rep:'vrep',acc:'vacc',pla:'vpla',aju:'vaju'};
+const VISTAS={rep:'vrep',acc:'vacc',pla:'vpla',aju:'vaju',age:'vage'};
 function verVista(v){Object.keys(VISTAS).forEach(k=>{$(VISTAS[k]).style.display=k===v?'':'none'});
  document.querySelector('.sw').style.visibility=v==='rep'?'':'hidden';
  document.querySelectorAll('#anav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
- if(v==='acc')cargarPerfiles();if(v==='pla'){MSGPL=null;cargarPlanes()}if(v==='aju'){MSGAJ=null;cargarAjustes()}if(v!=='rep')window.scrollTo(0,0)}
-$('anav').onclick=e=>{const b=e.target.closest('button[data-v]');if(b&&ROL==='A')verVista(b.dataset.v)};
+ if(v==='acc')cargarPerfiles();if(v==='pla'){MSGPL=null;cargarPlanes()}if(v==='aju'){MSGAJ=null;cargarAjustes()}if(v==='age')cargarAgenda();if(v==='rep'&&ROL==='P'&&D.length&&!REPV){REPV=true;render()}if(v!=='rep')window.scrollTo(0,0)}
+$('anav').onclick=e=>{const b=e.target.closest('button[data-v]');if(b&&(ROL==='A'||(ROL==='P'&&(b.dataset.roles||'').indexOf('P')>=0)))verVista(b.dataset.v)};
+let REPV=false;
 function srv(fn,...a){return new Promise((ok,ko)=>{google.script.run.withSuccessHandler(ok).withFailureHandler(e=>{if(!errSesion(e))ko(e)})[fn](TOKEN,...a)})}
 
 /* ===== v4: Perfiles y accesos ===== */
@@ -748,5 +788,143 @@ $('vaju').onclick=e=>{const b=e.target.closest('[data-aj]');if(!b||ROL!=='A'||!A
  if(a==='tar'){const t={};['PERSO','SEMI'].forEach(tp=>[1,2,3].forEach(f=>{t[tp+f]=$('tf_'+tp+f).value}));b.disabled=true;srv('PL_tarifasGuardar',t).then(fin('t')).catch(err('t'))}
  if(a==='add'){const n=$('nc').value.trim();if(!n)return;b.disabled=true;srv('PL_cuentaDestino','add',n).then(fin('c')).catch(err('c'))}
  if(a==='del'){if(!confirm('¿Quitar la cuenta de '+b.dataset.n+'?\n\nYa no aparecerá al registrar pagos. Los pagos anteriores la conservan.'))return;b.disabled=true;srv('PL_cuentaDestino','del',b.dataset.n).then(fin('c')).catch(err('c'))}};
+/* ===== v4 Fase 3: agenda (horas en texto 'aaaa-mm-dd HH:mm' de Bogotá; no depende de la zona del navegador) ===== */
+const OCU=['reservada','asistio','noasistio'],DNs=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const aP2=n=>String(n).padStart(2,'0');
+const aMs=t=>{const m=String(t||'').match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$/);return m?Date.UTC(+m[1],m[2]-1,+m[3],+m[4]+5,+m[5]):NaN};
+const aTxt=ms=>{const d=new Date(ms-5*36e5);return d.getUTCFullYear()+'-'+aP2(d.getUTCMonth()+1)+'-'+aP2(d.getUTCDate())+' '+aP2(d.getUTCHours())+':'+aP2(d.getUTCMinutes())};
+const aDow=s=>{const[y,m,d]=s.split('-').map(Number);return (new Date(Date.UTC(y,m-1,d)).getUTCDay()+6)%7+1};
+const aLun=s=>addD(s,1-aDow(s));
+const aSlot=(s,h)=>s+' '+aP2(h)+':00';
+const aHL=h=>(h%12||12)+(h<12?' a. m.':' p. m.');
+const aHS=h=>(h%12||12)+(h<12?'am':'pm');
+const aDia=s=>{const[y,m,d]=s.split('-');return DNs[aDow(s)-1]+' '+(+d)+' '+MES[m-1]};
+const aSes=t=>aDia(t.slice(0,10))+', '+aHL(+t.slice(11,13))+(t.slice(14)!=='00'?' ('+t.slice(11)+')':'');
+const aWk=L=>{const F=addD(L,6),a=L.split('-'),b=F.split('-');return (+a[2])+' '+MES[a[1]-1]+' – '+(+b[2])+' '+MES[b[1]-1]+' '+b[0]};
+const aMsg=m=>m?`<div class="pmsg${m.bad?' bad':''}">${m.h}</div>`:'';
+
+/* ---------- DEPORTISTA: mis sesiones, calendario y reserva ---------- */
+let AGD=null,AGW=0,AGPF='all',AGMSG=null,RSV=null;
+function cargarAgD(then){srv('PL_agendaDeportista').then(r=>{if(!r.ok){AGD=null;if(r.inactivo){resumen();return}}else AGD=r;if(then)then()})
+ .catch(e=>{const w=$('wmis')||$('agcal');if(w)w.innerHTML=`<div class="pmsg bad">No se pudo cargar tu agenda: ${esc(e.message)}</div>`})}
+function pintarMis(){const w=$('wmis');if(!w||!AGD)return;const A=AGD,now=aMs(A.ahora),lim=A.cancelarH*36e5,nom=(RES&&RES.nombre)||'';
+ const L=A.mias.filter(m=>m.est==='reservada');
+ const it=m=>{const t=aMs(m.ini),past=m.ini<=A.ahora,ok=t-now>=lim;
+  const wa=waOk(A.wa+'?text='+encodeURIComponent('Hola, soy '+nom+'. Tengo una causa justificada para no asistir a mi sesión del '+aSes(m.ini)+'. Motivo: '));
+  return `<div class="ases"><div class="ash"><b>${esc(aSes(m.ini))}</b><span>${esc(m.pfN)}</span></div>${m.nota?`<div class="ant">“${esc(m.nota)}”</div>`:''}${m.extra?'<span class="hint2 w">Sesión extra: se descuenta como de otra semana.</span>':''}
+  ${past?'<span class="hint2">Pendiente de que tu preparador registre la asistencia.</span>':ok?`<div class="aacts"><button type="button" class="b2 bad" data-ag="cancel" data-id="${esc(m.id)}" data-t="${esc(m.ini)}">Cancelar sesión</button></div><span class="hint2">Puedes cancelar sin descuento hasta el ${esc(aSes(aTxt(t-lim)))}</span>`:
+  `<div class="aacts"><button type="button" class="b2" disabled>Ya no se puede cancelar</button></div><span class="hint2 w">Faltan menos de 12 horas: la sesión sigue reservada y se descuenta de tu plan.</span><span class="hint2">¿Tienes una causa justificada (salud, calamidad)? Escríbenos por WhatsApp contando el motivo. El administrador revisa tu caso y, si aplica, te devuelve la sesión.</span><a class="b2 awa" href="${wa}" target="_blank" rel="noopener">Escribir a Power Peak por WhatsApp</a>`}</div>`};
+ w.innerHTML=`<h2 class="agt">MIS SESIONES RESERVADAS</h2>${aMsg(AGMSG)}${L.length?L.map(it).join(''):'<p class="pempty">No tienes sesiones reservadas.</p>'}
+ <div class="ainfo"><b>Cómo funciona:</b> cada sesión dura 1 hora. Si cancelas con 12 horas o más de anticipación, el cupo queda libre y no se descuenta. Con menos de 12 horas ya no se puede cancelar desde la app; si no asistes, la sesión se descuenta de tu plan. Tu plan dura 30 días desde su inicio: las sesiones que no uses en ese tiempo se vencen.</div>`;AGMSG=null}
+function celdaD(t,iso,h){const A=AGD,k=aDow(iso)+'-'+h;
+ const ps=A.prep.filter(p=>(AGPF==='all'||AGPF===p.id)&&(A.disp[p.id]||[]).indexOf(k)>=0);
+ const mine=A.mias.some(m=>m.ini===t&&OCU.includes(m.est));
+ const free=ps.filter(p=>A.ocupados.indexOf(p.id+'|'+t)<0).map(p=>p.id);
+ return{has:ps.length>0,free,mine}}
+function verAgendar(){if(!AGD){cargarAgD(verAgendar);return}const A=AGD,P=A.plan,hoy=A.ahora.slice(0,10);
+ const maxW=Math.max(0,Math.round(difD(A.lunes,aLun(P.vence))/7));if(AGW>maxW)AGW=maxW;if(AGW<0)AGW=0;
+ const L=addD(A.lunes,AGW*7),F=addD(L,7),n=A.mias.filter(m=>OCU.includes(m.est)&&m.ini>=L&&m.ini<F).length;
+ if(AGPF!=='all'&&!A.prep.some(p=>p.id===AGPF))AGPF='all';
+ const chips=[['all','Todos']].concat(A.prep.map(p=>[p.id,'PF '+p.corto+(p.id===A.prepHab?' ★':'')])).map(([k,t])=>`<button type="button" class="fchip ${AGPF===k?'on':''}" data-ag="pff" data-k="${esc(k)}">${esc(t)}</button>`).join('');
+ const lab=AGPF==='all'?'PERFORMANCE<br>LAB':'PF '+esc((A.prep.find(p=>p.id===AGPF)||{}).corto||'');
+ let g=`<tr><th></th>${DNs.map((x,i)=>{const d=addD(L,i);return `<th class="${d===hoy?'hoy':''}">${x}<b>${+d.slice(8)}</b></th>`}).join('')}</tr>`;
+ for(let h=A.horas[0];h<=A.horas[1];h++){g+=`<tr><td>${aHS(h)}</td>`;
+  for(let i=0;i<7;i++){const d=addD(L,i),t=aSlot(d,h);let c='<div class="acx no"></div>';
+   if(t>A.ahora){if(d<P.inicio||d>P.vence)c='<div class="acx fv" aria-label="Fuera de vigencia"></div>';
+    else{const r=celdaD(t,d,h);
+     if(r.mine)c='<div class="acx me" aria-label="Tu sesión">✓</div>';
+     else if(r.free.length)c=`<button type="button" class="acx lb" data-ag="slot" data-t="${t}" aria-label="${DNs[i]} ${aHL(h)} disponible"><i>P</i><small>${lab}</small>${r.free.length>1?`<sup>${r.free.length}</sup>`:''}</button>`;
+     else if(r.has)c='<div class="acx oc" aria-label="Ocupado"></div>'}}
+   g+=`<td>${c}</td>`}
+  g+='</tr>'}
+ const W=AGW;
+ $('wlb').innerHTML=`<div class="agz" id="agcal"><a href="#" class="alnk" data-ag="volver">‹ Volver a mi plan</a>
+ <div class="cd"><h2 class="agt">AGENDAR SESIÓN</h2><p class="atx">Toca un cupo con la <b style="color:var(--lb)">P</b> para reservar 1 hora. Con “Todos” ves la disponibilidad de Performance Lab; filtra por preparador para ver solo la suya. ★ = tu preparador habitual.</p>
+ <div class="awn"><button type="button" class="b2" data-ag="dwk" data-d="-1" ${W<=0?'disabled':''} aria-label="Semana anterior">‹</button><b>${W===0?'Esta semana':W===1?'Próxima semana':'Semana'} · ${esc(aWk(L))}</b><button type="button" class="b2" data-ag="dwk" data-d="1" ${W>=maxW?'disabled':''} aria-label="Semana siguiente">›</button></div>
+ <div class="ainfo">En esta semana llevas <b>${n} de ${esc(P.freq)}</b> sesiones de tu plan.${n>=P.freq?' Si agendas otra, se permite como <b>sesión extra</b> y se descuenta de tu paquete como de otra semana.':''} Te quedan <b>${esc(P.restantes)}</b> de ${esc(P.total)} sesiones. Tu plan vence el <b>${esc(fF(P.vence))}</b>.</div>
+ ${aMsg(AGMSG)}<div class="albl">Preparador</div><div class="fchips">${chips}</div></div>
+ <div class="cd"><div class="ascroll"><table class="apg">${g}</table></div>
+ <div class="alegx"><span><span class="acx lb"><i>P</i></span>Disponible</span><span><span class="acx me">✓</span>Tu sesión</span><span><span class="acx oc"></span>Ocupado</span><span><span class="acx no" style="border-color:var(--line)"></span>Sin atención</span><span><span class="acx fv"></span>Fuera de vigencia</span></div>
+ <span class="hint2">Un número pequeño en la casilla indica que hay varios preparadores libres a esa hora: eliges con quién al confirmar.</span></div></div>`;AGMSG=null;vista('wl')}
+function openReserva(t,pf){const A=AGD,P=A.plan,iso=t.slice(0,10),h=+t.slice(11,13),r=celdaD(t,iso,h);
+ if(!r.free.length){AGMSG={h:'Ese horario ya no está disponible.',bad:true};verAgendar();return}
+ if(!pf||!r.free.includes(pf))pf=r.free.includes(A.prepHab)?A.prepHab:r.free[0];
+ const nota=$('ag_nota')?$('ag_nota').value:'';RSV={t,pf};
+ const L=aLun(iso),F=addD(L,7),n=A.mias.filter(m=>OCU.includes(m.est)&&m.ini>=L&&m.ini<F).length,extra=n>=P.freq;
+ const nom=id=>(A.prep.find(p=>p.id===id)||{n:id}).n;
+ const pfs=r.free.length>1?`<label>Elige preparador</label><div class="fchips">${r.free.map(id=>`<button type="button" class="fchip ${id===pf?'on':''}" data-ag="pickpf" data-k="${esc(id)}">${esc(nom(id))}${id===A.prepHab?' ★':''}</button>`).join('')}</div>`:kv('Preparador',esc(nom(pf)));
+ abrirModal(`<h2>Confirmar sesión</h2>${pfs}${kv('Fecha',esc(aDia(iso)))}${kv('Hora',esc(aHL(h)+' – '+aHL(h+1)))}${kv('Sesiones esa semana',n+' de '+esc(P.freq))}${kv('Te quedarán',Math.max(0,P.restantes-1)+' de '+esc(P.total))}
+ ${extra?`<div class="awarn">Ya completaste tus ${esc(P.freq)} sesiones de esa semana. Puedes agendarla, pero <b>se descuenta de tu paquete como una sesión de otra semana</b>.<label class="ck"><input type="checkbox" id="ag_x"> Entiendo y quiero agendarla</label></div>`:''}
+ <label for="ag_nota">Nota para tu preparador (opcional)</label><textarea id="ag_nota" maxlength="200" placeholder="Ej.: llego 10 minutos tarde, tengo una molestia en…">${esc(nota)}</textarea>
+ <p class="rule">Puedes cancelar sin descuento hasta 12 horas antes (${esc(aSes(aTxt(aMs(t)-A.cancelarH*36e5)))}).</p><div id="me"></div>
+ <div class="mbt"><button type="button" class="b2" data-ag="cerrar">Volver</button><button type="button" class="b2 acc" id="f_ok" data-ag="confres">CONFIRMAR</button></div>`)}
+function confirmarReserva(btn){const x=$('ag_x');if(x&&!x.checked){$('me').textContent='Marca la casilla para confirmar la sesión extra.';return}
+ btn.disabled=true;$('me').textContent='';
+ srv('PL_reservar',RSV.pf,RSV.t,$('ag_nota').value,!!(x&&x.checked)).then(r=>{
+  if(r.ok){cerrarModal();AGMSG={h:esc(r.msg)};cargarAgD(verAgendar);return}
+  if(r.inactivo){cerrarModal();resumen();return}
+  if(r.pedirExtra){const t=RSV.t,pf=RSV.pf;cargarAgD(()=>{openReserva(t,pf);$('me').textContent=r.msg});return}
+  cerrarModal();AGMSG={h:esc(r.msg),bad:true};cargarAgD(verAgendar)})
+ .catch(e=>{btn.disabled=false;$('me').textContent='Error de conexión: '+e.message})}
+$('wl').addEventListener('click',e=>{const b=e.target.closest('[data-ag]');if(!b||ROL!=='D'||b.disabled)return;const a=b.dataset.ag;
+ if(a==='volver'){e.preventDefault();AGMSG=null;resumen()}
+ else if(a==='dwk'){AGW+=+b.dataset.d;AGMSG=null;verAgendar()}
+ else if(a==='pff'){AGPF=b.dataset.k;verAgendar()}
+ else if(a==='slot')openReserva(b.dataset.t,AGPF!=='all'?AGPF:null);
+ else if(a==='cancel'){if(!confirm('¿Cancelar tu sesión del '+aSes(b.dataset.t)+'?\n\nNo se descuenta de tu plan y el cupo queda libre.'))return;b.disabled=true;
+  srv('PL_cancelarReserva',b.dataset.id).then(r=>{AGMSG={h:esc(r.msg),bad:!r.ok};resumen()}).catch(er=>{b.disabled=false;AGMSG={h:esc(er.message),bad:true};pintarMis()})}});
+
+/* ---------- AGENDA del administrador y del preparador ---------- */
+let AGS=null,AGL='',AGF='',AGV='lista',AGSUB='agenda',DISP=null,DRAFT=null,DMSG=null;
+const ESTA={reservada:['RESERVADA','b-a'],asistio:['ASISTIÓ','b-ok'],noasistio:['NO ASISTIÓ','b-bad'],cancelada:['CANCELADA','b-off']};
+const estB=a=>a.est==='noasistio'&&a.dev?'<span class="badge b-warn">DEVUELTA</span>':`<span class="badge ${(ESTA[a.est]||[0,'b-off'])[1]}">${esc((ESTA[a.est]||[a.est])[0])}</span>`;
+function cargarAgenda(){if(!AGS)$('vage').innerHTML='<div class="card"><p class="pempty">Cargando agenda…</p></div>';
+ srv('PL_agendaSemana',AGL,AGF).then(r=>{AGS=r;AGL=r.lunes;AGF=r.pf;pintarAgenda()})
+ .catch(e=>{$('vage').innerHTML=`<div class="card"><div class="pmsg bad">No se pudo cargar la agenda: ${esc(e.message)}</div></div>`})}
+function cargarDisp(pf){DISP=null;pintarAgenda();srv('PL_dispLeer',pf||'').then(r=>{DISP=r;DRAFT=new Set(r.ok?r.bloques:[]);pintarAgenda()})
+ .catch(e=>{DISP={ok:false,msg:'No se pudo cargar: '+e.message};pintarAgenda()})}
+function pintarAgenda(){const P=ROL==='P';
+ const sub=`<div class="fchips">${[['agenda',P?'Mi agenda':'Agenda'],['disp',P?'Mi disponibilidad':'Disponibilidad']].map(([k,n])=>`<button type="button" class="fchip ${AGSUB===k?'on':''}" data-ag="sub" data-k="${k}">${n}</button>`).join('')}</div>`;
+ $('vage').innerHTML=`<div class="card agz"><h2 class="h2s">${P?'MI AGENDA':'AGENDA'}</h2>${sub}${AGSUB==='disp'?dispHTML():agendaHTML()}</div>
+ <div class="card"><p class="hint2" style="margin:0">${P?'Solo ves y modificas lo tuyo. Marcar asistió / no asistió estará disponible pronto. Los pagos los maneja el administrador.':'Ves la agenda de todos los preparadores; filtra por uno para ver también sus horas libres. Marcar asistencia y devolver sesiones estará disponible pronto.'}</p></div>`}
+function agendaHTML(){const A=AGS;if(!A)return'<p class="pempty">Cargando…</p>';
+ const sel=ROL==='A'?`<label class="albl" for="ag_pf">Preparador</label><select id="ag_pf" class="inp2" data-agc="pf"><option value="">Todos los preparadores</option>${A.preparadores.map(p=>`<option value="${esc(p.id)}" ${p.id===A.pf?'selected':''}>${esc(p.n)}${p.activo?'':' (inactivo)'}</option>`).join('')}</select>`:'';
+ const L=A.lunes,W=Math.round(difD(A.lunesHoy,L)/7),S=A.sesiones,c=e=>S.filter(a=>a.est===e).length;
+ return `${sel}<div class="aacts" style="margin-top:12px"><button type="button" class="b2" data-ag="hoy" ${W===0?'disabled':''}>Hoy</button><label class="ajl">Ir a la semana del <input type="date" id="ag_j" data-agc="jump" min="${A.min}" max="${addD(A.max,6)}" value="${L}"></label></div>
+ <div class="awn"><button type="button" class="b2" data-ag="wk" data-d="-1" ${L<=A.min?'disabled':''} aria-label="Semana anterior">‹</button><b>${W===0?'Esta semana':W===1?'Próxima semana':W===-1?'Semana pasada':'Semana'} · ${esc(aWk(L))}</b><button type="button" class="b2" data-ag="wk" data-d="1" ${L>=A.max?'disabled':''} aria-label="Semana siguiente">›</button></div>
+ <div class="fchips" style="margin-top:10px">${[['lista','Lista'],['semana','Semana en columnas']].map(([k,n])=>`<button type="button" class="fchip ${AGV===k?'on':''}" data-ag="agv" data-k="${k}">${n}</button>`).join('')}</div>
+ <div class="aacts"><span class="badge b-a">Reservadas ${c('reservada')}</span><span class="badge b-ok">Asistió ${c('asistio')}</span><span class="badge b-bad">No asistió ${c('noasistio')}</span>${c('cancelada')?`<span class="badge b-off">Canceladas ${c('cancelada')}</span>`:''}</div>
+ ${AGV==='semana'?agGrid():agLista()}`}
+const sesCard=a=>`<div class="ases"><div class="ash"><b>${esc(aHL(+a.ini.slice(11,13)))} · ${esc(a.depN)}</b>${estB(a)}</div><span class="hint2">${esc(aDia(a.ini.slice(0,10)))}${!AGS.pf?' · '+esc(a.pfN):''}${a.extra?' · sesión extra':''}</span>${a.nota?`<div class="ant">“${esc(a.nota)}”</div>`:''}</div>`;
+function agLista(){const S=AGS.sesiones;if(!S.length)return '<p class="pempty">No hay sesiones en esta semana.</p>';
+ let last='',h='';S.forEach(a=>{const d=a.ini.slice(0,10);if(d!==last){h+=`<h3 class="aday">${esc(aDia(d))}</h3>`;last=d}h+=sesCard(a)});return h}
+function agGrid(){const A=AGS,L=A.lunes,hoy=A.ahora.slice(0,10),dsp=A.disp||[];
+ let g=`<tr><th></th>${DNs.map((x,i)=>{const d=addD(L,i);return `<th class="${d===hoy?'hoy':''}">${x}<b>${+d.slice(8)}</b></th>`}).join('')}</tr>`;
+ for(let h=A.horas[0];h<=A.horas[1];h++){g+=`<tr><td>${aHS(h)}</td>`;
+  for(let i=0;i<7;i++){const t=aSlot(addD(L,i),h),it=A.sesiones.filter(a=>a.ini.slice(0,13)===t.slice(0,13));
+   g+=`<td>${it.map(a=>`<button type="button" class="abk e-${esc(a.est)}${a.dev?' dev':''}" data-ag="ses" data-id="${esc(a.id)}">${esc(a.depN.split(' ').slice(0,2).join(' '))}${!A.pf?`<small>PF ${esc(a.pfC)}</small>`:''}</button>`).join('')||(A.disp&&t>A.ahora&&dsp.indexOf((i+1)+'-'+h)>=0?'<span class="alib">libre</span>':'')}</td>`}
+  g+='</tr>'}
+ return `<div class="ascroll" style="margin-top:10px"><table class="aag">${g}</table></div><div class="alegx"><span><span class="abk" style="width:14px;height:14px;padding:0"></span>Reservada</span><span><span class="abk e-asistio" style="width:14px;height:14px;padding:0"></span>Asistió</span><span><span class="abk e-noasistio" style="width:14px;height:14px;padding:0"></span>No asistió</span><span><span class="abk e-cancelada" style="width:14px;height:14px;padding:0"></span>Cancelada</span></div><span class="hint2">Toca una sesión para ver la nota.</span>`}
+function dispHTML(){if(!DISP)return'<p class="pempty">Cargando…</p>';if(!DISP.ok)return aMsg({h:esc(DISP.msg),bad:true});
+ const sel=ROL==='A'?`<label class="albl" for="ag_dpf">Preparador</label><select id="ag_dpf" class="inp2" data-agc="dpf">${DISP.preparadores.map(p=>`<option value="${esc(p.id)}" ${p.id===DISP.pf?'selected':''}>${esc(p.n)}${p.activo?'':' (inactivo)'}</option>`).join('')}</select>`:'';
+ let rows='';for(let h=6;h<=20;h++)rows+=`<tr><td>${aHL(h)}</td>${DNs.map((n,i)=>{const k=(i+1)+'-'+h,on=DRAFT.has(k);return `<td><button type="button" class="agc ${on?'on':''}" data-ag="cell" data-k="${k}" aria-label="${n} ${aHL(h)}" aria-pressed="${on}">P</button></td>`}).join('')}</tr>`;
+ return `${sel}<p class="hint2" style="font-size:13px">Toca los bloques de 1 hora en los que ${ROL==='A'?esc(DISP.nombre)+' atiende':'atiendes'}. Se repite cada semana. Las sesiones ya reservadas no se borran si quitas un bloque.</p>
+ <div class="ascroll" style="margin-top:10px"><table class="agr"><thead><tr><th></th>${DNs.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+ <span class="hint2" id="nblk">${DRAFT.size} bloques seleccionados</span>${aMsg(DMSG)}<div class="plac"><button type="button" class="b2 acc" data-ag="savedisp">Guardar disponibilidad</button></div>`}
+$('vage').onclick=e=>{const b=e.target.closest('[data-ag]');if(!b||(ROL!=='A'&&ROL!=='P')||b.disabled)return;const a=b.dataset.ag;
+ if(a==='sub'){AGSUB=b.dataset.k;DMSG=null;if(AGSUB==='disp'&&!DISP)cargarDisp(ROL==='A'?AGF:'');else pintarAgenda()}
+ else if(a==='hoy'){AGL='';cargarAgenda()}
+ else if(a==='wk'){AGL=addD(AGS.lunes,7*b.dataset.d);cargarAgenda()}
+ else if(a==='agv'){AGV=b.dataset.k;pintarAgenda()}
+ else if(a==='ses'){const s=AGS.sesiones.find(x=>x.id===b.dataset.id);if(s)abrirModal(`<h2>Sesión</h2>${sesCard(s)}<div class="mbt"><button type="button" class="b2" data-ag="cerrar">Cerrar</button></div>`)}
+ else if(a==='cell'){const k=b.dataset.k,on=!DRAFT.has(k);if(on)DRAFT.add(k);else DRAFT.delete(k);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);$('nblk').textContent=DRAFT.size+' bloques seleccionados'}
+ else if(a==='savedisp'){b.disabled=true;srv('PL_dispGuardar',DISP.pf,Array.from(DRAFT)).then(r=>{DMSG={h:esc(r.msg),bad:!r.ok};if(r.ok){DISP.bloques=r.bloques;DRAFT=new Set(r.bloques);if(AGS&&AGS.pf===DISP.pf)AGS.disp=r.bloques}pintarAgenda()})
+  .catch(er=>{DMSG={h:esc(er.message),bad:true};pintarAgenda()})}};
+$('vage').onchange=e=>{const t=e.target,k=t.dataset&&t.dataset.agc;if(!k)return;
+ if(k==='pf'){AGF=t.value;cargarAgenda()}
+ else if(k==='jump'&&/^\d{4}-\d{2}-\d{2}$/.test(t.value)){AGL=aLun(t.value);cargarAgenda()}
+ else if(k==='dpf'){DMSG=null;cargarDisp(t.value)}};
+$('mdl').addEventListener('click',e=>{const b=e.target.closest('[data-ag]');if(!b||b.disabled)return;const a=b.dataset.ag;
+ if(a==='cerrar')cerrarModal();else if(a==='pickpf'&&RSV)openReserva(RSV.t,b.dataset.k);else if(a==='confres'&&RSV)confirmarReserva(b)});
 setModo('A');
 </script></body></html>
