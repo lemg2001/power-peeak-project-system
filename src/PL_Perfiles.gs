@@ -14,7 +14,7 @@ function pl_hojaPerfil_(tipo) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const h = tipo === 'D' ? pl_hojaAccesos_(false) : ss.getSheetByName(PL_HOJA_PREPARADORES);
   if (!h) throw new Error('Falta la pestaña ' + (tipo === 'D' ? PL_HOJA_ACCESOS : PL_HOJA_PREPARADORES) + '. Ejecuta PL_prepararHojasV4 en el editor.');
-  if (tipo === 'D') pl_asegurarColumnas_(h, PL_ENC_ACCESOS_V4, 1);
+  if (tipo === 'D') pl_asegurarColumnas_(h, PL_ENC_ACCESOS_V4, 1); else pl_asegurarColumnas_(h, PL_HOJAS_V4[PL_HOJA_PREPARADORES], 1);
   return h;
 }
 function pl_filaPorId_(h, colId, id) {
@@ -70,7 +70,7 @@ function PL_perfilesListar(token) {
   const prep = pl_leerPreparadores_();
   return {
     dep: acc.filter(f => f.id).map(f => ({ id: f.id, n: f.nombre, cod: f.codTxt, activo: f.activo, doc: f.doc, pf: f.prepHab, clave: !!(f.hash && f.sal) })),
-    prep: prep.filter(p => p.id).map(p => ({ id: p.id, n: p.nombre, corto: p.corto, cod: p.codTxt, activo: p.activo, clave: !!(p.hash && p.sal) }))
+    prep: prep.filter(p => p.id).map(p => ({ id: p.id, n: p.nombre, corto: p.corto, cod: p.codTxt, activo: p.activo, clave: !!(p.hash && p.sal), correo: p.correo }))
   };
 }
 
@@ -125,6 +125,11 @@ function PL_perfilGuardar(token, tipo, id, f) {
     } else {
       const corto = pl_nombreLimpio_(f.corto).slice(0, 20) || n.split(' ')[0];
       if (!x || x.corto !== corto) { val['NOMBRE CORTO'] = corto; if (x) cambios.push('nombre corto'); }
+      if (f.correo != null) {
+        const ct = String(f.correo).trim(), correo = pl_correoNorm_(ct);
+        if (ct && !correo) return { ok: false, msg: 'El correo del preparador no es válido.' };
+        if (!x || x.correo !== correo) { val['CORREO'] = correo; if (x) cambios.push('correo'); }
+      }
     }
     if (pinAcc === 'set') {
       const sal = Utilities.getUuid();
@@ -137,6 +142,7 @@ function PL_perfilGuardar(token, tipo, id, f) {
     if (x && !cambios.length) return { ok: false, msg: 'No cambiaste nada.' };
     const fila = x ? x.fila : h.getLastRow() + 1;
     pl_escribirFila_(h, fila, val);
+    if (tipo === 'P' && x && cambios.indexOf('correo') >= 0) pl_calCambioCorreo_(x.id);   // eventos futuros al correo nuevo
     if (tipo === 'D') CacheService.getScriptCache().remove('pl_fallos_d'); else CacheService.getScriptCache().remove('pl_fallos_p');
 
     const quien = tipo === 'D' ? 'deportista' : 'preparador';

@@ -61,7 +61,7 @@ function pl_leerPreparadores_() {
     const nombre = t(f, 'NOMBRE'); if (!nombre) return;
     out.push({ fila: i + 2, id: t(f, 'ID').toUpperCase(), nombre: nombre, corto: t(f, 'NOMBRE CORTO') || nombre.split(/\s+/)[0],
       cod: pl_codigoNorm_(t(f, 'CÓDIGO')), codTxt: t(f, 'CÓDIGO'), activo: pl_norm_(t(f, 'ESTADO') || 'ACTIVO') === 'ACTIVO',
-      hash: t(f, 'CLAVE HASH'), sal: t(f, 'SAL') });
+      hash: t(f, 'CLAVE HASH'), sal: t(f, 'SAL'), correo: pl_correoNorm_(t(f, 'CORREO')) });
   });
   return out;
 }

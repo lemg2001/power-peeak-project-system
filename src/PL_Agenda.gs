@@ -88,7 +88,7 @@ function pl_leerAgenda_() {
         if (!id || !ini) return;
         out.push({ fila: i + 2, id: id, dep: t(f, 'DEPORTISTA ID').toUpperCase(), pf: t(f, 'PREPARADOR ID').toUpperCase(),
           plan: t(f, 'PLAN ID').toUpperCase(), ini: ini, ms: pl_agMs_(ini), est: t(f, 'ESTADO').toLowerCase() || 'reservada',
-          nota: t(f, 'NOTA'), extra: pl_siNo_(g(f, 'EXTRA')), dev: pl_siNo_(g(f, 'DEVUELTA')) });
+          nota: t(f, 'NOTA'), extra: pl_siNo_(g(f, 'EXTRA')), dev: pl_siNo_(g(f, 'DEVUELTA')), evento: t(f, 'EVENTO') });
       });
     }
   }
@@ -122,8 +122,12 @@ function pl_agCancelarFuturas_(planId, quien) {
   const ahora = pl_ahoraMs_();
   const fut = pl_leerAgenda_().filter(a => a.plan === planId && a.est === 'reservada' && a.ms > ahora);
   if (!fut.length) return 0;
-  const h = pl_hojaV4_(PL_HOJA_AGENDA);
-  fut.forEach(a => pl_escribirFila_(h, a.fila, { 'ESTADO': 'cancelada', 'ACTUALIZADA POR': quien }));
+  const h = pl_hojaV4_(PL_HOJA_AGENDA), N = pl_calNombres_();
+  fut.forEach(a => {
+    const borrado = pl_calBorrar_(a.evento);
+    pl_escribirFila_(h, a.fila, Object.assign({ 'ESTADO': 'cancelada', 'ACTUALIZADA POR': quien }, borrado ? { 'EVENTO': '' } : {}));
+    pl_calAvisoCancelada_(N.prep[a.pf], N.dep[a.dep] || a.dep, a.ini, 'el plan del deportista venció');
+  });
   pl_agOlvidar_();
   return fut.length;
 }
@@ -253,9 +257,12 @@ function PL_reservar(token, pfId, ini, nota, extraOk) {
     if (extra && !extraOk) return { ok: false, pedirExtra: true, enSemana: enSemana, freq: p.freq,
       msg: 'Ya completaste tus ' + p.freq + ' sesiones de esa semana. Confirma que quieres una sesión extra: se descuenta de tu paquete como una sesión de otra semana.' };
     const h = pl_hojaV4_(PL_HOJA_AGENDA), id = pl_siguienteIdAgenda_(ag), nombre = pl_titulo_(acc.nombre) || acc.nombre;
-    pl_escribirFila_(h, h.getLastRow() + 1, { 'ID': id, 'DEPORTISTA ID': acc.id, 'PREPARADOR ID': pf, 'PLAN ID': p.id, 'INICIO': ini,
+    const fila = h.getLastRow() + 1;
+    pl_escribirFila_(h, fila, { 'ID': id, 'DEPORTISTA ID': acc.id, 'PREPARADOR ID': pf, 'PLAN ID': p.id, 'INICIO': ini,
       'ESTADO': 'reservada', 'NOTA': nota, 'EXTRA': extra ? 'SÍ' : 'NO', 'DEVUELTA': 'NO', 'MOTIVO DEVOLUCIÓN': '',
-      'CREADA': pl_agTxt_(pl_ahoraMs_()), 'ACTUALIZADA POR': nombre });
+      'CREADA': pl_agTxt_(pl_ahoraMs_()), 'ACTUALIZADA POR': nombre, 'EVENTO': '' });
+    const ev = pl_calCrear_({ id: id, ini: ini, ms: ms, nota: nota, extra: extra }, nombre, prep);   // si falla, la sincronización lo reintenta
+    if (ev) pl_escribirFila_(h, fila, { 'EVENTO': ev });
     pl_agOlvidar_();
     pl_registrar_(nombre, 'D', 'Agendó sesión ' + id + ' con ' + prep.nombre + ' · ' + pl_sesionTxt_(ini) +
       (extra ? ' (sesión extra: se descuenta como de otra semana)' : ''), nombre, '');
@@ -276,7 +283,9 @@ function PL_cancelarReserva(token, id) {
     if (a.ms - pl_ahoraMs_() < PL_HORAS_CANCELAR * PL_HORA_MS)
       return { ok: false, msg: 'Faltan menos de 12 horas: ya no se puede cancelar desde la app y la sesión se descuenta de tu plan. Si tienes una causa justificada, escríbenos por WhatsApp.' };
     const nombre = pl_titulo_(acc.nombre) || acc.nombre;
-    pl_escribirFila_(pl_hojaV4_(PL_HOJA_AGENDA), a.fila, { 'ESTADO': 'cancelada_a_tiempo', 'ACTUALIZADA POR': nombre });
+    const borrado = pl_calBorrar_(a.evento);      // si falla, la sincronización lo borra después
+    pl_escribirFila_(pl_hojaV4_(PL_HOJA_AGENDA), a.fila, Object.assign({ 'ESTADO': 'cancelada_a_tiempo', 'ACTUALIZADA POR': nombre }, borrado ? { 'EVENTO': '' } : {}));
+    pl_calAvisoCancelada_(pl_leerPreparadores_().filter(x => x.id === a.pf)[0], nombre, a.ini, 'el deportista la canceló a tiempo');
     pl_agOlvidar_();
     pl_registrar_(nombre, 'D', 'Canceló a tiempo la sesión ' + a.id + ' del ' + pl_sesionTxt_(a.ini) + ' (no se descuenta; el cupo quedó libre)', nombre, '');
     return { ok: true, msg: 'Sesión cancelada. No se descuenta y el cupo quedó libre.' };
@@ -305,5 +314,6 @@ function PL_agendaSemana(token, lunes, pfId) {
       pfC: porId[a.pf] ? porId[a.pf].corto : a.pf, est: a.est, nota: a.nota, extra: a.extra, dev: a.dev }));
   return { ok: true, ahora: hoyTxt, lunes: L, lunesHoy: lunHoy, min: min, max: max, pf: pf, horas: [PL_HORA_MIN, PL_HORA_MAX],
     sesiones: ses7, disp: pf ? pl_bloques_(pl_leerDisp_()[pf]) : null,
-    preparadores: ses.r === 'A' ? prep.map(x => ({ id: x.id, n: x.nombre, corto: x.corto, activo: x.activo })) : [] };
+    preparadores: ses.r === 'A' ? prep.map(x => ({ id: x.id, n: x.nombre, corto: x.corto, activo: x.activo })) : [],
+    miCorreo: ses.r === 'P' && porId[ses.id] ? porId[ses.id].correo : null };
 }

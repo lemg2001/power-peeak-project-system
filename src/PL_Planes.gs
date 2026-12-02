@@ -241,7 +241,12 @@ function pl_revisarPlanes_(quien) {
 // La llama el activador diario. También se puede ejecutar a mano.
 function PL_revisarPlanes() {
   const lock = LockService.getScriptLock(); lock.waitLock(30000);
-  try { const n = pl_revisarPlanes_(); Logger.log('✅ Revisión de planes: ' + n + ' plan(es) cambiaron de estado.'); return n; }
+  try {
+    const n = pl_revisarPlanes_(); Logger.log('✅ Revisión de planes: ' + n + ' plan(es) cambiaron de estado.');
+    try { const r = pl_calSincronizar_(); Logger.log('📅 Calendario: ' + r.creados + ' creados, ' + r.borrados + ' borrados, ' + r.pendientes + ' pendientes.'); }
+    catch (e) { Logger.log('⚠️ Calendario: ' + e.message); }
+    return n;
+  }
   finally { lock.releaseLock(); }
 }
 // EJECÚTALA UNA VEZ desde el editor: programa la revisión diaria (entre 12 y 1 a. m.) y hace la primera.

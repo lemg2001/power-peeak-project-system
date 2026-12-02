@@ -578,7 +578,7 @@ function listaPerfiles(){
  const fila=(t,x,extra)=>`<div class="prow"><div><b>${esc(x.n)}</b><small>Código <b style="color:#fff">${esc(x.cod||'—')}</b>${x.clave?' + clave':''} · ${x.activo?'<span class="pon">acceso activo</span>':'<span class="poff">acceso desactivado</span>'}${extra}</small></div>
   <div class="acts"><button type="button" class="b2 acc" data-act="editar" data-t="${t}" data-id="${esc(x.id)}">Editar</button>${t==='D'?`<button type="button" class="b2" data-act="planes" data-t="D" data-id="${esc(x.id)}">Planes</button>`:''}<button type="button" class="b2" data-act="codigo" data-t="${t}" data-id="${esc(x.id)}">Código nuevo</button><button type="button" class="b2 ${x.activo?'bad':'ok'}" data-act="toggle" data-t="${t}" data-id="${esc(x.id)}">${x.activo?'Desactivar':'Activar'}</button></div></div>`;
  $('acl').innerHTML=`<div class="card"><h2 style="margin:0 0 4px;font-size:14px">Deportistas (${ds.length})</h2>${ds.map(d=>fila('D',d,` · ${esc(d.id)}${d.doc?' · doc. '+esc(d.doc):''} · PF ${esc(prepNombre(d.pf))}`)).join('')||'<p class="pempty">Sin resultados.</p>'}</div>
- <div class="card"><h2 style="margin:0 0 4px;font-size:14px">Preparadores (${ps.length})</h2>${ps.map(p=>fila('P',p,` · ${esc(p.id)} · nombre corto ${esc(p.corto)}`)).join('')||'<p class="pempty">Sin resultados.</p>'}</div>
+ <div class="card"><h2 style="margin:0 0 4px;font-size:14px">Preparadores (${ps.length})</h2>${ps.map(p=>fila('P',p,` · ${esc(p.id)} · nombre corto ${esc(p.corto)} · ${p.correo?'calendario: '+esc(p.correo):'<span style="color:#ffd27a">sin correo para el calendario</span>'}`)).join('')||'<p class="pempty">Sin resultados.</p>'}</div>
  <div class="card"><h2 style="margin:0 0 4px;font-size:14px">Administradores y analistas (${cs.length})</h2><small style="color:var(--mut);display:block;margin-bottom:4px">Ingresan con correo y contraseña. Al crear una cuenta le llega un código al correo para poner su contraseña.</small>${cs.map(filaC).join('')||'<p class="pempty">Aún no hay cuentas con correo.</p>'}</div>`}
 function avisoAc(h,bad){MSGAC={h,bad:!!bad}}
 $('vacc').oninput=e=>{if(e.target.id==='q_ac'){QAC=e.target.value;listaPerfiles()}};
@@ -611,7 +611,7 @@ function formPerfil(t,x){const D_=t==='D',nuevo=!x;
  <label for="f_n">Nombre completo</label><input id="f_n" type="text" maxlength="80" value="${esc(x?x.n:'')}" autocomplete="off">
  <div class="fg">${D_?`<div><label for="f_doc">Documento (opcional)</label><input id="f_doc" type="text" inputmode="numeric" maxlength="15" value="${esc(x?x.doc:'')}" autocomplete="off"></div>
   <div><label for="f_pf">Preparador habitual</label><select id="f_pf"><option value="">— Sin asignar —</option>${preps.map(p=>`<option value="${esc(p.id)}"${x&&x.pf===p.id?' selected':''}>${esc(p.n)}</option>`).join('')}</select></div>`
- :`<div><label for="f_corto">Nombre corto (ej.: Leo)</label><input id="f_corto" type="text" maxlength="20" value="${esc(x?x.corto:'')}" autocomplete="off"></div><div></div>`}
+ :`<div><label for="f_corto">Nombre corto (ej.: Leo)</label><input id="f_corto" type="text" maxlength="20" value="${esc(x?x.corto:'')}" autocomplete="off"></div><div><label for="f_correo">Correo para Google Calendar (opcional)</label><input id="f_correo" type="email" maxlength="120" value="${esc(x?x.correo||'':'')}" autocomplete="off" spellcheck="false"></div>`}
  ${nuevo?'':`<div><label for="f_cod">Código de ingreso</label><input id="f_cod" type="text" maxlength="20" value="${esc(x.cod)}" autocapitalize="characters" spellcheck="false" autocomplete="off"></div>
   <div><label for="f_est">Acceso</label><select id="f_est"><option value="1"${x.activo?' selected':''}>Activo</option><option value="0"${x.activo?'':' selected'}>Desactivado</option></select></div>`}
  <div><label for="f_pa">Clave (además del código)</label><select id="f_pa"><option value="keep">${x&&x.clave?'Mantener la actual':'Sin clave'}</option><option value="set">${x&&x.clave?'Cambiar clave':'Poner clave'}</option>${x&&x.clave?'<option value="del">Quitar clave</option>':''}</select></div>
@@ -622,7 +622,7 @@ function formPerfil(t,x){const D_=t==='D',nuevo=!x;
  $('f_x').onclick=cerrarModal;
  $('f_ok').onclick=()=>{const v=k=>{const el=$(k);return el?el.value:null};
   const f={n:v('f_n'),pinAcc:v('f_pa'),pin:v('f_pin')};
-  if(D_){f.doc=v('f_doc');f.pf=v('f_pf')}else f.corto=v('f_corto');
+  if(D_){f.doc=v('f_doc');f.pf=v('f_pf')}else{f.corto=v('f_corto');f.correo=v('f_correo')}
   if(!nuevo){f.cod=v('f_cod');f.activo=v('f_est')==='1'}
   if(f.pinAcc==='set'&&!/^\d{4,8}$/.test(String(f.pin||'').trim())){$('me').textContent='La clave debe tener de 4 a 8 números.';return}
   const btn=$('f_ok');btn.disabled=true;$('me').textContent='';
@@ -884,8 +884,8 @@ function cargarAgenda(){if(!AGS)$('vage').innerHTML='<div class="card"><p class=
 function cargarDisp(pf){DISP=null;pintarAgenda();srv('PL_dispLeer',pf||'').then(r=>{DISP=r;DRAFT=new Set(r.ok?r.bloques:[]);pintarAgenda()})
  .catch(e=>{DISP={ok:false,msg:'No se pudo cargar: '+e.message};pintarAgenda()})}
 function pintarAgenda(){const P=ROL==='P';
- const sub=`<div class="fchips">${[['agenda',P?'Mi agenda':'Agenda'],['disp',P?'Mi disponibilidad':'Disponibilidad']].map(([k,n])=>`<button type="button" class="fchip ${AGSUB===k?'on':''}" data-ag="sub" data-k="${k}">${n}</button>`).join('')}</div>`;
- $('vage').innerHTML=`<div class="card agz"><h2 class="h2s">${P?'MI AGENDA':'AGENDA'}</h2>${sub}${AGSUB==='disp'?dispHTML():agendaHTML()}</div>
+ const sub=`<div class="fchips">${[['agenda',P?'Mi agenda':'Agenda'],['disp',P?'Mi disponibilidad':'Disponibilidad']].concat(P?[['correo','Mi correo']]:[]).map(([k,n])=>`<button type="button" class="fchip ${AGSUB===k?'on':''}" data-ag="sub" data-k="${k}">${n}</button>`).join('')}</div>`;
+ $('vage').innerHTML=`<div class="card agz"><h2 class="h2s">${P?'MI AGENDA':'AGENDA'}</h2>${sub}${AGSUB==='disp'?dispHTML():AGSUB==='correo'?correoHTML():agendaHTML()}</div>
  <div class="card"><p class="hint2" style="margin:0">${P?'Solo ves y modificas lo tuyo. Marcar asistió / no asistió estará disponible pronto. Los pagos los maneja el administrador.':'Ves la agenda de todos los preparadores; filtra por uno para ver también sus horas libres. Marcar asistencia y devolver sesiones estará disponible pronto.'}</p></div>`}
 function agendaHTML(){const A=AGS;if(!A)return'<p class="pempty">Cargando…</p>';
  const sel=ROL==='A'?`<label class="albl" for="ag_pf">Preparador</label><select id="ag_pf" class="inp2" data-agc="pf"><option value="">Todos los preparadores</option>${A.preparadores.map(p=>`<option value="${esc(p.id)}" ${p.id===A.pf?'selected':''}>${esc(p.n)}${p.activo?'':' (inactivo)'}</option>`).join('')}</select>`:'';
@@ -918,8 +918,12 @@ $('vage').onclick=e=>{const b=e.target.closest('[data-ag]');if(!b||(ROL!=='A'&&R
  else if(a==='agv'){AGV=b.dataset.k;pintarAgenda()}
  else if(a==='ses'){const s=AGS.sesiones.find(x=>x.id===b.dataset.id);if(s)abrirModal(`<h2>Sesión</h2>${sesCard(s)}<div class="mbt"><button type="button" class="b2" data-ag="cerrar">Cerrar</button></div>`)}
  else if(a==='cell'){const k=b.dataset.k,on=!DRAFT.has(k);if(on)DRAFT.add(k);else DRAFT.delete(k);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);$('nblk').textContent=DRAFT.size+' bloques seleccionados'}
+ else if(a==='savecorreo'){b.disabled=true;srv('PL_miCorreo',$('ag_correo').value).then(r=>{DMSG={h:esc(r.msg),bad:!r.ok};if(r.ok&&AGS)AGS.miCorreo=r.correo;pintarAgenda()}).catch(er=>{DMSG={h:esc(er.message),bad:true};pintarAgenda()})}
  else if(a==='savedisp'){b.disabled=true;srv('PL_dispGuardar',DISP.pf,Array.from(DRAFT)).then(r=>{DMSG={h:esc(r.msg),bad:!r.ok};if(r.ok){DISP.bloques=r.bloques;DRAFT=new Set(r.bloques);if(AGS&&AGS.pf===DISP.pf)AGS.disp=r.bloques}pintarAgenda()})
   .catch(er=>{DMSG={h:esc(er.message),bad:true};pintarAgenda()})}};
+function correoHTML(){const c=AGS?AGS.miCorreo:null;if(c===null)return'<p class="pempty">Cargando…</p>';
+ return `<p class="hint2" style="font-size:13px">Cuando un deportista agende una sesión contigo, el evento queda en el calendario de Power Peak y te llega la invitación a este correo (Gmail o cualquier otro). Si cancela, te llega un aviso. Sin correo no recibes invitaciones.</p>
+ <label class="albl" for="ag_correo">Mi correo</label><input id="ag_correo" class="inp2" type="email" maxlength="120" value="${esc(c||'')}" placeholder="tucorreo@gmail.com" autocomplete="email" spellcheck="false">${aMsg(DMSG)}<div class="plac"><button type="button" class="b2 acc" data-ag="savecorreo">Guardar correo</button></div>`}
 $('vage').onchange=e=>{const t=e.target,k=t.dataset&&t.dataset.agc;if(!k)return;
  if(k==='pf'){AGF=t.value;cargarAgenda()}
  else if(k==='jump'&&/^\d{4}-\d{2}-\d{2}$/.test(t.value)){AGL=aLun(t.value);cargarAgenda()}
