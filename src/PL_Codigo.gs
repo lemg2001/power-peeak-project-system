@@ -1,5 +1,5 @@
 /**
- * POWER PEAK · PERFORMANCE LAB  (versión 3: administrador + deportistas con código)
+ * POWER PEAK · PERFORMANCE LAB  (versión 4: administrador, analista, preparador y deportista)
  * Lee "BASE DE DATOS" (evaluaciones) y "PLAN DEPORTIVO" (paquetes y sesiones).
  * Si cambias el nombre de una pestaña o la fila de encabezados, edita estas líneas:
  */
@@ -218,19 +218,7 @@ function pl_sesion_get_(token) {
 
 // --- Administrador ---
 function PL_loginAdmin(clave) {
-  const cache = CacheService.getScriptCache();
-  const fallos = +(cache.get('pl_fallos') || 0);
-  if (fallos >= PL_MAX_INTENTOS) return { ok: false, msg: 'Demasiados intentos fallidos. Espera 10 minutos.' };
-  const props = PropertiesService.getScriptProperties();
-  const hash = props.getProperty('PL_CLAVE_HASH'), sal = props.getProperty('PL_CLAVE_SAL');
-  if (!hash || !sal) return { ok: false, msg: 'La contraseña aún no está configurada (ejecuta PL_configurarClave).' };
-  if (pl_igual_(pl_hash_(String(clave || ''), sal), hash)) {
-    cache.remove('pl_fallos');
-    return { ok: true, rol: 'admin', idle: PL_MIN_IDLE, token: pl_crearSesion_({ r: 'A' }, PL_SESION_SEG) };
-  }
-  cache.put('pl_fallos', String(fallos + 1), PL_BLOQUEO_SEG);
-  const q = PL_MAX_INTENTOS - fallos - 1;
-  return { ok: false, msg: q > 0 ? 'Contraseña incorrecta. Intentos restantes: ' + q : 'Demasiados intentos fallidos. Espera 10 minutos.' };
+  return pl_loginContrasena_(clave, 'PL_CLAVE_HASH', 'PL_CLAVE_SAL', 'pl_fallos', 'A', 'PL_configurarClave');
 }
 function PL_login(clave) { return PL_loginAdmin(clave); }   // compatibilidad con la versión anterior
 
@@ -238,7 +226,7 @@ function PL_login(clave) { return PL_loginAdmin(clave); }   // compatibilidad co
 const pl_codigoNorm_ = s => String(s == null ? '' : s).toUpperCase().replace(/[^A-Z0-9]/g, '');
 const pl_docNorm_ = s => String(s == null ? '' : s).toUpperCase().replace(/[^A-Z0-9]/g, '');
 
-function PL_loginDeportista(codigo, documento) {
+function PL_loginDeportista(codigo, documento, clave) {
   const cache = CacheService.getScriptCache();
   const fallos = +(cache.get('pl_fallos_d') || 0);
   if (fallos >= PL_MAX_INTENTOS_DEP) return { ok: false, msg: 'Demasiados intentos fallidos. Espera 10 minutos e inténtalo de nuevo.' };
@@ -258,8 +246,17 @@ function PL_loginDeportista(codigo, documento) {
     if (!d) return { ok: false, pedirDoc: true, msg: 'Escribe también tu número de documento.' };
     if (!pl_igual_(d, hit.doc)) return fallar();
   }
+  // clave opcional (4 a 8 números): solo si el administrador le puso una
+  if (hit.hash && hit.sal) {
+    const pin = String(clave == null ? '' : clave).replace(/\D/g, '');
+    if (!pin) return { ok: false, pedirClave: true, msg: 'Escribe también tu clave.' };
+    if (!pl_igual_(pl_hash_(pin, hit.sal), hit.hash)) {
+      cache.put('pl_fallos_d', String(fallos + 1), PL_BLOQUEO_SEG);
+      return { ok: false, pedirClave: true, msg: 'Código o clave incorrectos.' };
+    }
+  }
   cache.remove('pl_fallos_d');
-  return { ok: true, rol: 'deportista', idle: PL_MIN_IDLE, token: pl_crearSesion_({ r: 'D', k: hit.clave }, PL_SESION_DEP_SEG) };
+  return { ok: true, rol: 'D', idle: PL_MIN_IDLE, token: pl_crearSesion_({ r: 'D', k: hit.clave, id: hit.id }, PL_SESION_DEP_SEG) };
 }
 
 function PL_logout(token) { if (token && typeof token === 'string') CacheService.getScriptCache().remove('pl_s_' + token); }
@@ -285,13 +282,16 @@ function pl_leerAccesos_() {
   const v = h.getDataRange().getValues(); if (v.length < 2) return [];
   const hdr = v[0].map(pl_norm_);
   const iN = hdr.indexOf('NOMBRE'), iC = hdr.indexOf('CÓDIGO'), iE = hdr.indexOf('ESTADO DEL CÓDIGO'), iD = hdr.indexOf('DOCUMENTO');
+  const iId = hdr.indexOf('ID DEPORTISTA'), iPh = hdr.indexOf('PREPARADOR HABITUAL'), iH = hdr.indexOf('CLAVE HASH'), iS = hdr.indexOf('SAL');
+  const txt = (f, i) => i < 0 ? '' : String(f[i] == null ? '' : f[i]).trim();
   if (iN < 0 || iC < 0) return [];
   const out = [];
   for (let i = 1; i < v.length; i++) {
     const nombre = String(v[i][iN] || '').trim(); if (!nombre) continue;
     const est = iE < 0 ? 'ACTIVO' : pl_norm_(v[i][iE] || 'ACTIVO');
     out.push({ fila: i + 1, nombre: nombre, clave: pl_clave_(nombre), cod: pl_codigoNorm_(v[i][iC]), codTxt: String(v[i][iC] || '').trim(),
-      activo: est === 'ACTIVO', doc: iD < 0 ? '' : pl_docNorm_(v[i][iD]) });
+      activo: est === 'ACTIVO', doc: iD < 0 ? '' : pl_docNorm_(v[i][iD]),
+      id: txt(v[i], iId).toUpperCase(), prepHab: txt(v[i], iPh).toUpperCase(), hash: txt(v[i], iH), sal: txt(v[i], iS) });
   }
   return out;
 }
@@ -409,11 +409,11 @@ function pl_atletaDeSesion_(ses, lista) {
 // ---------- lo que recibe la página ----------
 // Administrador → todos. Deportista → solo su informe, y solo si el plan está activo.
 function PL_getData(token) {
-  const ses = pl_sesion_get_(token);
-  if (!ses) throw new Error('SESION_EXPIRADA');
+  const ses = pl_exigir_(token, ['A', 'N', 'P', 'D']);
   const lista = pl_armar_({ saltadas: [], emparejados: [], sinPareja: [] });
   if (ses.r === 'A') return lista;
-  if (ses.r !== 'D') throw new Error('SESION_EXPIRADA');
+  if (ses.r === 'N' || ses.r === 'P')      // analista y preparador: todo el informe, pero nada de pagos
+    return lista.map(a => Object.assign({}, a, { plan: a.plan ? Object.assign({}, a.plan, { valor: null, nota: null, pagoPend: null }) : null }));
   const a = pl_atletaDeSesion_(ses, lista);
   if (!a) throw new Error('SESION_EXPIRADA');
   if (pl_estadoPlan_(a).tipo !== 'activo') throw new Error('PLAN_INACTIVO');
@@ -422,8 +422,7 @@ function PL_getData(token) {
 }
 // Pantalla de bienvenida / plan inactivo del deportista (NO incluye datos de rendimiento)
 function PL_getResumen(token) {
-  const ses = pl_sesion_get_(token);
-  if (!ses || ses.r !== 'D') throw new Error('SESION_EXPIRADA');
+  const ses = pl_exigir_(token, ['D']);
   const lista = pl_armar_({ saltadas: [], emparejados: [], sinPareja: [] });
   const a = pl_atletaDeSesion_(ses, lista);
   if (!a) return { estado: 'sinregistro', nombre: pl_titulo_((pl_leerAccesos_().filter(f => f.clave === ses.k)[0] || {}).nombre || ''), wa: pl_waUrl_('', 'sinplan') };
