@@ -168,6 +168,15 @@ function PL_prepararHojasV4() {
     const nuevosIds = pl_completarIdsDeportistas_(acc);
     resumen.push('🆔 IDs de deportista nuevos en ACCESOS: ' + nuevosIds);
 
+    // BASE DE DATOS: columnas de la v4 al final de la fila 4 (Fase 5) + catálogo inicial
+    const bd = ss.getSheetByName(PL_NOMBRE_HOJA);
+    if (bd) {
+      const fb = pl_asegurarColumnas_(bd, PL_ENC_BD_V4, PL_FILA_ENCABEZADOS);
+      resumen.push(fb.length ? '➕ ' + PL_NOMBRE_HOJA + ' (fila ' + PL_FILA_ENCABEZADOS + '): columnas agregadas → ' + fb.join(', ') : '✔ ' + PL_NOMBRE_HOJA + ': ya tenía las columnas de evaluaciones de la v4');
+      const nc = pl_catalogoInicial_();
+      if (nc) resumen.push('📋 CATÁLOGO: ' + nc + ' filas copiadas de las modalidades y posiciones que ya había en ' + PL_NOMBRE_HOJA + ' (el analista puede quitar o agregar)');
+    } else resumen.push('⚠️ No encontré la pestaña ' + PL_NOMBRE_HOJA);
+
     pl_registrar_('Dueño (editor)', 'S', 'Preparó las hojas de la versión 4', '', '');
     resumen.forEach(s => Logger.log(s));
     Logger.log('✅ Listo. Revisa las pestañas nuevas en el Sheet. Puedes volver a ejecutar esta función sin problema.');
