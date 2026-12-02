@@ -1,6 +1,7 @@
 /**
  * POWER PEAK · PERFORMANCE LAB  (versión 4: administrador, analista, preparador y deportista)
- * Lee "BASE DE DATOS" (evaluaciones) y "PLAN DEPORTIVO" (paquetes y sesiones).
+ * Lee "BASE DE DATOS" (evaluaciones) y "PLANES" (planes y pagos, ver PL_Planes.gs).
+ * "PLAN DEPORTIVO" queda solo como histórico: lo usan los diagnósticos y la migración (PL_Migracion.gs).
  * Si cambias el nombre de una pestaña o la fila de encabezados, edita estas líneas:
  */
 const PL_NOMBRE_HOJA = 'BASE DE DATOS';
@@ -377,7 +378,7 @@ function PL_activarCodigoFila() {
   Logger.log('✅ Código de ' + s.nombre + ' activado.');
 }
 
-// ---------- estado del plan (se decide en el servidor) ----------
+// ---------- estado del plan según PLAN DEPORTIVO (histórico; solo lo usa PL_diagnostico) ----------
 // ACTIVO = ESTADO "ACTIVO" y el paquete actual no está completo.
 // INACTIVO = ESTADO distinto de ACTIVO, o paquete completo sin renovar (no hay un paquete nuevo con sesiones).
 function pl_estadoPlan_(a) {
@@ -397,46 +398,38 @@ function pl_waUrl_(nombre, motivo) {
     : 'Hola, soy ' + nombre + '. Quiero renovar mi plan en Power Peak Performance System.';
   return 'https://wa.me/' + String(PL_WHATSAPP).replace(/\D/g, '') + '?text=' + encodeURIComponent(msg);
 }
-// Devuelve el deportista de la sesión (o null)
-function pl_atletaDeSesion_(ses, lista) {
-  const acc = pl_leerAccesos_().filter(f => f.clave === ses.k)[0];
-  if (!acc || !acc.activo) return null;                       // código desactivado mientras tenía sesión
-  let c = lista.filter(a => pl_clave_(a.n) === ses.k);
-  if (c.length !== 1) { const t = pl_tokens_(acc.nombre); c = lista.filter(a => pl_mismo_(t, pl_tokens_(a.n))); }
-  return c.length === 1 ? c[0] : null;
-}
-
 // ---------- lo que recibe la página ----------
-// Administrador → todos. Deportista → solo su informe, y solo si el plan está activo.
+// Los planes se leen de la pestaña PLANES (Fase 2). PLAN DEPORTIVO queda solo como histórico.
+// Administrador → todos, con pagos. Analista y preparador → todos, sin pagos. Deportista → solo lo suyo y solo con plan activo.
 function PL_getData(token) {
   const ses = pl_exigir_(token, ['A', 'N', 'P', 'D']);
-  const lista = pl_armar_({ saltadas: [], emparejados: [], sinPareja: [] });
+  const lista = pl_armarV4_({ saltadas: [] });
   if (ses.r !== 'D') {      // personal: se agrega el código de cada deportista para el buscador
     const cods = {};
-    pl_leerAccesos_().forEach(f => { if (f.codTxt) cods[f.clave] = f.codTxt; });
-    lista.forEach(a => { a.cod = cods[pl_clave_(a.n)] || ''; });
+    pl_leerAccesos_().forEach(f => { if (f.codTxt) { cods[f.clave] = f.codTxt; if (f.id) cods['id:' + f.id] = f.codTxt; } });
+    return lista.map(a => Object.assign({}, a, { cod: (a.id && cods['id:' + a.id]) || cods[pl_clave_(a.n)] || '', plan: pl_planPara_(a.plan, ses.r) }));
   }
-  if (ses.r === 'A') return lista;
-  if (ses.r === 'N' || ses.r === 'P')      // analista y preparador: todo el informe, pero nada de pagos
-    return lista.map(a => Object.assign({}, a, { plan: a.plan ? Object.assign({}, a.plan, { valor: null, nota: null, pagoPend: null }) : null }));
-  const a = pl_atletaDeSesion_(ses, lista);
-  if (!a) throw new Error('SESION_EXPIRADA');
-  if (pl_estadoPlan_(a).tipo !== 'activo') throw new Error('PLAN_INACTIVO');
-  const plan = a.plan ? Object.assign({}, a.plan, { valor: null, nota: null }) : null;    // sin datos de pago internos
-  return [Object.assign({}, a, { plan: plan })];
+  const acc = pl_accesoDeSesion_(ses);
+  if (!acc || !acc.activo) throw new Error('SESION_EXPIRADA');
+  const a = lista.filter(x => x.id && x.id === acc.id)[0];
+  if (!a || !a.plan || a.plan.depEstado !== 'activo') throw new Error('PLAN_INACTIVO');
+  return [Object.assign({}, a, { plan: pl_planPara_(a.plan, 'D') })];
 }
-// Pantalla de bienvenida / plan inactivo del deportista (NO incluye datos de rendimiento)
+// Pantalla de bienvenida del deportista (NO incluye datos de rendimiento ni montos de pago)
 function PL_getResumen(token) {
   const ses = pl_exigir_(token, ['D']);
-  const lista = pl_armar_({ saltadas: [], emparejados: [], sinPareja: [] });
-  const a = pl_atletaDeSesion_(ses, lista);
-  if (!a) return { estado: 'sinregistro', nombre: pl_titulo_((pl_leerAccesos_().filter(f => f.clave === ses.k)[0] || {}).nombre || ''), wa: pl_waUrl_('', 'sinplan') };
-  const e = pl_estadoPlan_(a), nombre = a.n;
-  if (e.tipo === 'sinplan') return { estado: 'sinplan', nombre: nombre, foto: a.foto || '', wa: pl_waUrl_(nombre, 'sinplan') };
-  if (e.tipo === 'inactivo') return { estado: 'inactivo', nombre: nombre, foto: a.foto || '', wa: pl_waUrl_(nombre, 'renovar') };
-  const p = a.plan;
-  return { estado: 'activo', nombre: nombre, foto: a.foto || '', plan: p.plan, tipoPlan: p.tipo, freq: p.freq, paquete: e.paquete,
-    tomadas: e.tomadas, total: e.total, restantes: e.restantes, pagoPend: !!p.pagoPend, hayEval: a.ev.length > 0, wa: pl_waUrl_(nombre, 'renovar') };
+  const acc = pl_accesoDeSesion_(ses);
+  if (!acc || !acc.activo) throw new Error('SESION_EXPIRADA');
+  const lista = pl_armarV4_({ saltadas: [] });
+  const a = lista.filter(x => x.id && x.id === acc.id)[0] || null;
+  const nombre = a ? a.n : pl_titulo_(acc.nombre), foto = a ? a.foto || '' : '';
+  const plan = a && a.plan, e = plan ? plan.depEstado : 'sinplan';
+  if (e === 'sinplan') return { estado: 'sinplan', nombre: nombre, foto: foto, wa: pl_waUrl_(nombre, 'sinplan') };
+  if (e === 'pendiente') return { estado: 'pendiente', nombre: nombre, foto: foto, wa: pl_waUrl_(nombre, 'sinplan') };
+  if (e !== 'activo') return { estado: 'inactivo', nombre: nombre, foto: foto, wa: pl_waUrl_(nombre, 'renovar') };
+  return { estado: 'activo', nombre: nombre, foto: foto, tipoPlan: plan.tipo, freq: plan.freq, inicio: plan.inicio, vence: plan.vence,
+    dias: plan.dias, ext: plan.ext, tomadas: plan.tomadas, total: plan.total, restantes: plan.restantes, porActivar: plan.porActivar,
+    pagoPend: !!plan.pagoPend, hayEval: a.ev.length > 0, wa: pl_waUrl_(nombre, 'renovar') };
 }
 
 function pl_armar_(informe) {
