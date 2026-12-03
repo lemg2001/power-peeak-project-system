@@ -77,7 +77,7 @@ Fotos de perfil (decisión Fase 7): carpeta de Drive **"Power Peak · Fotos atle
 
 ### Agenda
 - Sesiones de 1 hora, entre 6:00 a. m. y 9:00 p. m. Disponibilidad semanal repetitiva por preparador.
-- Cupo por preparador físico y hora (D1, Fase 7): **Personalizado 1 · Semipersonalizado 3** atletas, editables por el administrador en **Ajustes → Cupos por hora** (de 1 a 10; pestaña AJUSTES). Si en una misma hora hay planes de tipos distintos, manda el cupo **menor**: un atleta personalizado solo entra en una hora vacía y nadie entra donde ya hay un personalizado (mientras Personalizado sea 1).
+- Cupo por preparador físico y hora (D1, Fase 7): **Personalizado 3 · Semipersonalizado 3** atletas, editables por el administrador en **Ajustes → Cupos por hora** (de 1 a 10; pestaña AJUSTES). Si en una misma hora hay planes de tipos distintos, manda el cupo **menor** de los tipos presentes (por ejemplo, si Personalizado se baja a 1, un atleta personalizado solo entra en una hora vacía y nadie entra donde ya hay uno).
 - Solo se reserva dentro de la vigencia del plan activo y si quedan sesiones.
 - Máximo semanal = sesiones por semana del plan. Si se pasa, se permite como **sesión extra** (el deportista confirma) y se descuenta del paquete como de otra semana.
 - Choques: dentro de un `LockService`, se relee la AGENDA antes de guardar; si el cupo ya se tomó, el segundo recibe "Otro atleta acaba de reservar este cupo".
@@ -164,7 +164,7 @@ Coincide por inicio de nombre o apellido, por texto contenido, por código o doc
 ---
 
 ## 6. Decisiones pendientes
-- ~~**D1**~~ **Decidida (2 de diciembre de 2026):** hasta **3 atletas por hora** con cada preparador físico (Semipersonalizado 3); Personalizado sigue en 1. El administrador cambia los dos números en Ajustes → Cupos por hora. (El dueño dijo "hasta 3 deportistas" refiriéndose a los planes; se aplicó a Semipersonalizado y se dejó Personalizado en 1 porque es 1 a 1. Si Personalizado también debe ser 3, se cambia en Ajustes sin tocar código.)
+- ~~**D1**~~ **Decidida (2 de diciembre de 2026):** hasta **3 atletas por hora** con cada preparador físico, **en Personalizado y en Semipersonalizado** (confirmado por el dueño). El administrador cambia los dos números en Ajustes → Cupos por hora sin tocar código.
 - **D2** ¿El plan acumulado se activa solo al terminar el actual, o a mano (hoy a mano)?
 - ~~**D3**~~ **Decidida (Fase 7):** queda como permiso editable "Ver el informe de TODOS los atletas" (SÍ por defecto). Si el administrador lo apaga, el preparador físico ve solo a sus atletas: los que lo tienen como PREPARADOR HABITUAL en ACCESOS y los que tienen o tuvieron sesiones con él en la AGENDA.
 - ~~**D4**~~ **Decidida (2 de diciembre de 2026):** el correo de los sábados se eliminó por completo. PLAN DEPORTIVO queda solo como histórico y fuente de la migración inicial a PLANES (Fase 2).

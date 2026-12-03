@@ -110,7 +110,7 @@ ok('Preparador físico sin agenda ni disponibilidad → SIN_PERMISO',err(()=>PL_
 PL_permisosGuardar(tA,'P',{agenda:true,disp:true});
 
 // ================= cupos por hora (D1) =================
-ok('Cupos por defecto: Personalizado 1, Semipersonalizado 3',JSON.stringify(pl_cupos_())==='{"PERSO":1,"SEMI":3}');
+ok('Cupos por defecto: Personalizado 3, Semipersonalizado 3',JSON.stringify(pl_cupos_())==='{"PERSO":3,"SEMI":3}'&&pl_cabe_('PERSO',['PERSO','PERSO'],pl_cupos_())&&!pl_cabe_('PERSO',['PERSO','PERSO','PERSO'],pl_cupos_()));
 const C={PERSO:1,SEMI:3};
 ok('pl_cabe_: semipersonalizado cabe con 0, 1 o 2 semis; no con 3',pl_cabe_('SEMI',[],C)&&pl_cabe_('SEMI',['SEMI'],C)&&pl_cabe_('SEMI',['SEMI','SEMI'],C)&&!pl_cabe_('SEMI',['SEMI','SEMI','SEMI'],C));
 ok('pl_cabe_: personalizado solo en hora vacía; un semi no entra donde hay un personalizado',pl_cabe_('PERSO',[],C)&&!pl_cabe_('PERSO',['SEMI'],C)&&!pl_cabe_('SEMI',['PERSO'],C));
@@ -126,10 +126,10 @@ ok('3 atletas semipersonalizados reservan la misma hora con el mismo preparador 
 ok('Para el 4.º atleta la hora aparece llena',PL_agendaDeportista(tD[4]).ocupados.indexOf('PF-001|'+H7)>=0);
 r=PL_reservar(tD[4],'PF-001',H7,'');
 ok('El 4.º atleta no puede reservar: "Otro atleta acaba de reservar este cupo"',!r.ok&&r.ocupado&&/Otro atleta/.test(r.msg));
-r=PL_cuposGuardar(tA,{PERSO:1,SEMI:4});
+r=PL_cuposGuardar(tA,{PERSO:3,SEMI:4});
 ok('El administrador sube Semipersonalizado a 4 y queda en el REGISTRO',r.ok&&pl_cupos_().SEMI===4&&/Semipersonalizado 3 → 4/.test(ultReg()[3])&&filasDe('AJUSTES').length===2);
 ok('Ahora el 4.º atleta sí reserva',PL_reservar(tD[4],'PF-001',H7,'').ok);
-PL_cuposGuardar(tA,{PERSO:1,SEMI:3});
+PL_cuposGuardar(tA,{PERSO:3,SEMI:3});
 ok('Guardar de nuevo no duplica filas en AJUSTES',filasDe('AJUSTES').length===2&&pl_cupos_().SEMI===3);
 
 // ================= D3: preparador físico sin "ver todos" =================
@@ -200,9 +200,9 @@ ok('Incluye PERMISOS, AJUSTES, AGENDA, PLANES y ACCESOS; BASE DE DATOS no se toc
 ok('Avisa cuáles pestañas faltan y queda en el REGISTRO',/Protegió las pestañas de la app/.test(ultReg()[3])&&LOGS.some(l=>/Pestañas protegidas/.test(l)));
 PL_protegerPestanas();
 ok('Ejecutarlo otra vez no duplica protecciones',prot.every(n=>hojas[n].getProtections('SHEET').length===1));
-ok('La app sigue escribiendo en pestañas protegidas (se ejecuta como el dueño)',PL_cuposGuardar(tA,{PERSO:1,SEMI:3}).ok);
+ok('La app sigue escribiendo en pestañas protegidas (se ejecuta como el dueño)',PL_cuposGuardar(tA,{PERSO:3,SEMI:3}).ok);
 
 // ================= textos =================
-ok('Mensajes con los nombres nuevos (atleta / preparador físico)',/preparador físico/.test(PL_reservar(tD[1],'PF-001','2026-12-03 08:00','').msg)&&!/deportista/i.test(PL_cuposGuardar(tA,{PERSO:1,SEMI:3}).msg));
+ok('Mensajes con los nombres nuevos (atleta / preparador físico)',/preparador físico/.test(PL_reservar(tD[1],'PF-001','2026-12-03 08:00','').msg)&&!/deportista/i.test(PL_cuposGuardar(tA,{PERSO:3,SEMI:3}).msg));
 console.log(fallas?'\\n✘ '+fallas+' FALLA(S)':'\\n✔ TODO BIEN');
 `);

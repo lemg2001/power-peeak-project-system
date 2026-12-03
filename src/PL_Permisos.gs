@@ -34,7 +34,7 @@ const PL_PERMISOS = {
       ['cancelar', 'Cancelar sus sesiones', true],
       ['foto', 'Cambiar su foto de perfil', true]]
 };
-const PL_CUPOS_DEF = { PERSO: 1, SEMI: 3 };   // D1 (2 dic 2026): hasta 3 atletas por hora en semipersonalizado; lo cambia el administrador
+const PL_CUPOS_DEF = { PERSO: 3, SEMI: 3 };   // D1 (2 dic 2026): hasta 3 atletas por hora en personalizado y en semipersonalizado; lo cambia el administrador
 
 // ---------- lectura (con caché de 5 minutos; se borra al guardar) ----------
 function pl_leerPermisos_() {

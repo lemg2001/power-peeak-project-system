@@ -49,6 +49,7 @@ const tD1=tok('D',{id:'DEP-001',k:'ana perez gomez'}),tD2=tok('D',{id:'DEP-002',
 const err=f=>{try{f();return ''}catch(e){return e.message}};
 const AG=()=>hojas.AGENDA._d, col=k=>AG()[0].indexOf(k), fila=id=>AG().find(f=>f[0]===id);
 PL_prepararHojasV4();
+PL_cuposGuardar(tA,{PERSO:1,SEMI:1});   // Fase 7: los cupos por hora son editables (por defecto 3); estas pruebas del choque usan cupo 1
 ok('Existen las pestañas DISPONIBILIDAD y AGENDA con sus encabezados',hojas.DISPONIBILIDAD._d[0].join()==='PREPARADOR ID,DÍA,HORA'&&hojas.AGENDA._d[0].indexOf('EXTRA')>=0);
 // ---- permisos ----
 ok('Disponibilidad: analista y deportista → SIN_PERMISO; sin sesión → SESION_EXPIRADA',err(()=>PL_dispGuardar(tN,'PF-001',[]))==='SIN_PERMISO'&&err(()=>PL_dispLeer(tD1,'PF-001'))==='SIN_PERMISO'&&err(()=>PL_dispGuardar('x'.repeat(40),'PF-001',[]))==='SESION_EXPIRADA');
