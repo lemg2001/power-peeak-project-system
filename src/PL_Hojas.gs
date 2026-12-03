@@ -132,6 +132,7 @@ function pl_completarIdsDeportistas_(h) {
 function PL_prepararHojasV4() {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
+  pl_olvidarBase_(); pl_olvidarPortero_();
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const tz = ss.getSpreadsheetTimeZone();

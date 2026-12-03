@@ -95,15 +95,16 @@ function pl_exigir_(token, roles) {
   const ses = pl_sesion_get_(token);
   if (!ses) throw new Error('SESION_EXPIRADA');
   if (roles.indexOf(ses.r) < 0) throw new Error('SIN_PERMISO');
+  // El estado de cuentas y preparadores viene de la memoria del portero (PL_Rapidez.gs), que se olvida al cambiarlos.
   if (ses.r === 'P') {     // si el administrador lo inactivó, la sesión se cierra en la siguiente acción
-    const p = pl_leerPreparadores_().filter(x => x.id === ses.id)[0];
-    if (!p || !p.activo) { CacheService.getScriptCache().remove('pl_s_' + token); throw new Error('SESION_EXPIRADA'); }
-    ses.nombre = p.nombre; ses.verPlan = p.verPlan; ses.verPagos = p.verPagos;
+    const p = pl_portero_().P[ses.id];
+    if (!p || !p.a) { CacheService.getScriptCache().remove('pl_s_' + token); throw new Error('SESION_EXPIRADA'); }
+    ses.nombre = p.n; ses.verPlan = p.vp; ses.verPagos = p.vg;
   }
   if ((ses.r === 'A' || ses.r === 'N') && !ses.legado) {   // cuenta con correo: si la desactivan o le cambian el rol, se cierra la sesión
-    const a = pl_leerCuentas_().filter(x => x.id === ses.id)[0];
-    if (!a || !a.activo || a.rol !== ses.r) { CacheService.getScriptCache().remove('pl_s_' + token); throw new Error('SESION_EXPIRADA'); }
-    ses.n = a.nombre;
+    const a = pl_portero_().C[ses.id];
+    if (!a || !a.a || a.r !== ses.r) { CacheService.getScriptCache().remove('pl_s_' + token); throw new Error('SESION_EXPIRADA'); }
+    ses.n = a.n;
   }
   return ses;
 }

@@ -335,6 +335,7 @@ function pl_evEscribir_(B, fila, valores, plantilla) {
   tramos(forms).forEach(t => h.getRange(fila, t.c, 1, t.v.length).setFormulasR1C1([t.v]));
   const cFin = B.uno('FECHA FIN EVALUACIÓN');
   if (cFin && vals[cFin] instanceof Date) h.getRange(fila, cFin).setNumberFormat('yyyy-mm-dd');
+  pl_olvidarBase_();               // el informe debe ver la evaluación nueva de inmediato
 }
 
 // ================= CATÁLOGO (modalidades y posiciones) =================

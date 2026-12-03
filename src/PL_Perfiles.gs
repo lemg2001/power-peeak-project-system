@@ -31,6 +31,8 @@ function pl_escribirFila_(h, fila, valores) {
   const v = fila <= h.getLastRow() ? r.getValues()[0] : new Array(ancho).fill('');
   Object.keys(valores).forEach(k => { if (c[k]) v[c[k] - 1] = pl_textoSeguro_(valores[k]); });
   r.setNumberFormat('@').setValues([v]);
+  const nh = h.getName();
+  if (nh === PL_HOJA_PREPARADORES || nh === PL_HOJA_ADMINS) pl_olvidarPortero_();   // el portero ve el cambio al instante
 }
 // Todos los códigos en uso (deportistas y preparadores), normalizados
 function pl_codigosEnUso_() {

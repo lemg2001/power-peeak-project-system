@@ -59,7 +59,8 @@ function pl_mismo_(a, b) {
 const pl_pad_ = (n, w) => String(n).length >= (w || 2) ? String(n) : ('000000' + n).slice(-(w || 2));
 
 // ---------- BASE DE DATOS: evaluaciones ----------
-function pl_leerEvaluaciones_(informe) {
+// Lectura directa de la hoja. Úsala a través de pl_leerEvaluaciones_ (PL_Rapidez.gs), que guarda el resultado en memoria.
+function pl_leerEvaluacionesHoja_(informe) {
   const hoja = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(PL_NOMBRE_HOJA);
   if (!hoja) throw new Error('No encuentro la pestaña "' + PL_NOMBRE_HOJA + '"');
   const filas = hoja.getDataRange().getValues();
