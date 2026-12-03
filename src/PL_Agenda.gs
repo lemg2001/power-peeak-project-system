@@ -215,15 +215,43 @@ function PL_agendaDeportista(token) {
   const ag = pl_leerAgenda_().filter(a => a.ms >= desde && pl_ocupa_(a));
   const cupos = pl_cupos_(), tipoDe = {}, grupos = {};
   pl_leerPlanes_().forEach(x => { tipoDe[x.id] = x.tipo; });
-  ag.filter(a => esAct[a.pf] && a.dep !== acc.id).forEach(a => { const k = a.pf + '|' + a.ini; (grupos[k] = grupos[k] || []).push(tipoDe[a.plan] || 'PERSO'); });
+  ag.filter(a => esAct[a.pf] && a.dep !== acc.id).forEach(a => { const k = a.pf + '|' + a.ini; (grupos[k] = grupos[k] || []).push({ t: tipoDe[a.plan] || 'PERSO', dep: a.dep }); });
+  const llenos = [], comp = {}, conCupo = [];
+  Object.keys(grupos).forEach(k => { if (!pl_cabe_(p.tipo, grupos[k].map(x => x.t), cupos)) llenos.push(k); else if (k.split('|')[1] > hoyTxt) conCupo.push(k); });
+  if (conCupo.length) {         // horarios compartidos con cupo: SOLO edad y disciplina de quien ya está (nunca nombre ni ID)
+    const perf = pl_perfilAgenda_();
+    conCupo.forEach(k => { comp[k] = grupos[k].map(x => perf[x.dep] || { e: null, m: '' })
+      .sort((x, y) => (x.e || 0) - (y.e || 0) || String(x.m).localeCompare(String(y.m), 'es')); });
+  }
   const nomPf = id => esAct[id] ? esAct[id].nombre : (pl_leerPreparadores_().filter(x => x.id === id)[0] || { nombre: '—' }).nombre;
   return { ok: true, ahora: hoyTxt, lunes: lunes, horas: [PL_HORA_MIN, PL_HORA_MAX], cancelarH: PL_HORAS_CANCELAR,
-    plan: Object.assign({ id: p.id, tipo: PL_TIPOS[p.tipo] || p.tipo, freq: p.freq, total: p.total, inicio: p.ini, vence: p.vence }, pl_planNumeros_(p)),
+    plan: Object.assign({ id: p.id, tipo: PL_TIPOS[p.tipo] || p.tipo, tipoK: p.tipo, freq: p.freq, total: p.total, inicio: p.ini, vence: p.vence }, pl_planNumeros_(p)),
     prep: act.map(x => ({ id: x.id, n: x.nombre, corto: x.corto })), prepHab: acc.prepHab, disp: dsp,
-    ocupados: Object.keys(grupos).filter(k => !pl_cabe_(p.tipo, grupos[k], cupos)),   // horas llenas PARA ESTE atleta
+    ocupados: llenos,            // horas llenas PARA ESTE atleta
+    comp: comp,                  // 'PF-001|aaaa-mm-dd HH:00' → [{ e: edad, m: disciplina }] de los atletas ya agendados
     mias: ag.filter(a => a.dep === acc.id).sort((a, b) => a.ms - b.ms)
       .map(a => ({ id: a.id, ini: a.ini, pf: a.pf, pfN: nomPf(a.pf), est: a.est, nota: a.nota, extra: a.extra })),
     wa: pl_waBase_() };
+}
+
+// Edad y disciplina de cada atleta (por ID), para mostrar en los horarios compartidos sin decir quién es.
+// Edad = la de su última evaluación + los años cumplidos desde entonces. Disciplina = la última registrada.
+// Se guarda 10 minutos en caché (leer BASE DE DATOS completa es lo más pesado).
+function pl_perfilAgenda_() {
+  const cache = CacheService.getScriptCache(), c = cache.get('pl_perfAg');
+  if (c) { try { return JSON.parse(c); } catch (e) {} }
+  const out = {}, hoy = pl_hoy_();
+  pl_armarV4_({ saltadas: [] }).forEach(a => {
+    if (!a.id) return;
+    let e = null, m = '';
+    (a.ev || []).forEach(v => {
+      if (v.edad != null && v.edad > 0) { const anios = Math.floor((pl_agMs_(hoy + ' 00:00') - pl_agMs_(v.f + ' 00:00')) / (365.25 * PL_DIA_MS)); e = Math.round(v.edad) + Math.max(0, anios); }
+      if (v.mod) m = v.mod;
+    });
+    out[a.id] = { e: e, m: m };
+  });
+  try { cache.put('pl_perfAg', JSON.stringify(out), 600); } catch (e) {}
+  return out;
 }
 
 // ini = 'aaaa-mm-dd HH:00' · extraOk = el deportista confirmó la sesión extra

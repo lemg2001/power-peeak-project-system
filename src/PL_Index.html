@@ -170,6 +170,9 @@ td.hi{background:rgba(62,207,142,.16);color:#7ef0b8}td.lo{background:rgba(255,90
 .acx.me{background:rgba(62,207,142,.15);border-color:var(--good);color:var(--good);font-weight:800}
 .acx.fv{background:#05060a;border-color:#11161f}
 .acx sup{position:absolute;top:2px;right:4px;font-size:9px;color:var(--lb)}
+.acx.lb.sh{border-color:#e8b04a;background:linear-gradient(180deg,#2a2412,#151208)}.acx.lb.sh:hover,.acx.lb.sh:focus-visible{background:#6b5216;box-shadow:0 0 12px rgba(232,176,74,.5)}
+.acx .acp{position:absolute;bottom:2px;right:3px;font:800 8px/1 system-ui,sans-serif;color:#ffd27a}
+.acomp{border:1px solid #e8b04a;background:rgba(232,176,74,.08);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:13px;line-height:1.45}.acomp ul{margin:6px 0 4px 18px;padding:0}.acomp li{margin:2px 0}.acomp small{color:var(--mut)}
 .alegx{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:10px;align-items:center}.alegx>span{display:flex;gap:5px;align-items:center}.alegx .acx{width:24px;height:20px}.alegx .acx i{font-size:10px}
 .aag td{vertical-align:top;background:#06080d;border-radius:6px;height:34px;padding:2px}
 .abk{display:block;width:100%;text-align:left;border:0;border-left:3px solid var(--acc);background:#10203d;color:#fff;border-radius:5px;padding:3px 5px;font-size:11.5px;line-height:1.25;cursor:pointer;margin-bottom:2px;word-break:break-word}
@@ -1153,7 +1156,10 @@ function celdaD(t,iso,h){const A=AGD,k=aDow(iso)+'-'+h;
  const ps=A.prep.filter(p=>(AGPF==='all'||AGPF===p.id)&&(A.disp[p.id]||[]).indexOf(k)>=0);
  const mine=A.mias.some(m=>m.ini===t&&OCU.includes(m.est));
  const free=ps.filter(p=>A.ocupados.indexOf(p.id+'|'+t)<0).map(p=>p.id);
- return{has:ps.length>0,free,mine}}
+ const comp=id=>(A.comp||{})[id+'|'+t]||null,sh=free.length>0&&free.every(id=>comp(id));
+ return{has:ps.length>0,free,mine,comp,sh,nSh:sh?Math.min.apply(null,free.map(id=>comp(id).length)):0}}
+// Edad y disciplina de los atletas que ya están en ese horario (nunca el nombre)
+function compTxt(L){return L.map(x=>`<li>${x.e?esc(x.e)+' años':'Edad sin registrar'} · ${x.m?esc(x.m):'Disciplina sin registrar'}</li>`).join('')}
 function verAgendar(){if(!AGD){cargarAgD(verAgendar);return}const A=AGD,P=A.plan,hoy=A.ahora.slice(0,10);
  const maxW=Math.max(0,Math.round(difD(A.lunes,aLun(P.vence))/7));if(AGW>maxW)AGW=maxW;if(AGW<0)AGW=0;
  const L=addD(A.lunes,AGW*7),F=addD(L,7),n=A.mias.filter(m=>OCU.includes(m.est)&&m.ini>=L&&m.ini<F).length;
@@ -1166,7 +1172,7 @@ function verAgendar(){if(!AGD){cargarAgD(verAgendar);return}const A=AGD,P=A.plan
    if(t>A.ahora){if(d<P.inicio||d>P.vence)c='<div class="acx fv" aria-label="Fuera de vigencia"></div>';
     else{const r=celdaD(t,d,h);
      if(r.mine)c='<div class="acx me" aria-label="Tu sesión">✓</div>';
-     else if(r.free.length)c=`<button type="button" class="acx lb" data-ag="slot" data-t="${t}" aria-label="${DNs[i]} ${aHL(h)} disponible"><i>P</i><small>${lab}</small>${r.free.length>1?`<sup>${r.free.length}</sup>`:''}</button>`;
+     else if(r.free.length)c=`<button type="button" class="acx lb${r.sh?' sh':''}" data-ag="slot" data-t="${t}" aria-label="${DNs[i]} ${aHL(h)} ${r.sh?'compartido: ya hay '+r.nSh+(r.nSh===1?' atleta':' atletas'):'disponible'}"><i>P</i><small>${lab}</small>${r.free.length>1?`<sup>${r.free.length}</sup>`:''}${r.sh?`<b class="acp">+${r.nSh}</b>`:''}</button>`;
      else if(r.has)c='<div class="acx oc" aria-label="Ocupado"></div>'}}
    g+=`<td>${c}</td>`}
   g+='</tr>'}
@@ -1175,9 +1181,11 @@ function verAgendar(){if(!AGD){cargarAgD(verAgendar);return}const A=AGD,P=A.plan
  <div class="cd"><h2 class="agt">AGENDAR SESIÓN</h2><p class="atx">Toca un cupo con la <b style="color:var(--lb)">P</b> para reservar 1 hora. Con “Todos” ves la disponibilidad de Performance Lab; filtra por preparador físico para ver solo la suya. ★ = tu preparador físico habitual.</p>
  <div class="awn"><button type="button" class="b2" data-ag="dwk" data-d="-1" ${W<=0?'disabled':''} aria-label="Semana anterior">‹</button><b>${W===0?'Esta semana':W===1?'Próxima semana':'Semana'} · ${esc(aWk(L))}</b><button type="button" class="b2" data-ag="dwk" data-d="1" ${W>=maxW?'disabled':''} aria-label="Semana siguiente">›</button></div>
  <div class="ainfo">En esta semana llevas <b>${n} de ${esc(P.freq)}</b> sesiones de tu plan.${n>=P.freq?' Si agendas otra, se permite como <b>sesión extra</b> y se descuenta de tu paquete como de otra semana.':''} Te quedan <b>${esc(P.restantes)}</b> de ${esc(P.total)} sesiones. Tu plan vence el <b>${esc(fF(P.vence))}</b>.</div>
+ ${P.tipoK==='PERSO'?`<div class="ainfo">Tu plan es <b>personalizado</b>: lo normal es entrenar solo con tu preparador físico. Pero si quieres entrenar con alguien (por gusto o por una urgencia de horario), puedes elegir un <b>horario compartido</b> (casilla dorada con <b style="color:#ffd27a">+1</b>, <b style="color:#ffd27a">+2</b>…). Antes de confirmar verás la edad y la disciplina de quien ya está agendado, nunca su nombre.</div>`:
+ `<div class="ainfo">Las casillas doradas con <b style="color:#ffd27a">+1</b>, <b style="color:#ffd27a">+2</b>… son <b>horarios compartidos</b>: ya hay atletas agendados. Al tocarlas ves su edad y su disciplina (no su nombre).</div>`}
  ${aMsg(AGMSG)}<div class="albl">Preparador físico</div><div class="fchips">${chips}</div></div>
  <div class="cd"><div class="ascroll"><table class="apg">${g}</table></div>
- <div class="alegx"><span><span class="acx lb"><i>P</i></span>Disponible</span><span><span class="acx me">✓</span>Tu sesión</span><span><span class="acx oc"></span>Ocupado</span><span><span class="acx no" style="border-color:var(--line)"></span>Sin atención</span><span><span class="acx fv"></span>Fuera de vigencia</span></div>
+ <div class="alegx"><span><span class="acx lb"><i>P</i></span>Disponible</span><span><span class="acx lb sh"><i>P</i><b class="acp">+1</b></span>Compartido</span><span><span class="acx me">✓</span>Tu sesión</span><span><span class="acx oc"></span>Ocupado</span><span><span class="acx no" style="border-color:var(--line)"></span>Sin atención</span><span><span class="acx fv"></span>Fuera de vigencia</span></div>
  <span class="hint2">Un número pequeño en la casilla indica que hay varios preparadores físicos libres a esa hora: eliges con quién al confirmar.</span></div></div>`;AGMSG=null;vista('wl')}
 function openReserva(t,pf){const A=AGD,P=A.plan,iso=t.slice(0,10),h=+t.slice(11,13),r=celdaD(t,iso,h);
  if(!r.free.length){AGMSG={h:'Ese horario ya no está disponible.',bad:true};verAgendar();return}
@@ -1185,8 +1193,8 @@ function openReserva(t,pf){const A=AGD,P=A.plan,iso=t.slice(0,10),h=+t.slice(11,
  const nota=$('ag_nota')?$('ag_nota').value:'';RSV={t,pf};
  const L=aLun(iso),F=addD(L,7),n=A.mias.filter(m=>OCU.includes(m.est)&&m.ini>=L&&m.ini<F).length,extra=n>=P.freq;
  const nom=id=>(A.prep.find(p=>p.id===id)||{n:id}).n;
- const pfs=r.free.length>1?`<label>Elige preparador físico</label><div class="fchips">${r.free.map(id=>`<button type="button" class="fchip ${id===pf?'on':''}" data-ag="pickpf" data-k="${esc(id)}">${esc(nom(id))}${id===A.prepHab?' ★':''}</button>`).join('')}</div>`:kv('Preparador físico',esc(nom(pf)));
- abrirModal(`<h2>Confirmar sesión</h2>${pfs}${kv('Fecha',esc(aDia(iso)))}${kv('Hora',esc(aHL(h)+' – '+aHL(h+1)))}${kv('Sesiones esa semana',n+' de '+esc(P.freq))}${kv('Te quedarán',Math.max(0,P.restantes-1)+' de '+esc(P.total))}
+ const pfs=r.free.length>1?`<label>Elige preparador físico</label><div class="fchips">${r.free.map(id=>`<button type="button" class="fchip ${id===pf?'on':''}" data-ag="pickpf" data-k="${esc(id)}">${esc(nom(id))}${id===A.prepHab?' ★':''}${r.comp(id)?' · +'+r.comp(id).length:''}</button>`).join('')}</div>`:kv('Preparador físico',esc(nom(pf)));
+ abrirModal(`<h2>Confirmar sesión</h2>${pfs}${kv('Fecha',esc(aDia(iso)))}${kv('Hora',esc(aHL(h)+' – '+aHL(h+1)))}${(c=>c?`<div class="acomp"><b>Horario compartido.</b> Ya ${c.length===1?'hay 1 atleta agendado':'hay '+c.length+' atletas agendados'} con este preparador físico:<ul>${compTxt(c)}</ul>${P.tipoK==='PERSO'?'<small>Tu plan es personalizado: en este horario entrenarías acompañado. Si prefieres entrenar solo, vuelve y elige una casilla azul.</small>':'<small>Por privacidad no mostramos nombres.</small>'}</div>`:P.tipoK==='PERSO'?'<p class="rule">Por ahora entrenas solo en este horario. Otro atleta podría agendarse después si quiere compartir.</p>':'')(r.comp(pf))}${kv('Sesiones esa semana',n+' de '+esc(P.freq))}${kv('Te quedarán',Math.max(0,P.restantes-1)+' de '+esc(P.total))}
  ${extra?`<div class="awarn">Ya completaste tus ${esc(P.freq)} sesiones de esa semana. Puedes agendarla, pero <b>se descuenta de tu paquete como una sesión de otra semana</b>.<label class="ck"><input type="checkbox" id="ag_x"> Entiendo y quiero agendarla</label></div>`:''}
  <label for="ag_nota">Nota para tu preparador físico (opcional)</label><textarea id="ag_nota" maxlength="200" placeholder="Ej.: llego 10 minutos tarde, tengo una molestia en…">${esc(nota)}</textarea>
  <p class="rule">Puedes cancelar sin descuento hasta 12 horas antes (${esc(aSes(aTxt(aMs(t)-A.cancelarH*36e5)))}).</p><div id="me"></div>
