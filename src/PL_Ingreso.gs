@@ -37,7 +37,7 @@ function pl_loginContrasena_(clave, propHash, propSal, llaveFallos, rol, funcion
   if (!hash || !sal) return { ok: false, msg: 'La contraseña aún no está configurada (ejecuta ' + funcionConfig + ').' };
   if (pl_igual_(pl_hash_(String(clave == null ? '' : clave), sal), hash)) {
     cache.remove(llaveFallos);
-    return { ok: true, rol: rol, idle: PL_MIN_IDLE, token: pl_crearSesion_({ r: rol, legado: true }, PL_SESION_SEG) };
+    return { ok: true, rol: rol, idle: PL_MIN_IDLE, perm: pl_permisosDe_(rol, ''), token: pl_crearSesion_({ r: rol, legado: true }, PL_SESION_SEG) };
   }
   cache.put(llaveFallos, String(fallos + 1), PL_BLOQUEO_SEG);
   const q = PL_MAX_INTENTOS - fallos - 1;
@@ -87,7 +87,7 @@ function PL_loginPreparador(codigo, clave) {
   }
   cache.remove('pl_fallos_p');
   return { ok: true, rol: 'P', nombre: hit.nombre, idle: PL_MIN_IDLE,
-    token: pl_crearSesion_({ r: 'P', id: hit.id }, PL_SESION_SEG) };
+    perm: pl_permisosDe_('P', hit.id), token: pl_crearSesion_({ r: 'P', id: hit.id }, PL_SESION_SEG) };
 }
 
 // ---------- el "portero": revisa sesión y rol en cada llamada de la página ----------

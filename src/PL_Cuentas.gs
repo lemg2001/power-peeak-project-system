@@ -178,7 +178,7 @@ function PL_loginCorreo(correo, clave) {
   }
   cache.remove(kf);
   return { ok: true, rol: x.rol, nombre: x.nombre, idle: PL_MIN_IDLE,
-    token: pl_crearSesion_({ r: x.rol, id: x.id, n: x.nombre }, PL_SESION_SEG) };
+    perm: pl_permisosDe_(x.rol, x.id), token: pl_crearSesion_({ r: x.rol, id: x.id, n: x.nombre }, PL_SESION_SEG) };
 }
 
 // ---------- Perfiles y accesos: cuentas (solo ADMINISTRADOR) ----------

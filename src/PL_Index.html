@@ -2,7 +2,10 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Power Peak Project System · Performance Lab</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>/* Rapidez: la librería de gráficos se descarga sin frenar la página; lo que la necesite espera a que llegue */
+window.CHQ=[];window.CHERR=false;function chartListo(){try{Chart.defaults.color='#7f8da3';Chart.defaults.borderColor='#1b2536';Chart.defaults.animation=false}catch(e){}window.CHQ.splice(0).forEach(f=>{try{f()}catch(e){console.error(e)}})}
+function chartFallo(){window.CHERR=true;window.CHQ.splice(0).forEach(f=>{try{f()}catch(e){}})}</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" onload="chartListo()" onerror="chartFallo()"></script>
 <script>
 /* Si algo falla, el error se muestra en pantalla en vez de dejarla en blanco */
 window.addEventListener('error',function(e){try{var b=document.getElementById('errbox');if(!b){b=document.createElement('div');b.id='errbox';b.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#5a0b0b;color:#fff;padding:10px 12px;font:12px/1.4 monospace;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b)}
@@ -108,6 +111,7 @@ body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;bac
 .prow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line)}.prow b{word-break:break-word}.prow small{display:block;color:var(--mut);font-size:12px;margin-top:3px;line-height:1.5}.prow .acts{display:flex;flex-wrap:wrap;gap:6px}
 .sdu{cursor:pointer}.mipc{display:flex;gap:18px;align-items:center;flex-wrap:wrap}#wl .mipc .av,.mipc .av{width:96px;height:96px;border-radius:50%;margin:0 0 6px;border:2px solid var(--acc);box-shadow:0 0 22px rgba(47,123,255,.45);background:#0b0e14 center/cover;display:grid;place-items:center;font-size:30px;font-weight:800;color:var(--lb)}.mipc .avb{margin:0;text-align:center}
 .mipf{display:grid;gap:4px;max-width:420px}.mipf label{font-size:12px;color:var(--mut);margin-top:8px}.mipf .ro{padding:9px 12px;border:1px dashed var(--line);border-radius:10px;color:var(--txt);font-size:14px}
+.ocup{position:fixed;top:12px;right:14px;z-index:9999;display:none;align-items:center;gap:8px;background:rgba(11,14,20,.92);border:1px solid var(--line);color:var(--lb);font-size:12px;font-weight:600;padding:7px 12px;border-radius:999px;box-shadow:0 4px 18px rgba(0,0,0,.4)}.ocup.on{display:flex}.ocup i{width:12px;height:12px;border:2px solid #2f7bff55;border-top-color:var(--acc);border-radius:50%;animation:ocg .7s linear infinite}@keyframes ocg{to{transform:rotate(360deg)}}
 .pmsg{margin-top:10px;padding:10px 12px;border:1px solid var(--good);border-radius:10px;color:#bff0d8;font-size:13px;line-height:1.5}.pmsg.bad{border-color:var(--bad);color:#ffc9c6}
 .pon{color:var(--good)}.poff{color:var(--bad)}.pempty{color:var(--mut);padding:14px 0;text-align:center;font-size:13px}
 #mdl{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.72);display:none;place-items:center;padding:16px;overflow:auto}
@@ -340,7 +344,7 @@ body.side .tabs .tabb:not(#pdfb){display:none}body.side .tabs{justify-content:fl
 <script>
 let D=[],TOKEN=null,ROL=null;
 const $=i=>document.getElementById(i),ACC='#2f7bff',LB='#8fb8ff',GR='#7f8da3',RED='#ff5a52',MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-Chart.defaults.color=GR;Chart.defaults.borderColor='#1b2536';Chart.defaults.animation=false;
+if(window.Chart){Chart.defaults.color=GR;Chart.defaults.borderColor='#1b2536';Chart.defaults.animation=false}
 const fd=s=>{const[y,m,d]=s.split('-');return `${+d} ${MES[m-1]} ${y.slice(2)}`};
 const fx=(v,d)=>v==null?'—':(+v).toFixed(d);
 const asim=(a,b)=>a==null||b==null?null:Math.abs(a-b)/((a+b)/2)*100;
@@ -468,6 +472,8 @@ const IDX_D=`<h2>Qué es y por qué importa</h2><div class="read" style="margin-
 const CONS_D=`<div class="read" style="margin-top:10px"><p><b>Cómo leer esta tabla:</b> muestra qué tan parejos son tus resultados. El <b>promedio</b> es tu valor medio; la <b>DE</b> y el <b>CV</b> dicen cuánto cambian tus resultados de una evaluación a otra: mientras más bajos, más estables. El <b>rango</b> es tu valor más bajo y el más alto.</p><p style="color:var(--mut);font-size:12.5px">El cansancio, la técnica y el crecimiento también cambian los resultados: pregúntale a tu preparador físico si tienes dudas.</p></div>`;
 const lastOf=k=>{for(let i=cur.ev.length-1;i>=0;i--)if(cur.ev[i][k])return cur.ev[i][k];return (cur.perfil&&cur.perfil[k])||null};
 function render(){
+ if(!window.Chart){if(window.CHERR){$('area').innerHTML='<p style="padding:40px;text-align:center;color:#ff5a52">No se pudo descargar la herramienta de gráficos. Revisa tu conexión y recarga la página.</p>';return}
+  if(!CHQ.some(f=>f===render))CHQ.push(render);$('area').innerHTML='<p style="color:#7f8da3;text-align:center;padding:40px">Preparando los gráficos…</p>';return}
 ch.forEach(c=>c.destroy());ch=[];miss=[];$('area').innerHTML='';
 const DEP=ROL==='D',NOD=['plan','tab'].concat(DEP&&!pp('rec')?['rec']:[]);if(DEP&&NOD.includes(tab))tab='res';
 document.querySelectorAll('.tabb').forEach(b=>{b.style.display=DEP&&(NOD.includes(b.dataset.t)||b.id==='pdfb')?'none':''});
@@ -601,7 +607,7 @@ function vista(v){$('portada').style.display=v==='portada'?'block':'none';$('fxw
 function idleReset(){clearTimeout(idleT);if(!TOKEN)return;idleT=setTimeout(()=>salir('Sesión cerrada por inactividad. Ingresa de nuevo.'),IDLE*60000)}
 function idleInit(){if(idleOn)return;idleOn=true;['click','keydown','touchstart','mousemove','scroll'].forEach(ev=>document.addEventListener(ev,idleReset,{passive:true}))}
 function salir(msg,noServer){const t=TOKEN;if(t&&!noServer){try{google.script.run.withFailureHandler(()=>{}).PL_logout(t)}catch(e){}}
-TOKEN=null;ROL=null;RES=null;PERM={};PED=null;D=[];PERF=null;QAC='';MSGAC=null;PLD=null;PSEL='';PQ='';PQD='';MSGPL=null;AJ=null;MSGAJ=null;AGD=null;AGW=0;AGPF='all';AGMSG=null;AGS=null;AGL='';AGF='';AGV='lista';AGSUB='agenda';REPV=false;DISP=null;DRAFT=null;DMSG=null;EVI=null;EVL=null;EVF=null;EVK='';EVQ='';EVMSG=null;CATD=null;CATMSG=null;INFSUCIO=false;FILD=null;cerrarModal();navMostrar(false);NAVV='';$('anav').style.display='none';clearTimeout(idleT);document.body.classList.remove('dep');vista('lg');setModo(MODO);$('lge').textContent=msg||'';$('em').value='';lgPaso1();$('lgb').disabled=false}
+TOKEN=null;ROL=null;RES=null;PERM={};PED=null;D=[];PERF=null;QAC='';MSGAC=null;PLD=null;PSEL='';PQ='';PQD='';MSGPL=null;AJ=null;MSGAJ=null;AGD=null;AGDPRE=null;AGW=0;AGPF='all';AGMSG=null;AGS=null;AGMEMO={};AGL='';AGF='';AGV='lista';AGSUB='agenda';REPV=false;DISP=null;DRAFT=null;DMSG=null;EVI=null;EVL=null;EVF=null;EVK='';EVQ='';EVMSG=null;CATD=null;CATMSG=null;INFSUCIO=false;FILD=null;cerrarModal();navMostrar(false);NAVV='';$('anav').style.display='none';clearTimeout(idleT);document.body.classList.remove('dep');vista('lg');setModo(MODO);$('lge').textContent=msg||'';$('em').value='';lgPaso1();$('lgb').disabled=false}
 function pantalla(login,msg){if(login)salir(msg,true);else vista('app')}
 const TIT={A:'Administrador',N:'Analista de rendimiento',P:'Preparador físico',D:'Atleta'};
 const AYU={A:'Escribe tu correo electrónico y después tu contraseña.',N:'Escribe tu correo electrónico y después tu contraseña.',P:'Escribe el código que te entregó el administrador (ej.: PF-001-X7K2). Si tienes clave, te la pediremos después.',D:'Escribe el código personal que te entregó Power Peak (ej.: PP-001-K7X4). Si configuraste una clave, te la pediremos después.'};
@@ -629,18 +635,16 @@ $('anav').style.display=ROL==='A'||ROL==='P'||ROL==='N'?'':'none';EVI=null;EVL=n
 if(!pri){Object.keys(VISTAS).forEach(k=>$(VISTAS[k]).style.display='none');$('vrep').style.display='';$('vrep').innerHTML='<div class="card" style="margin-top:12px"><p class="pempty">Tu perfil no tiene secciones habilitadas. Habla con el administrador de Power Peak.</p></div>';navPintar();return}
 verVista(pri);if(!puedeVer('rep'))return;
 $('area').innerHTML='<p style="color:#7f8da3;text-align:center;padding:40px">Cargando datos de la hoja…</p>';
-google.script.run
-  .withSuccessHandler(data=>{
+srv('PL_getData')
+  .then(data=>{
     if(!data||!data.length){$('area').innerHTML='<p style="padding:40px;text-align:center;color:#7f8da3">No hay atletas en la hoja.</p>';return}
     D=data;cur=D[0];fi=0;ti=Math.max(0,cur.ev.length-1);
     opcionesSel('');
     render();
   })
-  .withFailureHandler(err=>{
-    if(errSesion(err))return;
+  .catch(err=>{
     $('area').innerHTML='<p style="padding:40px;text-align:center;color:#ff5a52">No se pudo leer la hoja: '+esc(err.message)+'</p>';
-  })
-  .PL_getData(TOKEN);
+  });
 }
 function verInforme(){NAVV='rep';document.body.classList.add('dep');$('home').style.display='';$('homesep').style.display='';vista('app');cargar()}
 function waOk(u){return typeof u==='string'&&u.indexOf('https:'+'/'+'/wa.me/')===0?u:'#'}
@@ -682,11 +686,14 @@ function pintar(r){RES=r;navUsuario(r.nombre,r.fotoData);navPintar();const b=$('
  b.innerHTML=x;const vs=$('wvs');if(vs)vs.onclick=()=>{const t=$('wvt').value.trim();if(t.length<10){$('wvm').textContent='Cuéntanos la razón con un poco más de detalle (mínimo 10 letras).';return}
   vs.disabled=true;$('wvm').textContent='';srv('PL_solicitarExtension',t).then(q=>{if(!q.ok){vs.disabled=false;$('wvm').textContent=q.msg;return}resumen()}).catch(er=>{vs.disabled=false;$('wvm').textContent='Error de conexión: '+er.message})};
  const g=$('wgo');if(g)g.onclick=verInforme;const wf=$('wfoto');if(wf)wf.onclick=elegirFoto;const ga=$('wag');if(ga)ga.onclick=()=>{NAVV='agd';AGW=0;AGMSG=null;verAgendar();navPintar()};if($('wmis'))cargarAgD(pintarMis);$('wout').onclick=e=>{e.preventDefault();salir('')};vista('wl')}
-function resumen(){NAVV='ini';
+let AGDPRE=null;
+function resumen(){NAVV='ini';if(ROL==='D')AGDPRE=srv('PL_agendaDeportista').catch(()=>null);   // Rapidez: la agenda se pide al mismo tiempo que el resumen
+
  document.body.classList.remove('dep');$('home').style.display='none';$('homesep').style.display='none';
- google.script.run.withSuccessHandler(pintar).withFailureHandler(err=>{if(errSesion(err))return;salir('No se pudo cargar tu información: '+err.message,true)}).PL_getResumen(TOKEN)}
+ srv('PL_getResumen').then(pintar).catch(err=>salir('No se pudo cargar tu información: '+err.message,true))}
 $('lgf').onsubmit=e=>{e.preventDefault();if(RSTON)return;const m=MODO,paso2=$('lgp2').style.display!=='none';
  const entrar=r=>{TOKEN=r.token;ROL=r.rol;PERM={};IDLE=r.idle||20;idleInit();idleReset();$('em').value='';lgPaso1();$('lgb').disabled=true;
+  if(r.perm&&typeof r.perm==='object'){PERM=r.perm;entrar2(r);return}   // Rapidez: los permisos llegan con el ingreso
   google.script.run.withSuccessHandler(x=>{PERM=x&&x.p||{};entrar2(r)}).withFailureHandler(()=>entrar2(r)).PL_misPermisos(TOKEN)};
  const entrar2=r=>{$('lgb').disabled=false;NAVV='ini';MIP=null;navUsuario(r.nombre||'');navMostrar(true);if(ROL!=='D')srv('PL_miPerfil').then(p=>{if(p&&p.ok){MIP=p;navUsuario(p.nombre,p.fotoData)}}).catch(()=>{});
   if(ROL!=='D'){document.body.classList.remove('dep');$('home').style.display='none';$('homesep').style.display='none';vista('app');cargar()}else resumen()};
@@ -733,8 +740,8 @@ function recortarFoto(img,url){const T=320;let z=1,ox=0,oy=0;const s0=T/Math.min
 /* ===== Fase 7: Mi perfil (todos los perfiles): foto, datos y contraseña / clave ===== */
 let MIP=null,MIPMSG=null;
 function mipDest(){return ROL==='D'?$('wlb'):$('vmip')}
-function cargarMiPerfil(){const w=mipDest();if(ROL==='D')vista('wl');if(!MIP)w.innerHTML='<div class="card"><p class="pempty">Cargando tu perfil…</p></div>';
- srv('PL_miPerfil').then(r=>{MIP=r;pintarMiPerfil()}).catch(e=>{w.innerHTML=`<div class="card"><div class="pmsg bad">No se pudo cargar tu perfil: ${esc(e.message)}</div></div>`})}
+function cargarMiPerfil(){const w=mipDest();if(ROL==='D')vista('wl');if(!MIP)w.innerHTML='<div class="card"><p class="pempty">Cargando tu perfil…</p></div>';else pintarMiPerfil();
+ srv('PL_miPerfil').then(r=>refrescar(ROL==='D'?'wlb':'vmip',MIP,r,x=>MIP=x,pintarMiPerfil)).catch(e=>{w.innerHTML=`<div class="card"><div class="pmsg bad">No se pudo cargar tu perfil: ${esc(e.message)}</div></div>`})}
 function pintarMiPerfil(){const M=MIP,w=mipDest();if(!M||!w)return;const C=ROL==='A'||ROL==='N',msg=k=>MIPMSG&&MIPMSG.k===k?`<div class="pmsg${MIPMSG.bad?' bad':''}">${esc(MIPMSG.h)}</div>`:'';
  const ro=(t,v)=>`<label>${t}</label><div class="ro">${esc(v||'—')}</div>`;
  let datos='',clave='';
@@ -852,11 +859,29 @@ function navUsuario(nombre,foto){const n=nombre||NOMROL[ROL]||'';$('sdnom').text
  const f=foto&&String(foto).indexOf('data:image/')===0?foto:'';av.style.backgroundImage=f?`url("${f}")`:'';av.textContent=f?'':n.split(/\s+/).filter(w=>/^[A-Za-zÁÉÍÓÚÑáéíóúñ]/.test(w)).slice(0,2).map(x=>x[0]).join('').toUpperCase()}
 function navMostrar(on){document.body.classList.toggle('side',!!on);document.body.classList.remove('sdopen');if(on)navPintar()}
 let REPV=false;
-function srv(fn,...a){return new Promise((ok,ko)=>{google.script.run.withSuccessHandler(ok).withFailureHandler(e=>{if(!errSesion(e))ko(e)})[fn](TOKEN,...a)})}
+/* Rapidez: lecturas (se pueden mostrar de memoria y actualizar detrás) y escrituras (muestran "Guardando…") */
+const LECTURAS=new Set(['PL_getData','PL_planesListar','PL_perfilesListar','PL_cuentasListar','PL_agendaSemana','PL_agendaDeportista','PL_dispLeer','PL_permisosLeer','PL_ajustesLeer','PL_catalogoLeer','PL_evalInicio','PL_evalListar','PL_miPerfil','PL_filtroDatos','PL_fotoVer','PL_misPermisos','PL_getResumen']);
+const OCUP={l:0,g:0,t:null};
+function ocupPintar(){const o=$('ocup');if(!o)return;clearTimeout(OCUP.t);
+ if(!OCUP.l&&!OCUP.g){o.classList.remove('on');return}
+ OCUP.t=setTimeout(()=>{o.querySelector('span').textContent=OCUP.g?'Guardando…':'Actualizando…';o.classList.add('on')},350)}
+// Medidor: en la consola del navegador (F12) se ve cuánto tarda cada llamada al servidor
+const MEDIR=[];
+function srv(fn,...a){const esL=LECTURAS.has(fn),t0=performance.now();OCUP[esL?'l':'g']++;ocupPintar();
+ const fin=r=>{OCUP[esL?'l':'g']--;ocupPintar();const ms=Math.round(performance.now()-t0);MEDIR.push([fn,ms]);if(MEDIR.length>200)MEDIR.shift();try{console.log('⏱ '+fn+': '+ms+' ms'+(r===false?' (error)':''))}catch(e){}};
+ return new Promise((ok,ko)=>{google.script.run.withSuccessHandler(r=>{fin(r);ok(r)}).withFailureHandler(e=>{fin(false);if(!errSesion(e))ko(e)})[fn](TOKEN,...a)})}
+// Pinta de inmediato lo que ya había y, cuando llega lo nuevo, vuelve a pintar SOLO si cambió.
+// Si la persona está escribiendo en esa pantalla, se guarda el dato nuevo pero no se le borra lo que escribe.
+const igual=(x,y)=>JSON.stringify(x,(k,v)=>k==='_t0'?undefined:v)===JSON.stringify(y,(k,v)=>k==='_t0'?undefined:v);
+function refrescar(cont,viejo,nuevo,asignar,pintar){
+ if(viejo&&igual(viejo,nuevo))return;asignar(nuevo);
+ const el=$(cont),f=document.activeElement;
+ if(viejo&&el&&f&&el.contains(f)&&(f.tagName==='TEXTAREA'||f.tagName==='INPUT'&&!/^(checkbox|radio|button|submit|range|file)$/.test(f.type)))return;
+ pintar()}
 
 /* ===== v4: Perfiles y accesos ===== */
-function cargarPerfiles(){if(!PERF)$('vacc').innerHTML='<div class="card"><p class="pempty">Cargando perfiles…</p></div>';
- Promise.all([srv('PL_perfilesListar'),srv('PL_cuentasListar')]).then(([r,c])=>{r.cuentas=c;PERF=r;pintarPerfiles()}).catch(e=>{$('vacc').innerHTML=`<div class="card"><div class="pmsg bad">No se pudo cargar: ${esc(e.message)}</div></div>`})}
+function cargarPerfiles(){if(!PERF)$('vacc').innerHTML='<div class="card"><p class="pempty">Cargando perfiles…</p></div>';else pintarPerfiles();
+ Promise.all([srv('PL_perfilesListar'),srv('PL_cuentasListar')]).then(([r,c])=>{r.cuentas=c;refrescar('vacc',PERF,r,x=>PERF=x,pintarPerfiles)}).catch(e=>{$('vacc').innerHTML=`<div class="card"><div class="pmsg bad">No se pudo cargar: ${esc(e.message)}</div></div>`})}
 function pintarPerfiles(){
  $('vacc').innerHTML=`<div class="card"><div class="acch"><h2>PERFILES Y ACCESOS</h2><div class="acts"><button type="button" class="b2 acc" data-act="nuevo" data-t="D">+ Atleta</button><button type="button" class="b2 acc" data-act="nuevo" data-t="P">+ Preparador físico</button><button type="button" class="b2 acc" data-act="nuevo" data-t="C">+ Administrador / analista</button></div></div>
  <input id="q_ac" class="inp2" type="search" placeholder="Buscar persona por nombre, código o documento" autocomplete="off" value="${esc(QAC)}">
@@ -971,8 +996,8 @@ const pagoTxt=p=>p.pago==='PAGADO'?'Pagado':p.pago==='ABONO'?'Abono '+money(p.ab
 const metTxt=p=>p.metodo?p.metodo+(p.cuenta?' · cuenta de '+p.cuenta:''):'—';
 function estadoDepPl(id){const ps=planesDe(id);if(planAct(id))return'activo';if(ps.some(p=>p.est==='POR_ACTIVAR'))return'por activar';return ps.some(p=>p.est!=='ANULADO')?'inactivo':'sin planes'}
 function avisoPl(h,bad){MSGPL={h,bad:!!bad}}
-function cargarPlanes(){if(!PLD)$('vpla').innerHTML='<div class="card"><p class="pempty">Cargando planes…</p></div>';
- srv('PL_planesListar').then(r=>{PLD=r;if(!PSEL||!depDe(PSEL))PSEL=(r.dep.slice().sort((a,b)=>a.n.localeCompare(b.n,'es'))[0]||{}).id||'';pintarPlanes()})
+function cargarPlanes(){if(!PLD)$('vpla').innerHTML='<div class="card"><p class="pempty">Cargando planes…</p></div>';else pintarPlanes();
+ srv('PL_planesListar').then(r=>refrescar('vpla',PLD,r,x=>{PLD=x;if(!PSEL||!depDe(PSEL))PSEL=(x.dep.slice().sort((a,b)=>a.n.localeCompare(b.n,'es'))[0]||{}).id||''},pintarPlanes))
  .catch(e=>{$('vpla').innerHTML=`<div class="card"><div class="pmsg bad">No se pudieron cargar los planes: ${esc(e.message)}</div></div>`})}
 function pintarPlanes(){const P=PLD.planes,hoy=PLD.hoy,AL=P.filter(p=>p.alerta),act=P.filter(p=>p.est==='ACTIVO'),cola=P.filter(p=>p.est==='POR_ACTIVAR');
  const pend=P.filter(p=>(p.est==='ACTIVO'||p.est==='POR_ACTIVAR')&&p.pago!=='PAGADO').length,ven=act.filter(p=>p.vence&&p.vence<=addD(hoy,7)).length;
@@ -1110,8 +1135,8 @@ function formSaldo(p){const d=depDe(p.dep)||{n:''},falta=p.valor-(p.pago==='ABON
  $('f_x').onclick=cerrarModal;$('f_ok').onclick=()=>enviar('PL_planSaldo',p.id,$('sl_met').value,$('sl_cta').value)}
 
 /* ===== v4 Fase 2: Ajustes (tarifas y cuentas de transferencia) ===== */
-function cargarAjustes(){if(!AJ)$('vaju').innerHTML='<div class="card"><p class="pempty">Cargando ajustes…</p></div>';
- srv('PL_ajustesLeer').then(r=>{AJ=r;pintarAjustes()}).catch(e=>{$('vaju').innerHTML=`<div class="card"><div class="pmsg bad">No se pudieron cargar los ajustes: ${esc(e.message)}</div></div>`})}
+function cargarAjustes(){if(!AJ)$('vaju').innerHTML='<div class="card"><p class="pempty">Cargando ajustes…</p></div>';else pintarAjustes();
+ srv('PL_ajustesLeer').then(r=>refrescar('vaju',AJ,r,x=>AJ=x,pintarAjustes)).catch(e=>{$('vaju').innerHTML=`<div class="card"><div class="pmsg bad">No se pudieron cargar los ajustes: ${esc(e.message)}</div></div>`})}
 function pintarAjustes(){const t=AJ.tarifas;
  $('vaju').innerHTML=`<div class="card"><h2 class="h2s">TARIFAS POR TIPO DE PLAN</h2><p class="rule" style="margin:4px 0 10px;color:var(--mut);font-size:13px">Valor del paquete de 4 semanas. Se propone al registrar un pago (allí se puede cambiar). Deja vacía una tarifa que no uses.</p>
  <div class="tb"><table class="tpl"><thead><tr><th>Plan</th><th>1 por semana</th><th>2 por semana</th><th>3 por semana</th></tr></thead><tbody>${['PERSO','SEMI'].map(tp=>`<tr><td>${TIPO[tp]}</td>${[1,2,3].map(f=>`<td><input class="tin" id="tf_${tp}${f}" inputmode="numeric" maxlength="13" value="${t[tp][f]?t[tp][f].toLocaleString('es-CO'):''}" aria-label="${TIPO[tp]} ${f} por semana"></td>`).join('')}</tr>`).join('')}</tbody></table></div>
@@ -1133,7 +1158,7 @@ $('vaju').onclick=e=>{const b=e.target.closest('[data-aj]');if(!b||ROL!=='A'||!A
 /* ===== Fase 7: PERMISOS (solo el administrador; el servidor vuelve a revisar cada acción) ===== */
 let PED=null,MSGPE=null,PEX={r:'P',id:''};
 const PERNOM={N:'Analista de rendimiento',P:'Preparador físico',D:'Atleta'};
-function cargarPermisos(){if(!PED)$('vper').innerHTML='<div class="card"><p class="pempty">Cargando permisos…</p></div>';srv('PL_permisosLeer').then(r=>{PED=r;pintarPermisos()}).catch(e=>{$('vper').innerHTML=`<div class="card"><div class="pmsg bad">${esc(e.message)}</div></div>`})}
+function cargarPermisos(){if(!PED)$('vper').innerHTML='<div class="card"><p class="pempty">Cargando permisos…</p></div>';else pintarPermisos();srv('PL_permisosLeer').then(r=>refrescar('vper',PED,r,x=>PED=x,pintarPermisos)).catch(e=>{$('vper').innerHTML=`<div class="card"><div class="pmsg bad">${esc(e.message)}</div></div>`})}
 const swi=(id,on,lab)=>`<label class="psw"><input type="checkbox" id="${id}" ${on?'checked':''}><i></i><span>${esc(lab)}</span></label>`;
 function pintarPermisos(){const P=PED;if(!P||!P.ok){$('vper').innerHTML=`<div class="card"><div class="pmsg bad">${esc(P&&P.msg||'No se pudo cargar.')}</div></div>`;return}
  const msg=k=>MSGPE&&MSGPE.k===k?`<div class="pmsg${MSGPE.bad?' bad':''}">${MSGPE.h}</div>`:'';
@@ -1173,7 +1198,7 @@ const aMsg=m=>m?`<div class="pmsg${m.bad?' bad':''}">${m.h}</div>`:'';
 
 /* ---------- ATLETA: mis sesiones, calendario y reserva ---------- */
 let AGD=null,AGW=0,AGPF='all',AGMSG=null,RSV=null;
-function cargarAgD(then){srv('PL_agendaDeportista').then(r=>{if(!r.ok){AGD=null;if(r.inactivo){resumen();return}}else AGD=r;if(then)then()})
+function cargarAgD(then){const pre=AGDPRE;AGDPRE=null;(pre?pre.then(r=>r||srv('PL_agendaDeportista')):srv('PL_agendaDeportista')).then(r=>{if(!r.ok){AGD=null;if(r.inactivo){resumen();return}}else AGD=r;if(then)then()})
  .catch(e=>{const w=$('wmis')||$('agcal');if(w)w.innerHTML=`<div class="pmsg bad">No se pudo cargar tu agenda: ${esc(e.message)}</div>`})}
 function pintarMis(){const w=$('wmis');if(!w||!AGD)return;const A=AGD,now=aMs(A.ahora),lim=A.cancelarH*36e5,nom=(RES&&RES.nombre)||'';
  const L=A.mias.filter(m=>m.est==='reservada');
@@ -1251,8 +1276,10 @@ $('wl').addEventListener('click',e=>{const b=e.target.closest('[data-ag]');if(!b
 let AGS=null,AGL='',AGF='',AGV='lista',AGSUB='agenda',DISP=null,DRAFT=null,DMSG=null;
 const ESTA={reservada:['RESERVADA','b-a'],asistio:['ASISTIÓ','b-ok'],noasistio:['NO ASISTIÓ','b-bad'],cancelada:['CANCELADA','b-off']};
 const estB=a=>a.est==='noasistio'&&a.dev?'<span class="badge b-warn">DEVUELTA</span>':`<span class="badge ${(ESTA[a.est]||[0,'b-off'])[1]}">${esc((ESTA[a.est]||[a.est])[0])}</span>`;
-function cargarAgenda(){if(!AGS)$('vage').innerHTML='<div class="card"><p class="pempty">Cargando agenda…</p></div>';
- srv('PL_agendaSemana',AGL,AGF).then(r=>{AGS=r;r._t0=Date.now();AGL=r.lunes;AGF=r.pf;pintarAgenda()})
+let AGMEMO={};
+function cargarAgenda(){const k=AGL+'|'+AGF,m=AGMEMO[k];if(m&&m!==AGS){AGS=m;pintarAgenda()}else if(!AGS)$('vage').innerHTML='<div class="card"><p class="pempty">Cargando agenda…</p></div>';
+ srv('PL_agendaSemana',AGL,AGF).then(r=>{if(k!==AGL+'|'+AGF)return;r._t0=Date.now();const viejo=AGMEMO[k]||(AGS&&AGS.lunes===r.lunes&&AGS.pf===r.pf?AGS:null);AGMEMO[k]=AGMEMO[r.lunes+'|'+r.pf]=r;
+  refrescar('vage',viejo,r,x=>{AGS=x;AGL=x.lunes;AGF=x.pf},pintarAgenda);if(viejo&&igual(viejo,r)){AGMEMO[k]=viejo}})
  .catch(e=>{$('vage').innerHTML=`<div class="card"><div class="pmsg bad">No se pudo cargar la agenda: ${esc(e.message)}</div></div>`})}
 function cargarDisp(pf){DISP=null;pintarAgenda();srv('PL_dispLeer',pf||'').then(r=>{DISP=r;DRAFT=new Set(r.ok?r.bloques:[]);pintarAgenda()})
  .catch(e=>{DISP={ok:false,msg:'No se pudo cargar: '+e.message};pintarAgenda()})}
@@ -1404,8 +1431,8 @@ $('mdl').addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(!
  else if(a==='confev')guardarEval(b)});
 $('mdl').addEventListener('change',e=>{if(e.target.id==='ev_mod'&&EVF){leerEval();EVF.data.pos='';openEval(EVF.key,true)}});
 // --- catálogo (solo el analista) ---
-function cargarCat(){if(!CATD)$('vcat').innerHTML='<div class="card"><p class="pempty">Cargando…</p></div>';
- srv('PL_catalogoLeer').then(r=>{CATD=r.cat;pintarCat()}).catch(e=>{$('vcat').innerHTML=`<div class="card"><div class="pmsg bad">${esc(e.message)}</div></div>`})}
+function cargarCat(){if(!CATD)$('vcat').innerHTML='<div class="card"><p class="pempty">Cargando…</p></div>';else pintarCat();
+ srv('PL_catalogoLeer').then(r=>refrescar('vcat',CATD,r.cat,x=>CATD=x,pintarCat)).catch(e=>{$('vcat').innerHTML=`<div class="card"><div class="pmsg bad">${esc(e.message)}</div></div>`})}
 function pintarCat(){const C=CATD;
  $('vcat').innerHTML=`<div class="card"><h2 class="h2s">MODALIDADES Y POSICIONES</h2><p class="hint2" style="font-size:13px">Lo que definas aquí aparece en el formulario de evaluación (Perfil deportivo). Quitar una opción no cambia las evaluaciones que ya la usan.</p>${CATMSG?`<div class="pmsg${CATMSG.bad?' bad':''}">${CATMSG.h}</div>`:''}
  ${C.map((x,i)=>`<div class="pk2"><div class="r2" style="justify-content:space-between"><b>${esc(x.m)}</b><button type="button" class="b2 bad" data-cat="delmod" data-i="${i}">Quitar modalidad</button></div><div class="secs" style="margin-top:8px">${x.pos.map((p,j)=>`<span class="tagx">${esc(p)}<button type="button" data-cat="delpos" data-i="${i}" data-j="${j}" aria-label="Quitar ${esc(p)}">×</button></span>`).join('')||'<span class="hint2">Sin posiciones</span>'}</div>
@@ -1421,8 +1448,8 @@ $('vcat').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){const b=
 /* ---------- FILTRAR ATLETAS Y BAREMOS (solo el analista, Fase 6) ---------- */
 let FILD=null;const FIL={dep:'',mod:'',pos:'',lat:'',sexo:'',plan:'',edad:['',''],peso:['',''],talla:['',''],vars:['edad','peso','talla','cmj','sj','t5','t10','t20'],sk:'cmj',sd:-1};
 const PLANF=[['activo','Activo'],['pendiente','Por activar'],['inactivo','Inactivo'],['sinplan','Sin plan']];
-function cargarFil(){if(!FILD)$('vfil').innerHTML='<div class="card"><p class="pempty">Cargando atletas…</p></div>';
- srv('PL_filtroDatos').then(r=>{FILD=r;pintarFil()}).catch(e=>{$('vfil').innerHTML=`<div class="card"><div class="pmsg bad">${esc(e.message)}</div></div>`})}
+function cargarFil(){if(!FILD)$('vfil').innerHTML='<div class="card"><p class="pempty">Cargando atletas…</p></div>';else pintarFil();
+ srv('PL_filtroDatos').then(r=>refrescar('vfil',FILD,r,x=>FILD=x,pintarFil)).catch(e=>{$('vfil').innerHTML=`<div class="card"><div class="pmsg bad">${esc(e.message)}</div></div>`})}
 // Baremos de una lista de valores: n, media, DE (muestral), mín., máx. y la lista ordenada
 function baremo(x){x=x.filter(v=>v!=null&&isFinite(v));const n=x.length,m=n?x.reduce((a,b)=>a+b,0)/n:null,sd=n>1?Math.sqrt(x.reduce((a,b)=>a+(b-m)**2,0)/(n-1)):null;
  return{n,m,sd,min:n?Math.min(...x):null,max:n?Math.max(...x):null,x:x.slice().sort((a,b)=>a-b)}}
@@ -1547,4 +1574,4 @@ function fxTrazo(g,t,T,quieto){const edad=T-t.nace,resta=t.vida-edad;
 let M0='D';try{const r=localStorage.getItem('pp_rol');if(TIT[r])M0=r}catch(e){}setModo(M0);
 // /exec?modulo=performance abre directo el ingreso de Performance Lab (es el enlace para los atletas); sin eso, la pantalla principal
 (function(){const ir=p=>vista(p&&p.modulo==='performance'?'lg':'portada');try{google.script.url.getLocation(l=>ir(l&&l.parameter))}catch(e){ir(null)}})();
-</script></body></html>
+</script><div id="ocup" class="ocup" role="status" aria-live="polite"><i></i><span></span></div></body></html>

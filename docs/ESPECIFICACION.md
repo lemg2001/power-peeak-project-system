@@ -173,6 +173,14 @@ Coincide por inicio de nombre o apellido, por texto contenido, por código o doc
 
 ---
 
+### Rapidez (2 de diciembre de 2026, pedido del dueño)
+- **Servidor (`src/PL_Rapidez.gs`)**: BASE DE DATOS ya leída se guarda en memoria (CacheService, comprimida y en trozos) 10 minutos. Se olvida al instante al guardar una evaluación (`pl_evEscribir_`), al ejecutar `PL_prepararHojasV4` y al editar esa pestaña a mano (activador simple `onEdit`). Cada memoria lleva una versión: una lectura vieja que termina después de un cambio no se usa.
+- **Portero**: `pl_exigir_` ya no lee ADMINISTRADORES/PREPARADORES en cada clic; recuerda 2 minutos quién está activo. Se olvida al escribir en esas filas (`pl_escribirFila_`) o al editarlas a mano. Desactivar a alguien sigue cerrando su sesión en el siguiente clic.
+- **Ingreso**: los permisos llegan con la respuesta del ingreso (una llamada menos). El atleta pide su agenda al mismo tiempo que su resumen. La librería de gráficos se descarga sin frenar la página.
+- **Página**: al volver a una pantalla (Planes, Perfiles, Agenda, Ajustes, Permisos, Catálogo, Filtrar, Mi perfil) se muestra al instante lo último cargado y se actualiza detrás; solo se vuelve a pintar si algo cambió, y nunca mientras la persona escribe. Indicador "Actualizando…" / "Guardando…" arriba a la derecha.
+- **Medidor**: en la consola del navegador (F12) cada llamada muestra `⏱ PL_… : N ms`.
+- Pruebas: `pruebas/prueba_rapidez.js`.
+
 ## 6. Decisiones pendientes
 - ~~**D1**~~ **Decidida (2 de diciembre de 2026):** hasta **3 atletas por hora** con cada preparador físico, **en Personalizado y en Semipersonalizado** (confirmado por el dueño). El administrador cambia los dos números en Ajustes → Cupos por hora sin tocar código.
 - **D2** ¿El plan acumulado se activa solo al terminar el actual, o a mano (hoy a mano)?

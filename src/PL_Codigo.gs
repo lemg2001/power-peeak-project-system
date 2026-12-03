@@ -263,7 +263,7 @@ function PL_loginDeportista(codigo, documento, clave) {
     }
   }
   cache.remove('pl_fallos_d');
-  return { ok: true, rol: 'D', idle: PL_MIN_IDLE, token: pl_crearSesion_({ r: 'D', k: hit.clave, id: hit.id }, PL_SESION_DEP_SEG) };
+  return { ok: true, rol: 'D', idle: PL_MIN_IDLE, perm: pl_permisosDe_('D', hit.id), token: pl_crearSesion_({ r: 'D', k: hit.clave, id: hit.id }, PL_SESION_DEP_SEG) };
 }
 
 function PL_logout(token) { if (token && typeof token === 'string') CacheService.getScriptCache().remove('pl_s_' + token); }
