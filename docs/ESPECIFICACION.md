@@ -91,6 +91,15 @@ Fotos de perfil: carpeta de Drive "Power Peak · Fotos deportistas". El servidor
 - Editar: solo cambian las secciones marcadas; el resto queda igual.
 - Rangos válidos (ejemplos): CMJ 3–100 cm, peso 15–200 kg, talla 1–2,3 m, 5 m 0,6–3 s; los tiempos deben aumentar con la distancia; encoder: carga 1–400 kg, velocidad 0,05–3 m/s.
 - Las columnas con fórmulas de BASE DE DATOS (índices, % de contribución, RESULT.) se llenan copiando la fórmula de la fila anterior.
+- Detalles de la Fase 5 (2 de diciembre de 2026):
+  - Servidor en `src/PL_Evaluaciones.gs`. Una evaluación nueva = una fila nueva debajo de la última fila con nombre (si esa fila ya tiene fórmulas copiadas hacia abajo, se usa y se conservan). Se escribe por nombre de encabezado (fila 4); el nombre va en `COLUMNA 1` (o columna A) igual que en ACCESOS o como ya estaba en BASE DE DATOS.
+  - Fórmulas: se copian en formato R1C1 de la fila con fórmulas más cercana por encima, junto con el formato. Un campo vacío nunca borra una fórmula.
+  - `ID EVALUACIÓN` = `EV-00001`, `EV-00002`…; las filas viejas sin ID reciben uno cuando alguien las edita. `REGISTRADO POR` y `EDITADO POR` = "nombre · aaaa-mm-dd".
+  - Al editar, el formulario marca las secciones que ya tienen datos; solo se escriben las marcadas. El REGISTRO DE CAMBIOS anota qué cambió (por ejemplo "CMJ (cm): 30 → 32").
+  - Talla en metros (1–2,3). Encoder ordenado por carga; si la hoja no tiene columnas C-n/V-n suficientes, avisa.
+  - PF encargado: se elige de los preparadores activos; una evaluación vieja conserva su texto (por ejemplo "WILSON"). Lateralidad: Diestro, Zurdo, Ambidiestro.
+  - CATÁLOGO: una fila con MODALIDAD y POSICIÓN vacía es la modalidad; una fila con las dos es una posición. Quitar borra esas filas. La primera vez (pestaña vacía) `PL_prepararHojasV4` la llena con las modalidades y posiciones que ya hay en BASE DE DATOS. Se compara sin tildes ni mayúsculas y se guarda con la escritura del catálogo.
+  - El analista ve el menú Informe · Evaluaciones · Modalidades y posiciones (sin pagos). Los tiempos de 10–30 m se ven en la lista de evaluaciones; el informe los usará en la Fase 6.
 
 ### Informe
 - Deportista: recibe del servidor solo su primera y su última evaluación; sin filtro de fechas, sin líneas de tendencia/promedio/banda/mejor marca/base, sin exportar PDF, sin pestañas de récords/consistencia, plan y tabla; manual en lenguaje sencillo, sin fórmulas.
