@@ -17,6 +17,7 @@ Aplicación web en **Google Apps Script** ligada al Google Sheet **DEPORTISTAS P
 1. Trabaja por fases (ver la especificación). Una fase a la vez; al final de cada una, el dueño prueba en la copia del Sheet.
 2. Nunca confíes en la página: cada función que la página llama (`google.script.run`) revisa la sesión (token), el rol y los datos.
 3. Cada perfil recibe del servidor **solo** lo que le corresponde (el deportista: solo lo suyo — todas sus evaluaciones, sin pagos, con líneas de análisis fijas y sin botones —; el analista: nada de pagos; el preparador: pagos solo si el administrador le da el permiso "Ver pagos", y nunca método ni cuenta).
+   - Desde la Fase 7, en pantalla se dice **Atleta** y **Preparador físico** (los encabezados del Sheet no cambian). Lo que cada perfil puede hacer lo edita el administrador (pestaña PERMISOS, `src/PL_Permisos.gs`): toda función nueva que llama la página va así: `pl_permiso_(pl_exigir_(token, [roles]), 'clave')`.
 4. Escrituras en hojas con `LockService` (evita dos reservas del mismo cupo).
 5. Todo cambio importante queda en la hoja **REGISTRO DE CAMBIOS** (fecha, quién, rol, acción, deportista, motivo).
 6. Lee las columnas por **nombre de encabezado**, nunca por número fijo (la hoja puede cambiar de orden).

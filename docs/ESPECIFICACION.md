@@ -26,13 +26,19 @@ Base técnica: Google Apps Script como aplicación web, ligada a una copia del S
 
 Administradores y analistas (decisión del 2 de diciembre de 2026): ingresan con **correo + contraseña**. Las cuentas viven en la pestaña ADMINISTRADORES y el administrador las crea, edita y desactiva en Perfiles y accesos (sección "Administradores y analistas"). Puede haber varios administradores; el REGISTRO DE CAMBIOS anota el nombre de quién hizo cada cambio. La contraseña (mínimo 8 caracteres, con letras y números) se guarda solo como hash con sal. Para ponerla o recuperarla se envía un código de 6 números al correo (vale 15 minutos; 6 horas si es una cuenta nueva). La primera cuenta se crea desde el editor con `PL_crearAdministrador()`. Mientras no exista ninguna cuenta con contraseña para ese rol, siguen sirviendo las contraseñas antiguas (`PL_configurarClave()` / `PL_configurarClaveAnalista()`). Bloqueo de 10 minutos tras 5 intentos fallidos por correo. No se puede desactivar al último administrador activo ni a uno mismo. Códigos de deportista y preparador: formato real `PP-001-K7X4` / `PF-001-X7K2` (los códigos cortos `d1`, `p1` son solo de la demo). Clave opcional de 4–8 números, guardada como hash.
 
+**Fase 7 (2 de diciembre de 2026) — nombres y permisos editables:**
+- En pantalla, "Deportista" pasa a llamarse **Atleta** y "Preparador" pasa a **Preparador físico** (textos de la página y mensajes del servidor). Los encabezados del Sheet NO cambian (`ID DEPORTISTA`, `PREPARADOR ID`, etc.).
+- La tabla de arriba es lo que cada perfil puede hacer **por defecto**. El administrador lo cambia en el menú **Administración → Permisos** (pestaña `PERMISOS`, `src/PL_Permisos.gs`). Se cambia para todo un perfil o como **excepción para una persona** (Como el perfil / Sí / No). El administrador siempre puede todo. Cada cambio queda en el REGISTRO DE CAMBIOS y se aplica en la siguiente acción de esa persona (caché de 5 minutos que se borra al guardar).
+- Permisos editables. Analista: ver el informe, registrar y editar evaluaciones, filtrar atletas y baremos, editar modalidades y posiciones. Preparador físico: ver el informe, ver el informe de **todos** los atletas (si no, solo los suyos; ver D3), registrar y editar evaluaciones, ver su agenda y marcar asistencia, cambiar su disponibilidad. Atleta: ver su informe, ver Récords y consistencia, agendar, cancelar, cambiar su foto. Los permisos VER PLAN y VER PAGOS del preparador físico siguen en su ficha (PREPARADORES).
+- El servidor revisa el permiso en cada función (`pl_permiso_` justo después de `pl_exigir_` → error `SIN_PERMISO`). La página además oculta los menús y botones que la persona no puede usar (`PL_misPermisos`).
+
 ---
 
 ## 2. Hojas del Sheet (copia)
 
 Existentes (se conservan):
 - **BASE DE DATOS** (encabezados en la fila 4). Se agregan columnas al final: `ID EVALUACIÓN`, `FECHA FIN EVALUACIÓN`, `NOTAS EVALUACIÓN`, `LATERALIDAD`, `10 METROS`, `15 METROS`, `20 METROS`, `30 METROS`, `REGISTRADO POR`, `EDITADO POR`, `SEXO` (Fase 6, D5). El encoder usa los bloques ya existentes `C-1…C-6` / `V-1…V-6` (bloque 1 = sentadilla, bloque 2 = press banco). La columna `FOTO` guarda el enlace de Drive de la foto de perfil.
-- **ACCESOS**: `NOMBRE`, `CÓDIGO`, `ESTADO DEL CÓDIGO`, `DOCUMENTO` + se agregan `ID DEPORTISTA`, `PREPARADOR HABITUAL`, `CLAVE HASH`, `SAL`.
+- **ACCESOS**: `NOMBRE`, `CÓDIGO`, `ESTADO DEL CÓDIGO`, `DOCUMENTO` + se agregan `ID DEPORTISTA`, `PREPARADOR HABITUAL`, `CLAVE HASH`, `SAL`, `FOTO` (Fase 7: enlace de la foto de perfil que sube el atleta).
 - **PLAN DEPORTIVO**: queda como histórico. Ver decisión pendiente D4.
 
 Nuevas:
@@ -47,8 +53,10 @@ Nuevas:
 | CATÁLOGO | MODALIDAD · POSICIÓN |
 | REGISTRO DE CAMBIOS | FECHA · QUIÉN · ROL · ACCIÓN · DEPORTISTA · MOTIVO |
 | ADMINISTRADORES | ID · CORREO · NOMBRE · ROL (ADMINISTRADOR/ANALISTA) · ESTADO · CLAVE HASH · SAL · CREADA |
+| PERMISOS (Fase 7) | PERFIL (ANALISTA / PREPARADOR FÍSICO / ATLETA, o el ID de una persona: ADM-002, PF-001, DEP-003) · PERMISO (clave: inf, eva, agendar…) · VALOR (SÍ/NO). Sin fila = valor por defecto |
+| AJUSTES (Fase 7) | CLAVE · VALOR. Hoy: `CUPOS POR HORA PERSO`, `CUPOS POR HORA SEMI` |
 
-Fotos de perfil: carpeta de Drive "Power Peak · Fotos deportistas". El servidor recibe la imagen ya recortada (320×320 JPG), la guarda y escribe el enlace en `FOTO`.
+Fotos de perfil (decisión Fase 7): carpeta de Drive **"Power Peak · Fotos atletas"**, que se crea sola dentro de la carpeta donde está el Sheet. El atleta elige la foto en la app, la acomoda (arrastrar y acercar) y la página la recorta a 320×320 JPG (~30 KB; el servidor rechaza más de 300 KB o algo que no sea JPG). El servidor la guarda y escribe el enlace en **ACCESOS → `FOTO`** (no en BASE DE DATOS, que tiene una fila por evaluación). Si el atleta no tiene foto en ACCESOS, se usa la de la columna `FOTO` de BASE DE DATOS (fotos de la v3). Al cambiarla, la foto anterior va a la papelera solo si estaba en la carpeta de fotos (las de la v3 no se tocan). Las fotos **no se comparten públicamente**: la app las lee como el dueño y las envía incrustadas solo al propio atleta o al personal con permiso de ver el informe (`PL_fotoVer`). Se guardan en caché 6 horas.
 
 ---
 
@@ -69,10 +77,10 @@ Fotos de perfil: carpeta de Drive "Power Peak · Fotos deportistas". El servidor
 
 ### Agenda
 - Sesiones de 1 hora, entre 6:00 a. m. y 9:00 p. m. Disponibilidad semanal repetitiva por preparador.
-- Cupo por preparador y hora: **1** (ver decisión D1 para SEMI).
+- Cupo por preparador físico y hora (D1, Fase 7): **Personalizado 1 · Semipersonalizado 3** atletas, editables por el administrador en **Ajustes → Cupos por hora** (de 1 a 10; pestaña AJUSTES). Si en una misma hora hay planes de tipos distintos, manda el cupo **menor**: un atleta personalizado solo entra en una hora vacía y nadie entra donde ya hay un personalizado (mientras Personalizado sea 1).
 - Solo se reserva dentro de la vigencia del plan activo y si quedan sesiones.
 - Máximo semanal = sesiones por semana del plan. Si se pasa, se permite como **sesión extra** (el deportista confirma) y se descuenta del paquete como de otra semana.
-- Choques: dentro de un `LockService`, se relee la AGENDA antes de guardar; si el cupo ya se tomó, el segundo recibe "Otro deportista acaba de reservar este cupo".
+- Choques: dentro de un `LockService`, se relee la AGENDA antes de guardar; si el cupo ya se tomó, el segundo recibe "Otro atleta acaba de reservar este cupo".
 - Cancelación del deportista: con **12 horas o más** se elimina, libera el cupo y no se descuenta. Con menos de 12 horas el botón está deshabilitado y se muestra la vía de WhatsApp para causas justificadas.
 - Preparador: marca asistió / no asistió (solo cuando la sesión ya empezó) o cancelada; no puede modificar una sesión ya marcada. No asistió = se descuenta.
 - Administrador: puede corregir cualquier marca y **devolver** una inasistencia (motivo obligatorio).
@@ -126,9 +134,9 @@ Coincide por inicio de nombre o apellido, por texto contenido, por código o doc
 ## 4. Datos, seguridad y crecimiento
 - **El Sheet es la base de datos y se actualiza solo**: toda reserva, cancelación, asistencia, pago, plan, evaluación, foto o persona creada en la app se escribe en su pestaña. Nadie edita esas pestañas a mano.
 - **Carpeta privada**: el Sheet vive en la carpeta de Drive `Power Peak Sistema (privado)`, compartida solo con el dueño y quien él decida. La app se implementa como "Ejecutar como: Yo", así nadie más necesita acceso al Sheet.
-- **Protección**: las pestañas que maneja la app (ACCESOS, PREPARADORES, DISPONIBILIDAD, AGENDA, PLANES, TARIFAS, CUENTAS, CATÁLOGO, REGISTRO DE CAMBIOS) quedan protegidas para que solo el dueño pueda editarlas.
+- **Protección** (Fase 7, `PL_protegerPestanas()` desde el editor, una vez): las pestañas que maneja la app (ACCESOS, PREPARADORES, DISPONIBILIDAD, AGENDA, PLANES, TARIFAS, CUENTAS, CATÁLOGO, REGISTRO DE CAMBIOS, ADMINISTRADORES, PERMISOS, AJUSTES) quedan protegidas para que solo el dueño pueda editarlas. BASE DE DATOS no se protege (se sigue editando a mano). Se puede ejecutar de nuevo sin duplicar protecciones.
 - **Copias de seguridad**: un activador diario (madrugada) copia el Sheet a `Power Peak Sistema (privado)/Respaldos` y conserva los últimos 30. Opcional: exportación semanal a Excel (.xlsx) en la misma carpeta.
-- **Archivo anual**: cada 1 de enero, un activador mueve las filas de AGENDA y REGISTRO DE CAMBIOS de años anteriores a pestañas `AGENDA 2026`, `REGISTRO 2026`, etc. Las consultas del deportista leen solo la agenda vigente.
+- **Archivo anual** (Fase 7, `PL_instalarArchivoAnual()` desde el editor, una vez): un activador corre **el día 1 de cada mes a las 2 a. m.** (`PL_archivarAnio`) y mueve las filas de AGENDA y REGISTRO DE CAMBIOS de **años anteriores** a pestañas `AGENDA 2026`, `REGISTRO 2026`, etc. Las sesiones de un plan que sigue ACTIVO o POR ACTIVAR **no** se mueven (cuentan para ese plan): se archivan el mes siguiente a que el plan termine. Por eso corre cada mes y no solo el 1 de enero. Si no hay nada que mover, no hace nada.
 - **Rendimiento**: cada función lee solo las filas que necesita y usa `CacheService` para tarifas, catálogo, preparadores y disponibilidad. Objetivo: cada pantalla responde en menos de 3 segundos.
 - **Capacidad**: pensado para ~100 deportistas durante 2 o más años (≈30.000 filas de agenda en 2 años, ~5 % del límite de un Sheet). Si se superan varios cientos de deportistas activos o se vende a otros clubes, migrar a una base de datos (Firebase o Supabase); el diseño por hojas con ID facilita esa migración.
 
@@ -143,14 +151,22 @@ Coincide por inicio de nombre o apellido, por texto contenido, por código o doc
 | 4 | Asistencia, devoluciones, estado del plan, registro de cambios | Los conteos cuadran con la AGENDA |
 | 5 | Evaluaciones por secciones escritas en BASE DE DATOS, catálogo de modalidades | Una evaluación nueva aparece en el informe |
 | 6 | Informe del deportista (todas sus evaluaciones, líneas fijas); filtros y baremos del analista; SEXO | El deportista solo recibe lo suyo (todas sus evaluaciones, sin pagos) y no tiene botones de análisis |
-| 7 | Foto de perfil en Drive, protección de pestañas, archivo anual, pulido, pruebas completas, publicación | Lista de pruebas de la demo, en la copia |
+| 7 | Foto de perfil en Drive, protección de pestañas, archivo anual, pulido, pruebas completas, publicación. Ajustes del dueño: portada con módulos, ingreso en dos pasos, Atleta / Preparador físico, menú lateral, desplegable con búsqueda, permisos editables, cupos por hora | Lista de pruebas de la demo, en la copia |
+
+### Detalles de la Fase 7 (2 de diciembre de 2026, ajustes del dueño)
+- **Portada**: al abrir el enlace aparece "POWER PEAK PROJECT" con "SYSTEM" debajo, el logo con la **P vectorizada** (trazo limpio, también en la cabecera y la marca de agua) y tres módulos: **Performance Lab** (activo), **Functional Lab** y **PT Lab — Personal Training Lab** (no se pueden elegir; llevan un anillo animado "PRÓXIMAMENTE"). Todo lo construido hasta la Fase 6 vive dentro de Performance Lab.
+- **Enlace para atletas**: el enlace con `?modulo=performance` al final entra directo al ingreso de Performance Lab, sin pasar por la portada.
+- **Ingreso de Performance Lab**: título "POWER PEAK PROJECT SYSTEM" / "PERFORMANCE LAB". Fondo con gráficos de rendimiento que se dibujan poco a poco (saltos, encoder, fuerza, velocidad), suaves y en los colores de la marca. Si el equipo pide "reducir movimiento", el fondo queda quieto. En vez de 4 botones hay un **desplegable** (Administrador · Analista de rendimiento · Atleta · Preparador físico; recuerda el último elegido). Un solo campo **"Correo electrónico o código"** y botón **Siguiente**. Atleta y preparador físico sin clave entran directo; si tienen clave (o si el código pide documento), aparece el segundo paso. Administrador y analista siempre pasan al paso de contraseña. La contraseña antigua (`PL_configurarClave`) sigue funcionando desde un enlace pequeño mientras no haya cuentas.
+- **Menú lateral izquierdo** (parecido al de Claude Code): grupos desplegables (Rendimiento, Agenda, Administración; el atleta ve "Mi espacio"), con las subsecciones del informe dentro de Rendimiento. Arriba, la foto y el nombre de la persona; abajo, Salir. Se puede plegar (lo recuerda) y en el celular se abre con el botón ☰.
+- **Desplegable de atletas con búsqueda**: todos los selectores de atleta (informe, planes, evaluaciones, filtro, perfiles) son un solo campo donde se escribe para filtrar (nombre, código o documento, sin importar tildes) y se elige con el mouse o las flechas.
+- **Foto de perfil**: el atleta toca su foto (o el círculo con su inicial) en la bienvenida y la cambia. El personal ve la foto del atleta en el informe.
 
 ---
 
 ## 6. Decisiones pendientes
-- **D1** Cupos por hora en planes SEMI (hoy 1).
+- ~~**D1**~~ **Decidida (2 de diciembre de 2026):** hasta **3 atletas por hora** con cada preparador físico (Semipersonalizado 3); Personalizado sigue en 1. El administrador cambia los dos números en Ajustes → Cupos por hora. (El dueño dijo "hasta 3 deportistas" refiriéndose a los planes; se aplicó a Semipersonalizado y se dejó Personalizado en 1 porque es 1 a 1. Si Personalizado también debe ser 3, se cambia en Ajustes sin tocar código.)
 - **D2** ¿El plan acumulado se activa solo al terminar el actual, o a mano (hoy a mano)?
-- **D3** ¿El preparador ve el informe de todos los deportistas o solo de los suyos? (hoy: todos).
+- ~~**D3**~~ **Decidida (Fase 7):** queda como permiso editable "Ver el informe de TODOS los atletas" (SÍ por defecto). Si el administrador lo apaga, el preparador físico ve solo a sus atletas: los que lo tienen como PREPARADOR HABITUAL en ACCESOS y los que tienen o tuvieron sesiones con él en la AGENDA.
 - ~~**D4**~~ **Decidida (2 de diciembre de 2026):** el correo de los sábados se eliminó por completo. PLAN DEPORTIVO queda solo como histórico y fuente de la migración inicial a PLANES (Fase 2).
 - ~~**D5**~~ **Decidida (2 de diciembre de 2026):** se agrega SEXO (Masculino / Femenino) a la evaluación, en Perfil deportivo; columna `SEXO` al final de BASE DE DATOS (la agrega `PL_prepararHojasV4`). Es opcional; las evaluaciones viejas quedan sin dato hasta que alguien las edite. El analista filtra por sexo.
-- **D6** Número de WhatsApp de Power Peak (`PL_WHATSAPP`).
+- ~~**D6**~~ **Decidida (2 de diciembre de 2026):** WhatsApp de Power Peak **+57 312 785 9293** (`PL_WHATSAPP = '573127859293'`).
