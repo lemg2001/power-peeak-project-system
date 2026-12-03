@@ -1438,63 +1438,80 @@ $('vfil').onchange=e=>{const t=e.target,id=t.id||'';if(!FILD||ROL!=='N')return;
  if(id==='fl_mod'){FIL.mod=t.value;FIL.pos=''}else if(id==='fl_pos')FIL.pos=t.value;else if(id==='fl_lat')FIL.lat=t.value;else if(id==='fl_sexo')FIL.sexo=t.value;else if(id==='fl_plan')FIL.plan=t.value;else if(id==='fl_dep')FIL.dep=t.value;
  else{const m=id.match(/^fl_(edad|peso|talla)_([01])$/);if(!m)return;const x=t.value.trim().replace(',','.'),n=x===''?NaN:+x;FIL[m[1]][+m[2]]=isFinite(n)?String(n):''}
  pintarFil()};
-/* ===== Fase 7: fondo animado (portada e ingreso). Gráficos de saltos, encoder, fuerza y velocidad que se dibujan poco a poco ===== */
-const FX={on:false,raf:0,t0:0,paneles:[],w:0,h:0,dpr:1,ronda:0};
+/* ===== Fase 7: fondo animado (portada e ingreso). Líneas de rendimiento que avanzan sin repetirse =====
+   Cada "trazo" es una serie de mediciones (saltos, encoder, fuerza, velocidad…) que avanza despacio de derecha a izquierda,
+   con su media móvil, su recta de tendencia y su banda ±1 DE. Los datos salen de un ruido suave que nunca se repite,
+   y cada trazo nace en un lugar distinto, vive entre 25 y 55 s y se desvanece: el fondo no forma un patrón reconocible.
+   Colores: solo la gama azul de la marca, que va cambiando a lo largo de cada línea. */
+const FX={on:false,raf:0,t0:0,w:0,h:0,dpr:1,tr:[],sem:Math.random()*1e4|0};
 const FXQUIETO=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
-const fxR=(a,b)=>a+Math.random()*(b-a),fxE=t=>t<0?0:t>1?1:1-Math.pow(1-t,3);
-function fxTam(){const c=$('fx');FX.dpr=Math.min(2,window.devicePixelRatio||1);FX.w=c.clientWidth;FX.h=c.clientHeight;c.width=FX.w*FX.dpr;c.height=FX.h*FX.dpr;fxNuevo()}
-function fxNuevo(){const W=FX.w,H=FX.h,tipos=['saltos','encoder','fuerza','sprint'],k=FX.ronda++%4,orden=tipos.slice(k).concat(tipos.slice(0,k));
- const pw=Math.min(430,W*.36),ph=Math.min(250,H*.3),m=Math.max(16,W*.03),cajas=W<760
-  ?[[m,H*.05,W-2*m,Math.min(200,H*.22)],[m,H*.73,W-2*m,Math.min(200,H*.22)]]
-  :[[m,H*.08,pw,ph],[W-m-pw,H*.08,pw,ph],[m,H-ph-H*.08,pw,ph],[W-m-pw,H-ph-H*.08,pw,ph]];
- FX.paneles=cajas.map((b,i)=>({t:orden[i],x:b[0],y:b[1],w:b[2],h:b[3],ini:i*.7,d:fxDatos(orden[i])}));FX.t0=performance.now()}
-function fxDatos(t){if(t==='saltos')return [0,1,2].map(i=>({sj:fxR(26,30)+i*fxR(1,2.5),cmj:fxR(31,35)+i*fxR(1,2.5),abk:fxR(36,40)+i*fxR(1.5,3)}));
- if(t==='encoder'){const v0=fxR(1.45,1.7),pend=fxR(.011,.014);return [20,30,40,50,60,70,80,90].map(c=>({c,v:Math.max(.15,v0-pend*c+fxR(-.05,.05))}))}
- if(t==='fuerza')return {pc:fxR(700,820),pico:fxR(1.9,2.4),vuelo:fxR(.12,.16)};
- return {vmax:fxR(8.2,9.4),tau:fxR(1,1.3)}}
-function fxIniciar(){if(FX.on)return;FX.on=true;fxTam();if(FXQUIETO){fxDibujar(performance.now()+1e5,true);return}FX.raf=requestAnimationFrame(fxDibujar)}
+const FXPAL=[[47,123,255],[143,184,255],[88,148,255],[176,204,255],[62,104,214],[110,170,240],[70,140,220]];
+const FXTIPOS=[['CMJ','cm',34,5,1],['SJ','cm',30,4.5,1],['ABK','cm',40,5,1],['V. MEDIA ENCODER','m/s',.92,.22,2],['FUERZA PICO','N',2150,320,0],
+ ['SPRINT 30 m','s',4.35,.25,2],['VELOCIDAD MÁX.','m/s',8.6,.55,2],['POTENCIA','W',3150,480,0],['RSI','',1.9,.3,2],['SALTO HORIZONTAL','cm',218,15,0],['ASIMETRÍA CMJ','%',8,3.5,1]];
+const fxR=(a,b)=>a+Math.random()*(b-a),fxSuave=t=>t*t*(3-2*t);
+// ruido de valores 1D: suave, distinto para cada semilla y sin periodo práctico
+function fxH(i,s){const x=Math.sin(i*127.1+s*311.7)*43758.5453;return x-Math.floor(x)}
+function fxN(x,s){const i=Math.floor(x),f=x-i;return fxH(i,s)*(1-fxSuave(f))+fxH(i+1,s)*fxSuave(f)}
+function fxRuido(x,s){return (fxN(x,s)-.5)*1.1+(fxN(x*2.13,s+7)-.5)*.5+(fxN(x*4.7,s+13)-.5)*.22}
+function fxColor(x,s,a){const n=FXPAL.length,u=fxN(x,s+29)*(n-1),i=Math.floor(u),f=u-i,A=FXPAL[i],B=FXPAL[Math.min(n-1,i+1)];
+ return 'rgba('+A.map((v,j)=>Math.round(v+(B[j]-v)*f)).join(',')+','+a+')'}
+function fxTam(){const c=$('fx');FX.dpr=Math.min(2,window.devicePixelRatio||1);FX.w=c.clientWidth;FX.h=c.clientHeight;c.width=FX.w*FX.dpr;c.height=FX.h*FX.dpr;
+ FX.tr=FX.tr.filter(t=>t.x0<FX.w&&t.yc<FX.h)}
+function fxCuantos(){return FX.w<760?3:FX.w<1200?4:6}
+// un trazo nuevo, lejos (en altura) de los que ya están
+// Devuelve null si no hay un lugar libre (se vuelve a intentar en el siguiente cuadro): así las etiquetas no se enciman.
+function fxNuevoTrazo(T,yaVivo){const W=FX.w,H=FX.h,mov=W<760,bh=mov?fxR(50,72):fxR(60,100);
+ const ancho=mov?W*fxR(.8,.96):W*fxR(.34,.62),x0=mov?(W-ancho)/2:fxR(W*.02,W*.98-ancho),tp=FXTIPOS[Math.random()*FXTIPOS.length|0];
+ let mejor=null,holg=-1e9;
+ for(let k=0;k<16;k++){const y=fxR(bh*.75+10,H-bh*.75-14);
+  const h=FX.tr.filter(t=>t.x0<x0+ancho+40&&x0<t.x0+t.ancho+40).reduce((m,t)=>Math.min(m,Math.abs(t.yc-y)-(t.bh+bh)*.72),1e9);
+  if(h>holg){holg=h;mejor=y}}
+ if(holg<0)return null;
+ return {yc:mejor,bh,x0,ancho,paso:fxR(14,24),vel:fxR(9,20),s:Math.random()*1e4,sc:Math.random()*1e4,fq:fxR(.12,.24),
+  deriva:fxR(-1,1),tp,nace:yaVivo?T-fxR(4,30):T,vida:fxR(25,55),abre:fxR(2.5,4.5)}}
+function fxIniciar(){if(FX.on)return;FX.on=true;FX.t0=performance.now();fxTam();FX.tr=[];
+ for(let i=0;i<fxCuantos()*3&&FX.tr.length<fxCuantos();i++){const t=fxNuevoTrazo(0,true);if(t)FX.tr.push(t)}
+ if(FXQUIETO){fxDibujar(performance.now(),true);return}FX.raf=requestAnimationFrame(fxDibujar)}
 function fxParar(){FX.on=false;cancelAnimationFrame(FX.raf)}
-window.addEventListener('resize',()=>{if(FX.on){fxTam();if(FXQUIETO)fxDibujar(performance.now()+1e5,true)}});
-function fxDibujar(ahora,unaVez){if(!FX.on)return;const c=$('fx'),g=c.getContext('2d'),T=(ahora-FX.t0)/1000,CICLO=10;
- if(T>CICLO&&!unaVez){fxNuevo();FX.raf=requestAnimationFrame(fxDibujar);return}
+window.addEventListener('resize',()=>{if(FX.on){fxTam();if(FXQUIETO)fxDibujar(performance.now(),true)}});
+function fxDibujar(ahora,unaVez){if(!FX.on)return;const c=$('fx'),g=c.getContext('2d'),T=(ahora-FX.t0)/1000;
  g.setTransform(FX.dpr,0,0,FX.dpr,0,0);g.clearRect(0,0,FX.w,FX.h);
- const fade=unaVez?1:Math.min(1,T/.6)*Math.min(1,(CICLO-T)/.8);
- FX.paneles.forEach(p=>{g.save();g.globalAlpha=.5*fade;fxPanel(g,p,unaVez?1:fxE((T-p.ini)/2.8));g.restore()});
+ FX.tr=FX.tr.filter(t=>unaVez||T-t.nace<t.vida);
+ if(FX.tr.length<fxCuantos()){const t=fxNuevoTrazo(T,false);if(t)FX.tr.push(t)}
+ FX.tr.forEach(t=>fxTrazo(g,t,T,unaVez));
  if(!unaVez)FX.raf=requestAnimationFrame(fxDibujar)}
-function fxPanel(g,p,k){const{x,y,w,h}=p,L=x+34,R=x+w-10,Tp=y+26,B=y+h-22,cw=R-L,chh=B-Tp;
- g.strokeStyle='rgba(47,123,255,.28)';g.lineWidth=1;g.strokeRect(x+.5,y+.5,w-1,h-1);
- g.fillStyle='rgba(143,184,255,.85)';g.font='600 10px system-ui,sans-serif';
- const TIT={saltos:'SALTOS · SJ / CMJ / ABK (cm)',encoder:'ENCODER · CARGA–VELOCIDAD',fuerza:'FUERZA–TIEMPO · CMJ (N)',sprint:'VELOCIDAD · SPRINT 30 m (m/s)'};
- g.fillText(TIT[p.t],x+10,y+16);
- g.strokeStyle='rgba(127,141,163,.18)';for(let i=0;i<=4;i++){const yy=Tp+chh*i/4;g.beginPath();g.moveTo(L,yy);g.lineTo(R,yy);g.stroke()}
- g.strokeStyle='rgba(127,141,163,.5)';g.beginPath();g.moveTo(L,Tp);g.lineTo(L,B);g.lineTo(R,B);g.stroke();
- g.fillStyle='rgba(127,141,163,.75)';g.font='9px ui-monospace,Menlo,monospace';
- const linea=(pts,col,ancho)=>{const n=Math.max(1,Math.floor(pts.length*k));g.strokeStyle=col;g.lineWidth=ancho||2;g.shadowColor=col;g.shadowBlur=8;g.beginPath();pts.slice(0,n).forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke();g.shadowBlur=0;return pts[n-1]};
- const punta=q=>{if(!q||k>=1)return;g.fillStyle='#fff';g.beginPath();g.arc(q[0],q[1],2.6,0,7);g.fill()};
- if(p.t==='saltos'){const mx=46,cols=['#2f7bff','#8fb8ff','#3ecf8e'],gw=cw/3;
-  p.d.forEach((e,i)=>{['sj','cmj','abk'].forEach((v,j)=>{const kk=fxE(k*1.4-i*.15-j*.08),hh=chh*e[v]/mx*kk,bw=gw*.2,bx=L+gw*i+gw*.14+j*(bw+3);
-   g.fillStyle=cols[j];g.shadowColor=cols[j];g.shadowBlur=6;g.fillRect(bx,B-hh,bw,hh);g.shadowBlur=0;
-   if(kk>.95){g.fillStyle='rgba(238,242,248,.8)';g.fillText(e[v].toFixed(1),bx-2,B-hh-4)}});
-   g.fillStyle='rgba(127,141,163,.75)';g.fillText('EV '+(i+1),L+gw*i+gw*.3,B+13)});}
- else if(p.t==='encoder'){const cx=c=>L+(c-10)/90*cw,vy=v=>B-v/1.8*chh,n=Math.ceil(p.d.length*Math.min(1,k*1.3));
-  p.d.slice(0,n).forEach(q=>{g.fillStyle='#8fb8ff';g.shadowColor='#2f7bff';g.shadowBlur=8;g.beginPath();g.arc(cx(q.c),vy(q.v),3.2,0,7);g.fill();g.shadowBlur=0});
-  if(k>.75){const xs=p.d.map(q=>q.c),ys=p.d.map(q=>q.v),mxx=xs.reduce((a,b)=>a+b)/xs.length,myy=ys.reduce((a,b)=>a+b)/ys.length;
-   const b1=xs.reduce((a,x,i)=>a+(x-mxx)*(ys[i]-myy),0)/xs.reduce((a,x)=>a+(x-mxx)**2,0),b0=myy-b1*mxx,kk=fxE((k-.75)/.25);
-   g.strokeStyle='#ffd23f';g.lineWidth=1.6;g.setLineDash([5,4]);g.beginPath();g.moveTo(cx(10),vy(b0+b1*10));g.lineTo(cx(10+90*kk),vy(b0+b1*(10+90*kk)));g.stroke();g.setLineDash([]);
-   if(kk>.9){g.fillStyle='#ffd23f';g.fillText('V1RM ≈ '+(b0+b1*100).toFixed(2)+' m/s',R-110,Tp+10)}}
-  g.fillStyle='rgba(127,141,163,.75)';g.fillText('kg',R-12,B+13)}
- else if(p.t==='fuerza'){const d=p.d,pc=d.pc,pts=[],Fmax=pc*3.1;
-  for(let i=0;i<=160;i++){const t=i/160;let F;
-   if(t<.18)F=pc;else if(t<.34)F=pc*(1-.55*Math.sin((t-.18)/.16*Math.PI));else if(t<.55)F=pc+(pc*d.pico-pc)*Math.sin((t-.34)/.21*Math.PI/2)**1.4;
-   else if(t<.6)F=pc*d.pico*(1-(t-.55)/.05);else if(t<.6+d.vuelo*2.4)F=0;else{const u=t-(.6+d.vuelo*2.4);F=pc*(1+2*Math.exp(-u*30)*Math.sin(Math.min(Math.PI,u*30)))}
-   pts.push([L+t*cw,B-F/Fmax*chh])}
-  g.strokeStyle='rgba(255,90,82,.45)';g.setLineDash([3,4]);g.beginPath();g.moveTo(L,B-pc/Fmax*chh);g.lineTo(R,B-pc/Fmax*chh);g.stroke();g.setLineDash([]);
-  punta(linea(pts,'#2f7bff',2));if(k>=1){g.fillStyle='rgba(238,242,248,.85)';g.fillText('PICO '+Math.round(pc*d.pico)+' N',L+cw*.4,B-pc*d.pico/Fmax*chh-6)}}
- else{const d=p.d,pts=[],tf=4.6;for(let i=0;i<=120;i++){const t=i/120*tf,v=d.vmax*(1-Math.exp(-t/d.tau));pts.push([L+t/tf*cw,B-v/10*chh])}
-  punta(linea(pts,'#3ecf8e',2));
-  [5,10,20,30].forEach(m=>{let t=0,dist=0;while(dist<m&&t<tf){t+=.005;dist=d.vmax*(t-d.tau*(1-Math.exp(-t/d.tau)))}const kx=t/tf;if(kx<=k+.001){const v=d.vmax*(1-Math.exp(-t/d.tau)),px=L+kx*cw,py=B-v/10*chh;
-   g.fillStyle='#ffd23f';g.beginPath();g.arc(px,py,2.8,0,7);g.fill();g.fillStyle='rgba(238,242,248,.8)';g.fillText(m+' m',px-8,py-7)}});}
-}
+function fxTrazo(g,t,T,quieto){const edad=T-t.nace,resta=t.vida-edad;
+ const alfa=quieto?1:Math.min(1,edad/1.5)*Math.min(1,resta/2.5);if(alfa<=0)return;
+ const abre=quieto?1:Math.min(1,edad/t.abre),abreS=1-Math.pow(1-abre,3);
+ const [nom,uni,base,esc,dec]=t.tp,avance=(quieto?40:T)*t.vel/t.paso,i0=Math.floor(avance),fr=avance-i0,n=Math.ceil(t.ancho/t.paso)+1;
+ const val=j=>base+esc*(fxRuido(j*t.fq,t.s)*1.15+fxRuido(j*.018,t.s+51)*1.3*t.deriva+(fxN(j*.006,t.s+3)-.5)*.8);
+ const yDe=v=>Math.max(t.yc-t.bh*.95,Math.min(t.yc+t.bh*.95,t.yc-(v-base)/esc*t.bh/1.7));
+ const P=[];for(let k=0;k<n;k++){const j=i0+k,x=t.x0+(k-fr)*t.paso;if(x<t.x0-.01||x>t.x0+t.ancho*abreS)continue;const v=val(j);P.push({x,y:yDe(v),v,j})}
+ if(P.length<3)return;
+ g.save();g.globalAlpha=.55*alfa;g.beginPath();g.rect(t.x0-6,t.yc-t.bh,t.ancho*abreS+12,t.bh*2);g.clip();
+ // estadística de lo visible: media, DE y recta de tendencia (mínimos cuadrados)
+ const m=P.length,mx=P.reduce((a,p)=>a+p.x,0)/m,my=P.reduce((a,p)=>a+p.y,0)/m,de=Math.sqrt(P.reduce((a,p)=>a+(p.y-my)**2,0)/(m-1));
+ const b1=P.reduce((a,p)=>a+(p.x-mx)*(p.y-my),0)/(P.reduce((a,p)=>a+(p.x-mx)**2,0)||1),b0=my-b1*mx,xa=P[0].x,xb=P[m-1].x;
+ g.strokeStyle='rgba(127,141,163,.10)';g.lineWidth=1;[-1,0,1].forEach(q=>{const yy=t.yc+q*t.bh*.55;g.beginPath();g.moveTo(xa,yy);g.lineTo(xb,yy);g.stroke()});
+ g.fillStyle='rgba(143,184,255,.05)';g.fillRect(xa,my-de,xb-xa,de*2);
+ g.strokeStyle='rgba(143,184,255,.22)';g.setLineDash([2,5]);g.beginPath();g.moveTo(xa,my);g.lineTo(xb,my);g.stroke();
+ // línea de datos con color que cambia a lo largo del recorrido
+ const gr=g.createLinearGradient(xa,0,xb,0);for(let q=0;q<=6;q++){const xq=xa+(xb-xa)*q/6;gr.addColorStop(q/6,fxColor((i0+(xq-t.x0)/t.paso)*.035,t.sc,.95))}
+ g.setLineDash([]);g.strokeStyle=gr;g.lineWidth=1.7;g.shadowColor='rgba(47,123,255,.55)';g.shadowBlur=7;g.beginPath();
+ P.forEach((p,k)=>{if(!k){g.moveTo(p.x,p.y);return}const q=P[k-1],cx=(q.x+p.x)/2;g.bezierCurveTo(cx,q.y,cx,p.y,p.x,p.y)});g.stroke();g.shadowBlur=0;
+ P.forEach(p=>{g.fillStyle=fxColor((p.j)*.035,t.sc,.9);g.beginPath();g.arc(p.x,p.y,1.7,0,7);g.fill()});
+ // media móvil (5 mediciones)
+ g.strokeStyle='rgba(176,204,255,.45)';g.lineWidth=1.1;g.beginPath();
+ P.forEach((p,k)=>{const L=P.slice(Math.max(0,k-4),k+1),yy=L.reduce((a,q)=>a+q.y,0)/L.length;k?g.lineTo(p.x,yy):g.moveTo(p.x,yy)});g.stroke();
+ // recta de tendencia
+ g.strokeStyle='rgba(143,184,255,.7)';g.lineWidth=1.2;g.setLineDash([6,5]);g.beginPath();g.moveTo(xa,b0+b1*xa);g.lineTo(xb,b0+b1*xb);g.stroke();g.setLineDash([]);
+ // etiquetas: nombre, último valor y tendencia
+ const ult=P[m-1],sube=b1<0;
+ g.font='600 9.5px system-ui,sans-serif';g.fillStyle='rgba(143,184,255,.85)';g.fillText(nom+(uni?' · '+uni:''),xa+2,t.yc-t.bh*.55-6);
+ g.font='9px ui-monospace,Menlo,monospace';g.fillStyle='rgba(127,141,163,.8)';g.fillText('TENDENCIA '+(sube?'▲':'▼')+'  ±1 DE',xa+2,t.yc+t.bh*.55+13);
+ g.fillStyle='#eef2f8';g.beginPath();g.arc(ult.x,ult.y,2.6,0,7);g.fill();
+ g.fillStyle='rgba(238,242,248,.85)';const tx=ult.v.toFixed(dec);g.fillText(tx,Math.min(ult.x+6,t.x0+t.ancho-g.measureText(tx).width),ult.y-6);
+ g.restore()}
 let M0='D';try{const r=localStorage.getItem('pp_rol');if(TIT[r])M0=r}catch(e){}setModo(M0);
 // /exec?modulo=performance abre directo el ingreso de Performance Lab (es el enlace para los atletas); sin eso, la pantalla principal
 (function(){const ir=p=>vista(p&&p.modulo==='performance'?'lg':'portada');try{google.script.url.getLocation(l=>ir(l&&l.parameter))}catch(e){ir(null)}})();
