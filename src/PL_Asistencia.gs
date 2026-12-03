@@ -21,7 +21,7 @@ const PL_DIAS_SOLICITUD = 30;          // días después del vencimiento en que 
 
 function pl_motivo_(m) { return pl_textoCorto_(m, PL_MOTIVO_MAX); }
 const PL_MSG_MOTIVO = 'Escribe el motivo (mínimo ' + PL_MOTIVO_MIN + ' letras; puedes escribir hasta ' + PL_MOTIVO_MAX + ').';
-function pl_quien_(ses) { return ses.r === 'P' ? (ses.nombre || 'Preparador') : (ses.n || 'Administrador'); }
+function pl_quien_(ses) { return ses.r === 'P' ? (ses.nombre || 'Preparador físico') : (ses.n || 'Administrador'); }
 
 // ---------- estado del plan (los conteos de la especificación) ----------
 // total · antes (tomadas antes de la v4) · asis · noA (inasistencias no devueltas) · desc (descontadas)
@@ -38,7 +38,7 @@ function pl_reabrirSiCorresponde_(planId, quien, rol) {
   const planes = pl_leerPlanes_(), p = planes.filter(x => x.id === planId)[0], hoy = pl_hoy_();
   if (!p || p.est !== 'FINALIZADO' || pl_tomadas_(p) >= p.total) return '';
   if (p.vence && p.vence < hoy) return ' El plan ya venció, así que sigue FINALIZADO.';
-  if (planes.some(x => x !== p && x.dep === p.dep && x.est === 'ACTIVO')) return ' El deportista ya tiene otro plan activo, así que este sigue FINALIZADO.';
+  if (planes.some(x => x !== p && x.dep === p.dep && x.est === 'ACTIVO')) return ' El atleta ya tiene otro plan activo, así que este sigue FINALIZADO.';
   pl_escribirFila_(pl_hojaV4_(PL_HOJA_PLANES), p.fila, { 'ESTADO PLAN': 'ACTIVO' });
   pl_registrar_(quien, rol, 'El plan ' + p.id + ' volvió a ACTIVO (le quedan sesiones por usar)', pl_nombreDep_(p.dep), '');
   return ' El plan volvió a ACTIVO.';
@@ -57,7 +57,7 @@ function PL_marcarSesion(token, id, est, motivo) {
     const ag = pl_leerAgenda_(), a = ag.filter(x => x.id === id)[0];
     if (!a) return { ok: false, msg: 'No encontré esa sesión. Recarga la agenda.' };
     if (ses.r === 'P' && a.pf !== ses.id) return { ok: false, msg: 'Solo puedes modificar tus propias sesiones.' };
-    if (a.est === 'cancelada_a_tiempo') return { ok: false, msg: 'El deportista canceló esta sesión a tiempo: no se puede marcar.' };
+    if (a.est === 'cancelada_a_tiempo') return { ok: false, msg: 'El atleta canceló esta sesión a tiempo: no se puede marcar.' };
     if (ses.r === 'P' && a.est !== 'reservada') return { ok: false, msg: 'Esta sesión ya fue marcada. Si hay un error, avísale al administrador.' };
     const antes = a.est === 'noasistio' && a.dev ? 'devuelta' : a.est;
     if (antes === est) return { ok: false, msg: 'La sesión ya está marcada así.' };
@@ -68,9 +68,9 @@ function PL_marcarSesion(token, id, est, motivo) {
       if (ag.some(x => x !== a && x.pf === a.pf && x.ini === a.ini && pl_ocupa_(x)))
         return { ok: false, msg: 'Ese cupo ya lo tomó otra reserva: no se puede cambiar esta sesión cancelada.' };
       if (ag.some(x => x !== a && x.dep === a.dep && x.ini === a.ini && pl_ocupa_(x)))
-        return { ok: false, msg: 'El deportista ya tiene otra sesión a esa hora.' };
+        return { ok: false, msg: 'El atleta ya tiene otra sesión a esa hora.' };
       const p = pl_leerPlanes_().filter(x => x.id === a.plan)[0];
-      if (p && pl_conteosPlan_(p).rest <= 0) return { ok: false, msg: 'El plan del deportista ya no tiene sesiones disponibles.' };
+      if (p && pl_conteosPlan_(p).rest <= 0) return { ok: false, msg: 'El plan del atleta ya no tiene sesiones disponibles.' };
     }
     const quien = pl_quien_(ses), N = pl_calNombres_(), depN = N.dep[a.dep] || a.dep;
     const val = { 'ESTADO': est, 'DEVUELTA': 'NO', 'MOTIVO DEVOLUCIÓN': '', 'ACTUALIZADA POR': quien };
@@ -167,17 +167,17 @@ function PL_planVencidoResolver(token, id, decision, motivo) {
     if (String(decision) === 'no') {
       pl_escribirFila_(x.h, p.fila, { 'SOLICITUD ESTADO': 'RECHAZADA', 'SOLICITUD RESPUESTA': mot });
       pl_registrar_(quien, 'A', 'Decidió no extender el plan vencido ' + p.id + ' (' + st.porUsar + ' sesiones sin usar se pierden)', depN, mot);
-      return { ok: true, msg: 'Listo: el plan no se extiende. El deportista verá tu respuesta.' };
+      return { ok: true, msg: 'Listo: el plan no se extiende. El atleta verá tu respuesta.' };
     }
     if (st.porUsar <= 0) return { ok: false, msg: 'Ese plan no tiene sesiones sin usar.' };
     if (x.planes.some(o => o !== p && o.dep === p.dep && o.est === 'ACTIVO'))
-      return { ok: false, msg: 'El deportista ya tiene otro plan activo. Solo puede haber uno a la vez.' };
+      return { ok: false, msg: 'El atleta ya tiene otro plan activo. Solo puede haber uno a la vez.' };
     const sem = +decision, base = p.vence > hoy ? p.vence : hoy, vence = pl_sumarDias_(base, 7 * sem);
     pl_escribirFila_(x.h, p.fila, { 'ESTADO PLAN': 'ACTIVO', 'VENCE': vence, 'SEMANAS EXTENDIDAS': (p.ext || 0) + sem,
       'SOLICITUD ESTADO': 'ACEPTADA', 'SOLICITUD RESPUESTA': mot, 'NOTA': pl_notaMas_(p, hoy + ' reactivado +' + sem + ' sem: ' + mot) });
     pl_registrar_(quien, 'A', 'Reactivó el plan vencido ' + p.id + ' +' + sem + (sem > 1 ? ' semanas' : ' semana') +
       ' (venció el ' + pl_fechaTxt_(p.vence) + ', ahora vence el ' + pl_fechaTxt_(vence) + '; ' + st.porUsar + ' sesiones por usar)', depN, mot);
-    return { ok: true, msg: 'Plan reactivado: ahora vence el ' + pl_fechaTxt_(vence) + '. El deportista ya puede agendar.' };
+    return { ok: true, msg: 'Plan reactivado: ahora vence el ' + pl_fechaTxt_(vence) + '. El atleta ya puede agendar.' };
   } finally { lock.releaseLock(); }
 }
 

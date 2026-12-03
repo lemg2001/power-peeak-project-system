@@ -38,7 +38,7 @@ const PL_EV_SEC = [
 const PL_EV_EJ = [['sq', 'Sentadilla'], ['pb', 'Press banco plano']];      // bloque 1 y bloque 2 del encoder
 const PL_EV_PER = { mod: 'MODALIDAD DEPORTIVA', pos: 'POSICIÓN EN CAMPO', lat: 'LATERALIDAD', sexo: 'SEXO', club: 'EQUIPO ACTUAL', pf: 'PF ENCARGADO' };
 
-function pl_quienEv_(ses) { return ses.r === 'P' ? (ses.nombre || 'Preparador') : (ses.n || (ses.r === 'N' ? 'Analista' : 'Administrador')); }
+function pl_quienEv_(ses) { return ses.r === 'P' ? (ses.nombre || 'Preparador físico') : (ses.n || (ses.r === 'N' ? 'Analista' : 'Administrador')); }
 // '' → null · '1,75' / '1.75' → 1.75 · cualquier otra cosa → NaN
 function pl_evNum_(v) {
   if (typeof v === 'number') return isFinite(v) ? v : NaN;
@@ -136,7 +136,7 @@ function PL_evalInicio(token) {
 function PL_evalListar(token, k) {
   pl_exigir_(token, ['A', 'N', 'P']);
   const I = pl_evIndice_(false), d = I.deps[String(k || '')];
-  if (!d) return { ok: false, msg: 'No encontré ese deportista. Recarga la página.' };
+  if (!d) return { ok: false, msg: 'No encontré ese atleta. Recarga la página.' };
   const ev = d.filas.map(i => pl_evDeFila_(I.B, i)).sort((a, b) => a.ini < b.ini ? 1 : a.ini > b.ini ? -1 : 0);
   return { ok: true, k: d.k, n: d.n, ev: ev };
 }
@@ -162,7 +162,7 @@ function PL_evalGuardar(token, k, key, raw, secs, forzar) {
   const lock = pl_lock_(20); if (!lock) return { ok: false, msg: PL_MSG_OCUPADO_EV };
   try {
     const I = pl_evIndice_(true), B = I.B, d = I.deps[String(k || '')];
-    if (!d) return { ok: false, msg: 'No encontré ese deportista. Recarga la página.' };
+    if (!d) return { ok: false, msg: 'No encontré ese atleta. Recarga la página.' };
     // ---- la fila que se edita ----
     let iFila = -1, antes = null;
     if (key) {

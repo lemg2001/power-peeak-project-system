@@ -120,14 +120,14 @@ function PL_perfilGuardar(token, tipo, id, f) {
       const doc = String(f.doc == null ? '' : f.doc).replace(/\D/g, '').slice(0, 15);
       if (!x || x.doc !== doc) { val['DOCUMENTO'] = doc; if (x) cambios.push('documento'); }
       const pf = String(f.pf || '').trim().toUpperCase();
-      if (pf && !pl_leerPreparadores_().some(p => p.id === pf)) return { ok: false, msg: 'Elige un preparador habitual de la lista.' };
-      if (!x || x.prepHab !== pf) { val['PREPARADOR HABITUAL'] = pf; if (x) cambios.push('preparador habitual'); }
+      if (pf && !pl_leerPreparadores_().some(p => p.id === pf)) return { ok: false, msg: 'Elige un preparador físico habitual de la lista.' };
+      if (!x || x.prepHab !== pf) { val['PREPARADOR HABITUAL'] = pf; if (x) cambios.push('preparador físico habitual'); }
     } else {
       const corto = pl_nombreLimpio_(f.corto).slice(0, 20) || n.split(' ')[0];
       if (!x || x.corto !== corto) { val['NOMBRE CORTO'] = corto; if (x) cambios.push('nombre corto'); }
       if (f.correo != null) {
         const ct = String(f.correo).trim(), correo = pl_correoNorm_(ct);
-        if (ct && !correo) return { ok: false, msg: 'El correo del preparador no es válido.' };
+        if (ct && !correo) return { ok: false, msg: 'El correo del preparador físico no es válido.' };
         if (!x || x.correo !== correo) { val['CORREO'] = correo; if (x) cambios.push('correo'); }
       }
       const vp = f.verPlan == null ? (x ? x.verPlan : true) : f.verPlan !== false, vg = f.verPagos == null ? (x ? x.verPagos : false) : f.verPagos === true;          // permisos: ver estado del plan / ver pagos
@@ -148,7 +148,7 @@ function PL_perfilGuardar(token, tipo, id, f) {
     if (tipo === 'P' && x && cambios.indexOf('correo') >= 0) pl_calCambioCorreo_(x.id);   // eventos futuros al correo nuevo
     if (tipo === 'D') CacheService.getScriptCache().remove('pl_fallos_d'); else CacheService.getScriptCache().remove('pl_fallos_p');
 
-    const quien = tipo === 'D' ? 'deportista' : 'preparador';
+    const quien = tipo === 'D' ? 'atleta' : 'preparador físico';
     const accion = x ? 'Editó el perfil del ' + quien + ': ' + cambios.join(', ')
       : 'Creó el ' + quien + ' ' + val[tipo === 'D' ? 'ID DEPORTISTA' : 'ID'] + ' con código ' + codigo + (pinAcc === 'set' ? ' y clave' : '');
     pl_registrar_(ses.n || 'Administrador', 'A', accion, n, '');
@@ -166,7 +166,7 @@ function PL_perfilAccion(token, tipo, id, accion) {
     id = String(id || '').trim().toUpperCase();
     const x = (tipo === 'D' ? pl_leerAccesos_() : pl_leerPreparadores_()).filter(p => p.id === id)[0];
     if (!x) return { ok: false, msg: 'No encontré esa persona. Recarga la lista.' };
-    const quien = tipo === 'D' ? 'deportista' : 'preparador';
+    const quien = tipo === 'D' ? 'atleta' : 'preparador físico';
     if (accion === 'toggle') {
       const est = x.activo ? PL_ESTADO_INACTIVO[tipo] : 'ACTIVO';
       pl_escribirFila_(h, x.fila, { [tipo === 'D' ? 'ESTADO DEL CÓDIGO' : 'ESTADO']: est });

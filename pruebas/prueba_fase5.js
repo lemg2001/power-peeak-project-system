@@ -113,7 +113,7 @@ ok('Fórmulas copiadas de la fila anterior (R1C1) en INDICE CONTRACTIL y RESULT.
 ok('Catálogo: se guarda con la ortografía del catálogo (Fútbol / Delantero) y la lateralidad',f7[ci('MODALIDAD DEPORTIVA')-1]==='Fútbol'&&f7[ci('POSICIÓN EN CAMPO')-1]==='Delantero'&&f7[col('LATERALIDAD')-1]==='Diestro');
 ok('Texto que parece fórmula se guarda como texto',f7[ci('EQUIPO ACTUAL')-1]==="'=HYPERLINK(\\"x\\")");
 ok('REGISTRADO POR = preparador y fecha; notas guardadas',f7[col('REGISTRADO POR')-1]==='Wilson Palacios · 2026-12-02'&&f7[col('NOTAS EVALUACIÓN')-1]==='El SJ se hizo el martes'&&!f7[col('EDITADO POR')-1]);
-ok('REGISTRO DE CAMBIOS: quién, rol, acción, deportista',ultReg()[1]==='Wilson Palacios'&&ultReg()[2]==='Preparador'&&/Registró la evaluación EV-00001 del 27 nov 2026 al 1 dic 2026/.test(ultReg()[3])&&ultReg()[4]==='Marta Ruiz');
+ok('REGISTRO DE CAMBIOS: quién, rol, acción, deportista',ultReg()[1]==='Wilson Palacios'&&ultReg()[2]==='Preparador físico'&&/Registró la evaluación EV-00001 del 27 nov 2026 al 1 dic 2026/.test(ultReg()[3])&&ultReg()[4]==='Marta Ruiz');
 r=G(tA,'DEP-003','',{ini:'2026-11-20',fin:'2026-11-27',peso:'61'},['ant'],true);
 ok('Entre 6 y 14 días confirmando: se guarda (fila 8, EV-00002)',r.ok&&r.id==='EV-00002'&&fila(8)[ci('PESO')-1]===61);
 // ---------- PRUEBA DE CIERRE: aparece en el informe ----------

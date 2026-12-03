@@ -9,7 +9,7 @@ const PL_FILA_ENCABEZADOS = 4;       // fila de títulos en BASE DE DATOS
 const PL_HOJA_PLAN = 'PLAN DEPORTIVO';
 
 // ====== CONFIGURACIÓN QUE PUEDES CAMBIAR ======
-const PL_WHATSAPP = '57XXXXXXXXXX';        // Tu número con indicativo de país, SIN + ni espacios. Ej: 573001234567
+const PL_WHATSAPP = '573127859293';       // Tu número con indicativo de país, SIN + ni espacios. Ej: 573001234567
 const PL_HOJA_ACCESOS = 'ACCESOS';         // Pestaña con los códigos de los deportistas
 const PL_REQUIERE_DOCUMENTO = false;       // Cuando llenes la columna DOCUMENTO, cámbialo a true para pedir código + documento
 const PL_MIN_IDLE = 20;                    // Minutos de inactividad antes de cerrar la sesión (se aplica en la página)
@@ -17,7 +17,7 @@ const PL_FILA_PLAN = 2;              // fila de títulos en PLAN DEPORTIVO (ESTA
 
 function doGet() {
   return HtmlService.createHtmlOutputFromFile('PL_Index')
-    .setTitle('Power Peak · Performance Lab')
+    .setTitle('Power Peak Project System · Performance Lab')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
@@ -343,16 +343,16 @@ function PL_generarCodigos() {
       porClave[k] = nf; nuevos++;
     });
     h.getRange('D:D').setNumberFormat('@');
-    Logger.log('✅ Códigos nuevos: ' + nuevos + ' · códigos completados en filas vacías: ' + completados + ' · deportistas en total: ' + atletas.length + '. Los códigos ya existentes NO se tocaron.');
+    Logger.log('✅ Códigos nuevos: ' + nuevos + ' · códigos completados en filas vacías: ' + completados + ' · atletas en total: ' + atletas.length + '. Los códigos ya existentes NO se tocaron.');
   } finally { lock.releaseLock(); }
 }
 
 // Fila seleccionada en ACCESOS (haz clic en cualquier celda de la fila del deportista y ejecuta la función)
 function pl_filaSeleccionada_() {
   const h = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-  if (!h || h.getName() !== PL_HOJA_ACCESOS) { Logger.log('⚠️ Primero abre la pestaña ACCESOS y haz clic en una celda de la fila del deportista.'); return null; }
+  if (!h || h.getName() !== PL_HOJA_ACCESOS) { Logger.log('⚠️ Primero abre la pestaña ACCESOS y haz clic en una celda de la fila del atleta.'); return null; }
   const r = h.getActiveRange().getRow();
-  if (r < 2) { Logger.log('⚠️ Selecciona una fila de deportista, no el encabezado.'); return null; }
+  if (r < 2) { Logger.log('⚠️ Selecciona una fila de atleta, no el encabezado.'); return null; }
   const v = h.getDataRange().getValues(), hdr = v[0].map(pl_norm_);
   return { h: h, r: r, iC: hdr.indexOf('CÓDIGO') + 1, iE: hdr.indexOf('ESTADO DEL CÓDIGO') + 1, nombre: String(h.getRange(r, 1).getValue() || '') };
 }
@@ -458,7 +458,7 @@ function pl_armar_(informe) {
 function PL_diagnostico() {
   const informe = { saltadas: [], emparejados: [], sinPareja: [] };
   const d = pl_armar_(informe);
-  Logger.log('✅ Deportistas en el informe: ' + d.length);
+  Logger.log('✅ Atletas en el informe: ' + d.length);
   d.forEach(a => { const e = pl_estadoPlan_(a); Logger.log('• ' + a.n + ' — ' + a.ev.length + ' evaluación(es) — plan: ' +
     (a.plan ? (a.plan.estado || '?') + ', ' + (a.plan.plan || 'sin plan') + ' → ' + e.tipo.toUpperCase() : 'no encontrado → SIN PLAN')); });
   Logger.log('— Filas de BASE DE DATOS que no se usaron (' + informe.saltadas.length + '):');
@@ -472,22 +472,22 @@ function PL_diagnosticoAccesos() {
   const informe = { saltadas: [], emparejados: [], sinPareja: [] };
   const d = pl_armar_(informe);
   const acc = pl_leerAccesos_();
-  Logger.log('— Deportistas: ' + d.length + ' · filas en ACCESOS: ' + acc.length);
+  Logger.log('— Atletas: ' + d.length + ' · filas en ACCESOS: ' + acc.length);
   const sin = d.filter(a => !acc.some(f => f.clave === pl_clave_(a.n) && f.cod));
-  Logger.log('— Deportistas SIN código (ejecuta PL_generarCodigos): ' + sin.length); sin.forEach(a => Logger.log('   ' + a.n));
+  Logger.log('— Atletas SIN código (ejecuta PL_generarCodigos): ' + sin.length); sin.forEach(a => Logger.log('   ' + a.n));
   const rep = {}; acc.forEach(f => { (rep[f.clave] = rep[f.clave] || []).push(f); });
   const dup = Object.keys(rep).filter(k => rep[k].length > 1);
-  Logger.log('— Nombres repetidos en ACCESOS (deja una sola fila por deportista): ' + dup.length); dup.forEach(k => Logger.log('   ' + rep[k].map(f => f.nombre + ' (fila ' + f.fila + ')').join(' | ')));
+  Logger.log('— Nombres repetidos en ACCESOS (deja una sola fila por atleta): ' + dup.length); dup.forEach(k => Logger.log('   ' + rep[k].map(f => f.nombre + ' (fila ' + f.fila + ')').join(' | ')));
   const cods = {}; acc.forEach(f => { if (f.cod) (cods[f.cod] = cods[f.cod] || []).push(f.nombre); });
   const cd = Object.keys(cods).filter(k => cods[k].length > 1);
   Logger.log('— Códigos repetidos (no debería pasar): ' + cd.length); cd.forEach(k => Logger.log('   ' + k + ': ' + cods[k].join(', ')));
   const huer = acc.filter(f => !d.some(a => pl_clave_(a.n) === f.clave || pl_mismo_(pl_tokens_(f.nombre), pl_tokens_(a.n))));
-  Logger.log('— Filas de ACCESOS cuyo nombre no coincide con ningún deportista (el código no podría abrir nada): ' + huer.length); huer.forEach(f => Logger.log('   ' + f.nombre + ' (fila ' + f.fila + ')'));
+  Logger.log('— Filas de ACCESOS cuyo nombre no coincide con ningún atleta (el código no podría abrir nada): ' + huer.length); huer.forEach(f => Logger.log('   ' + f.nombre + ' (fila ' + f.fila + ')'));
   const par = [];
   for (let i = 0; i < d.length; i++) for (let j = i + 1; j < d.length; j++)
     if (pl_mismo_(pl_tokens_(d[i].n), pl_tokens_(d[j].n))) par.push(d[i].n + '  ≈  ' + d[j].n);
   Logger.log('— Nombres que podrían ser la MISMA persona escrita distinto (revisa y unifica en la hoja): ' + par.length); par.forEach(s => Logger.log('   ' + s));
   Logger.log('— Nombres de PLAN DEPORTIVO que no coinciden con BASE DE DATOS: ' + informe.sinPareja.length); informe.sinPareja.forEach(s => Logger.log('   ' + s));
   const sinPlan = d.filter(a => !a.plan);
-  Logger.log('— Deportistas de BASE DE DATOS sin fila en PLAN DEPORTIVO (verán "no encontramos tu plan"): ' + sinPlan.length); sinPlan.forEach(a => Logger.log('   ' + a.n));
+  Logger.log('— Atletas de BASE DE DATOS sin fila en PLAN DEPORTIVO (verán "no encontramos tu plan"): ' + sinPlan.length); sinPlan.forEach(a => Logger.log('   ' + a.n));
 }

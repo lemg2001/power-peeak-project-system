@@ -81,7 +81,7 @@ ok('Otro preparador no puede marcar una sesión ajena',/propias sesiones/.test(P
 NOW=Date.UTC(2026,11,3,12,30);    // jueves 3 dic, 7:30 a. m.
 let r=PL_marcarSesion(tP1,R1,'asistio');
 ok('El preparador marca ASISTIÓ cuando la sesión ya empezó',r.ok&&fila(R1)[col('ESTADO')]==='asistio'&&fila(R1)[col('ACTUALIZADA POR')]==='Wilson Palacios');
-ok('Registro: "Marcó ASISTIÓ" con el deportista',/Marcó ASISTIÓ la sesión AG-000001 del jue 3 dic 2026, 7 a. m./.test(reg[reg.length-1][3])&&reg[reg.length-1][4]==='Ana Perez Gomez'&&reg[reg.length-1][2]==='Preparador');
+ok('Registro: "Marcó ASISTIÓ" con el deportista',/Marcó ASISTIÓ la sesión AG-000001 del jue 3 dic 2026, 7 a. m./.test(reg[reg.length-1][3])&&reg[reg.length-1][4]==='Ana Perez Gomez'&&reg[reg.length-1][2]==='Preparador físico');
 ok('El preparador no puede cambiar una sesión ya marcada',/ya fue marcada/.test(PL_marcarSesion(tP1,R1,'noasistio').msg)&&fila(R1)[col('ESTADO')]==='asistio');
 ok('Otro preparador marca NO ASISTIÓ en su sesión (Luis)',PL_marcarSesion(tP2,R6,'noasistio').ok&&fila(R6)[col('ESTADO')]==='noasistio');
 const ev2=fila(R2)[col('EVENTO')],c0=CORREOS.length;

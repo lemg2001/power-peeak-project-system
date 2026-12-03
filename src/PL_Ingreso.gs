@@ -73,7 +73,7 @@ function PL_loginPreparador(codigo, clave) {
   if (fallos >= PL_MAX_INTENTOS_PREP) return { ok: false, msg: 'Demasiados intentos fallidos. Espera 10 minutos e inténtalo de nuevo.' };
   const fallar = (msg, pedirClave) => {
     cache.put('pl_fallos_p', String(fallos + 1), PL_BLOQUEO_SEG);
-    return { ok: false, pedirClave: !!pedirClave, msg: msg || 'Código de preparador incorrecto o inactivo.' };
+    return { ok: false, pedirClave: !!pedirClave, msg: msg || 'Código de preparador físico incorrecto o inactivo.' };
   };
   const cod = pl_codigoNorm_(codigo);
   if (cod.length < 6 || cod.length > 30) return fallar();

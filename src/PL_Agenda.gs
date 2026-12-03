@@ -126,7 +126,7 @@ function pl_agCancelarFuturas_(planId, quien) {
   fut.forEach(a => {
     const borrado = pl_calBorrar_(a.evento);
     pl_escribirFila_(h, a.fila, Object.assign({ 'ESTADO': 'cancelada', 'ACTUALIZADA POR': quien }, borrado ? { 'EVENTO': '' } : {}));
-    pl_calAvisoCancelada_(N.prep[a.pf], N.dep[a.dep] || a.dep, a.ini, 'el plan del deportista venció');
+    pl_calAvisoCancelada_(N.prep[a.pf], N.dep[a.dep] || a.dep, a.ini, 'el plan del atleta venció');
   });
   pl_agOlvidar_();
   return fut.length;
@@ -161,7 +161,7 @@ function PL_dispLeer(token, pfId) {
   const prep = pl_leerPreparadores_().filter(p => p.id);
   const id = ses.r === 'P' ? ses.id : String(pfId || '').trim().toUpperCase() || (prep.filter(p => p.activo)[0] || prep[0] || {}).id || '';
   const p = prep.filter(x => x.id === id)[0];
-  if (!p) return { ok: false, msg: 'No hay preparadores registrados. Créalos en Perfiles y accesos.', preparadores: [] };
+  if (!p) return { ok: false, msg: 'No hay preparadores físicos registrados. Créalos en Perfiles y accesos.', preparadores: [] };
   return { ok: true, pf: id, nombre: p.nombre, bloques: pl_bloques_(pl_leerDisp_()[id]),
     preparadores: ses.r === 'A' ? prep.map(x => ({ id: x.id, n: x.nombre, corto: x.corto, activo: x.activo })) : [] };
 }
@@ -169,7 +169,7 @@ function PL_dispGuardar(token, pfId, bloques) {
   const ses = pl_exigir_(token, ['A', 'P']);
   const id = ses.r === 'P' ? ses.id : String(pfId || '').trim().toUpperCase();
   const p = pl_leerPreparadores_().filter(x => x.id && x.id === id)[0];
-  if (!p) return { ok: false, msg: 'No encontré ese preparador.' };
+  if (!p) return { ok: false, msg: 'No encontré ese preparador físico.' };
   if (!Array.isArray(bloques) || bloques.length > 7 * (PL_HORA_MAX - PL_HORA_MIN + 1)) return { ok: false, msg: 'Los bloques no son válidos.' };
   const set = {};
   for (let i = 0; i < bloques.length; i++) {
@@ -244,10 +244,10 @@ function PL_reservar(token, pfId, ini, nota, extraOk) {
       return { ok: false, msg: 'Esa fecha está fuera de la vigencia de tu plan (del ' + pl_fechaTxt_(p.ini) + ' al ' + pl_fechaTxt_(p.vence) + ').' };
     const prep = pl_prepActivos_().filter(x => x.id === pf)[0];
     if (!prep || !(pl_leerDisp_()[pf] || {})[pl_diaSemana_(dia) + '-' + hr])
-      return { ok: false, msg: 'El preparador ya no tiene disponible ese horario. Elige otro.' };
+      return { ok: false, msg: 'El preparador físico ya no tiene disponible ese horario. Elige otro.' };
     const ag = pl_leerAgenda_();
     if (ag.filter(a => a.pf === pf && a.ini === ini && pl_ocupa_(a)).length >= PL_CUPO_HORA)
-      return { ok: false, ocupado: true, msg: 'Otro deportista acaba de reservar este cupo. Elige otro horario.' };
+      return { ok: false, ocupado: true, msg: 'Otro atleta acaba de reservar este cupo. Elige otro horario.' };
     if (ag.some(a => a.dep === acc.id && a.ini === ini && pl_ocupa_(a))) return { ok: false, msg: 'Ya tienes una sesión a esa hora.' };
     const num = pl_planNumeros_(p);
     if (num.restantes <= 0) return { ok: false, msg: 'Ya no te quedan sesiones en este paquete.' };
@@ -285,7 +285,7 @@ function PL_cancelarReserva(token, id) {
     const nombre = pl_titulo_(acc.nombre) || acc.nombre;
     const borrado = pl_calBorrar_(a.evento);      // si falla, la sincronización lo borra después
     pl_escribirFila_(pl_hojaV4_(PL_HOJA_AGENDA), a.fila, Object.assign({ 'ESTADO': 'cancelada_a_tiempo', 'ACTUALIZADA POR': nombre }, borrado ? { 'EVENTO': '' } : {}));
-    pl_calAvisoCancelada_(pl_leerPreparadores_().filter(x => x.id === a.pf)[0], nombre, a.ini, 'el deportista la canceló a tiempo');
+    pl_calAvisoCancelada_(pl_leerPreparadores_().filter(x => x.id === a.pf)[0], nombre, a.ini, 'el atleta la canceló a tiempo');
     pl_agOlvidar_();
     pl_registrar_(nombre, 'D', 'Canceló a tiempo la sesión ' + a.id + ' del ' + pl_sesionTxt_(a.ini) + ' (no se descuenta; el cupo quedó libre)', nombre, '');
     return { ok: true, msg: 'Sesión cancelada. No se descuenta y el cupo quedó libre.' };

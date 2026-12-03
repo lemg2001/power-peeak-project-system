@@ -31,7 +31,7 @@ const PL_DATOS_INICIALES = {
   'TARIFAS': [['PERSO', '', '', ''], ['SEMI', '', '', '']],
   'CUENTAS': [['Anderson', 'SÍ'], ['Wilson', 'SÍ'], ['Leonardo', 'SÍ'], ['Juan José', 'SÍ']]
 };
-const PL_NOMBRES_ROL = { A: 'Administrador', N: 'Analista', P: 'Preparador', D: 'Deportista', S: 'Sistema' };
+const PL_NOMBRES_ROL = { A: 'Administrador', N: 'Analista', P: 'Preparador físico', D: 'Atleta', S: 'Sistema' };
 
 // ---------- utilidades de hojas ----------
 // Devuelve { 'NOMBRE DEL ENCABEZADO': número de columna (1, 2, 3…) } leyendo la fila de títulos.
@@ -166,7 +166,7 @@ function PL_prepararHojasV4() {
       if (ca[k] && acc.getMaxRows() > 1) acc.getRange(2, ca[k], acc.getMaxRows() - 1, 1).setNumberFormat('@');
     });
     const nuevosIds = pl_completarIdsDeportistas_(acc);
-    resumen.push('🆔 IDs de deportista nuevos en ACCESOS: ' + nuevosIds);
+    resumen.push('🆔 IDs de atleta nuevos en ACCESOS: ' + nuevosIds);
 
     // BASE DE DATOS: columnas de la v4 al final de la fila 4 (Fase 5) + catálogo inicial
     const bd = ss.getSheetByName(PL_NOMBRE_HOJA);

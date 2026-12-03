@@ -99,12 +99,12 @@ const v2=PL_agendaDeportista(tD2),v3=PL_agendaDeportista(tD3);
 ok('Cierre 1: Luis y Marta ven libre el viernes 11 dic 7 a. m. con Wilson',!v2.ocupados.includes('PF-001|2026-12-11 07:00')&&!v3.ocupados.includes('PF-001|2026-12-11 07:00'));
 const r2=PL_reservar(tD2,'PF-001','2026-12-11 07:00','');
 const r3=PL_reservar(tD3,'PF-001','2026-12-11 07:00','');
-ok('Cierre 2: el primero reserva; el segundo recibe "Otro deportista acaba de reservar este cupo"',r2.ok&&!r3.ok&&r3.ocupado&&/Otro deportista acaba de reservar este cupo/.test(r3.msg));
+ok('Cierre 2: el primero reserva; el segundo recibe "Otro deportista acaba de reservar este cupo"',r2.ok&&!r3.ok&&r3.ocupado&&/Otro atleta acaba de reservar este cupo/.test(r3.msg));
 ok('Cierre 3: en la AGENDA queda UNA sola reserva de ese cupo',AG().filter(f=>f[col('PREPARADOR ID')]==='PF-001'&&f[col('INICIO')]==='2026-12-11 07:00'&&f[col('ESTADO')]==='reservada').length===1);
 // el segundo tenía la agenda leída de antes (memoria vieja) y otro proceso escribe la fila: el candado relee la hoja
 pl_leerAgenda_();
 const nf=hojas.AGENDA.getLastRow()+1;pl_escribirFila_(hojas.AGENDA,nf,{'ID':'AG-000099','DEPORTISTA ID':'DEP-002','PREPARADOR ID':'PF-001','PLAN ID':'PLA-0002','INICIO':'2026-12-16 12:00','ESTADO':'reservada'});
-ok('Cierre 4: aunque tenía la agenda en memoria, relee dentro del candado y bloquea',/Otro deportista acaba de reservar este cupo/.test(PL_reservar(tD3,'PF-001','2026-12-16 12:00','').msg));
+ok('Cierre 4: aunque tenía la agenda en memoria, relee dentro del candado y bloquea',/Otro atleta acaba de reservar este cupo/.test(PL_reservar(tD3,'PF-001','2026-12-16 12:00','').msg));
 ok('Cierre 5: la vista de Marta ahora muestra el cupo ocupado (sin decir quién)',PL_agendaDeportista(tD3).ocupados.includes('PF-001|2026-12-11 07:00')&&!/DEP-002|Luis/.test(JSON.stringify(PL_agendaDeportista(tD3).ocupados)));
 ok('El calendario de Marta no trae nombres ni IDs de otros deportistas',!/Ana|Luis|DEP-001|DEP-002/.test(JSON.stringify(PL_agendaDeportista(tD3))));
 const LS=global.LockService;global.LockService={getScriptLock:()=>({waitLock(){throw new Error('timeout')},releaseLock(){}})};

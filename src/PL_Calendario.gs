@@ -35,7 +35,7 @@ function pl_calCrear_(a, depN, prep) {
     const ini = new Date(a.ms), fin = new Date(a.ms + PL_HORA_MS);
     const titulo = 'Sesión · ' + depN + ' · PF ' + (prep.corto || prep.nombre) + (a.extra ? ' (extra)' : '');
     const desc = 'Reserva ' + a.id + ' en Power Peak Performance System.\nPreparador: ' + prep.nombre +
-      (a.nota ? '\nNota del deportista: ' + a.nota : '') +
+      (a.nota ? '\nNota del atleta: ' + a.nota : '') +
       '\n\nNo edites este evento a mano: se maneja desde la app (si se cancela allí, se borra aquí).';
     const op = { description: desc };
     if (prep.correo) { op.guests = prep.correo; op.sendInvites = true; }

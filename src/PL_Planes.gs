@@ -321,7 +321,7 @@ function PL_planRegistrar(token, f) {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const d = pl_leerAccesos_().filter(x => x.id && x.id === dep)[0];
-    if (!d) return { ok: false, msg: 'Elige el deportista de la lista.' };
+    if (!d) return { ok: false, msg: 'Elige el atleta de la lista.' };
     const h = pl_hojaV4_(PL_HOJA_PLANES);
     pl_revisarPlanes_('Sistema (al registrar un pago)');
     const planes = pl_leerPlanes_();
