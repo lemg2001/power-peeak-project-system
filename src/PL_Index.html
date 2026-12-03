@@ -281,6 +281,12 @@ body.side .tabs .tabb:not(#pdfb){display:none}body.side .tabs{justify-content:fl
 .pex{display:grid;grid-template-columns:1fr minmax(170px,220px);gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
 @media(max-width:560px){.pex{grid-template-columns:1fr}}
 @media print{#vper{display:none!important}}
+/* ===== Fase 7: foto de perfil ===== */
+.avb{display:block;margin:0 auto;background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit}.avb .av{margin-bottom:6px!important;transition:box-shadow .15s}.avb:hover .av,.avb:focus-visible .av{box-shadow:0 0 30px rgba(47,123,255,.8)}
+.avc{display:inline-block;font-size:12px;color:#8fb8ff;border:1px solid rgba(143,184,255,.4);border-radius:99px;padding:3px 10px;margin-bottom:6px}
+.crw{margin:14px auto 4px;width:min(260px,100%);aspect-ratio:1;border-radius:50%;overflow:hidden;border:2px solid var(--acc);box-shadow:0 0 22px rgba(47,123,255,.45);touch-action:none}
+.crw canvas{width:100%;height:100%;display:block;cursor:grab}.crw canvas:active{cursor:grabbing}
+#crz{width:100%;accent-color:var(--acc)}
 </style></head><body>
 <div id="fxw" aria-hidden="true"><canvas id="fx"></canvas></div>
 <div id="portada"><div class="pt">
@@ -324,7 +330,7 @@ body.side .tabs .tabb:not(#pdfb){display:none}body.side .tabs{justify-content:fl
 <div class="tabs" id="tabs"></div>
 <div id="area"><p style="color:var(--mut);text-align:center;padding:40px">Cargando datos de la hoja…</p></div>
 </div><div id="vacc" style="display:none"></div><div id="vpla" style="display:none"></div><div id="vaju" style="display:none"></div><div id="vage" style="display:none"></div><div id="veva" style="display:none"></div><div id="vcat" style="display:none"></div><div id="vfil" style="display:none"></div><div id="vper" style="display:none"></div>
-<div class="note"><a href="#" id="home" style="color:#8fb8ff;display:none">Inicio</a><span id="homesep" style="display:none"> · </span><a href="#" id="out" style="color:#8fb8ff">Salir</a> · Filtro global: aplica a todos los gráficos · para una sola evaluación pon la misma fecha en Desde y Hasta · foto del atleta: pendiente</div></div>
+<div class="note"><a href="#" id="home" style="color:#8fb8ff;display:none">Inicio</a><span id="homesep" style="display:none"> · </span><a href="#" id="out" style="color:#8fb8ff">Salir</a> · Filtro global: aplica a todos los gráficos · para una sola evaluación pon la misma fecha en Desde y Hasta</div></div>
 <script>
 let D=[],TOKEN=null,ROL=null;
 const $=i=>document.getElementById(i),ACC='#2f7bff',LB='#8fb8ff',GR='#7f8da3',RED='#ff5a52',MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
@@ -463,7 +469,7 @@ const d=cur,n=d.ev.length;E=pick();L=E.map(e=>fd(e.f));const u=E[E.length-1]||{}
 $('fi').innerHTML=$('ti').innerHTML=d.ev.map((e,i)=>`<option value="${i}">${fd(e.f)}</option>`).join('');$('fi').value=fi;$('ti').value=ti;
 document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b.dataset.g?!!GL[b.dataset.g]:b.dataset.m===mode));
 document.querySelectorAll('.tabb').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));navPintar();
-$('ph').innerHTML=d.foto?`<img src="${esc(d.foto)}" alt="">`:esc(d.n.split(' ').slice(0,2).map(x=>x[0]).join(''));
+$('ph').innerHTML=esc(d.n.split(' ').slice(0,2).map(x=>x[0]).join(''));if(d.foto&&d.id)fotoDe(d.id,u=>{if(cur===d&&u)$('ph').innerHTML=`<img src="${esc(u)}" alt="Foto de ${esc(d.n)}">`});
 $('nm').textContent=d.n;$('gen').textContent='Informe generado el '+new Date().toLocaleDateString('es-CO')+' · Power Peak Project';
 $('sb').textContent=n===0?'Sin evaluaciones con fecha todavía':[u.edad?u.edad+' años':null,`${n} evaluaciones registradas · mostrando ${E.length}`+(E.length>1?` (${fd(E[0].f)} – ${fd(u.f)})`:` (${fd(u.f)})`)].filter(Boolean).join(' · ');
 $('tg').innerHTML=[['Modalidad','mod'],['Posición','pos'],['Lateralidad','lat'],['Sexo','sexo'],['Club','eq'],['PF','pf']].map(([l,k])=>{const v=lastOf(k);return `<span class="tag${v?'':' e'}">${l}: <b>${esc(v||'sin registrar')}</b></span>`}).join('');
@@ -633,14 +639,15 @@ google.script.run
 function verInforme(){NAVV='rep';document.body.classList.add('dep');$('home').style.display='';$('homesep').style.display='';vista('app');cargar()}
 function waOk(u){return typeof u==='string'&&u.indexOf('https:'+'/'+'/wa.me/')===0?u:'#'}
 function avatar(r){const ini=(r.nombre||'?').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
- const f=r.foto&&String(r.foto).indexOf('https:'+'/'+'/')===0?r.foto:'';return f?`<div class="av" style="background-image:url('${esc(f)}')"></div>`:`<div class="av">${esc(ini)}</div>`}
+ const f=r.fotoData&&String(r.fotoData).indexOf('data:image/')===0?r.fotoData:'';const av=f?`<div class="av" style="background-image:url('${esc(f)}')"></div>`:`<div class="av">${esc(ini)}</div>`;
+ return r.puedeFoto&&pp('foto')?`<button type="button" class="avb" id="wfoto" aria-label="Cambiar mi foto de perfil">${av}<span class="avc">${f?'Cambiar foto':'Poner mi foto'}</span></button>`:av}
 // Plan vencido con sesiones sin usar: el atleta explica por qué (Fase 4)
 function vencHTML(v){if(!v)return'';const n=v.sinUsar,ses=n===1?'1 sesión':n+' sesiones';
  if(v.estado==='RECHAZADA')return `<div class="warn"><b>Revisamos tu solicitud.</b> Tu plan venció el ${esc(fF(v.vence))} con ${ses} sin usar y esta vez no fue posible ampliar la vigencia.${v.respuesta?`<br>Respuesta del administrador: “${esc(v.respuesta)}”`:''}</div>`;
  const form=`<textarea id="wvt" class="vtx" maxlength="500" placeholder="Ej.: estuve incapacitado dos semanas por una lesión">${esc(v.texto||'')}</textarea><div id="wvm" style="font-size:13px;margin-top:6px;color:#ffb4b0"></div><button class="btn" id="wvs" type="button">${v.estado==='PENDIENTE'?'GUARDAR CAMBIOS':'ENVIAR EXPLICACIÓN'}</button>`;
  if(v.estado==='PENDIENTE')return `<div class="infob"><b>Tu explicación está en revisión.</b> El administrador de Power Peak la revisará y, si la razón es válida, te ampliará la vigencia 1 o 2 semanas para que uses ${n===1?'tu sesión pendiente':'tus '+n+' sesiones pendientes'}.<br>Lo que escribiste: “${esc(v.texto)}”<details style="margin-top:8px"><summary style="cursor:pointer">Corregir mi explicación</summary>${form}</details></div>`;
  return `<div class="warn"><b>Tu plan venció el ${esc(fF(v.vence))} y te ${n===1?'quedó 1 sesión sin usar':'quedaron '+n+' sesiones sin usar'}.</b> ¿Por qué no alcanzaste a usarlas? Si tuviste una razón válida (por ejemplo, una incapacidad médica o un viaje con tu selección), cuéntanos. El administrador de Power Peak puede ampliarte la vigencia 1 o 2 semanas. Puedes escribir hasta el ${esc(fF(v.hasta))}.${form}</div>`}
-function pintar(r){RES=r;navUsuario(r.nombre,r.fotoData);navPintar();const b=$('wlb');const cab=`<div class="lg2">${LOGO}</div><h3>POWER PEAK PERFORMANCE SYSTEM</h3>`;
+function pintar(r){RES=r;navUsuario(r.nombre,r.fotoData);navPintar();const b=$('wlb');const cab=`<div class="lg2">${LOGO}</div><h3>POWER PEAK PROJECT SYSTEM · PERFORMANCE LAB</h3>`;
  const salida='<a href="#" class="out" id="wout">Salir</a>';let x;
  if(r.estado==='activo'){
   const pc=r.total?Math.min(100,Math.round(r.tomadas/r.total*100)):0,dd=r.dias==null?'':r.dias<=0?' (hoy)':r.dias===1?' (mañana)':' (en '+r.dias+' días)';
@@ -668,7 +675,7 @@ function pintar(r){RES=r;navUsuario(r.nombre,r.fotoData);navPintar();const b=$('
  }
  b.innerHTML=x;const vs=$('wvs');if(vs)vs.onclick=()=>{const t=$('wvt').value.trim();if(t.length<10){$('wvm').textContent='Cuéntanos la razón con un poco más de detalle (mínimo 10 letras).';return}
   vs.disabled=true;$('wvm').textContent='';srv('PL_solicitarExtension',t).then(q=>{if(!q.ok){vs.disabled=false;$('wvm').textContent=q.msg;return}resumen()}).catch(er=>{vs.disabled=false;$('wvm').textContent='Error de conexión: '+er.message})};
- const g=$('wgo');if(g)g.onclick=verInforme;const ga=$('wag');if(ga)ga.onclick=()=>{NAVV='agd';AGW=0;AGMSG=null;verAgendar();navPintar()};if($('wmis'))cargarAgD(pintarMis);$('wout').onclick=e=>{e.preventDefault();salir('')};vista('wl')}
+ const g=$('wgo');if(g)g.onclick=verInforme;const wf=$('wfoto');if(wf)wf.onclick=elegirFoto;const ga=$('wag');if(ga)ga.onclick=()=>{NAVV='agd';AGW=0;AGMSG=null;verAgendar();navPintar()};if($('wmis'))cargarAgD(pintarMis);$('wout').onclick=e=>{e.preventDefault();salir('')};vista('wl')}
 function resumen(){NAVV='ini';
  document.body.classList.remove('dep');$('home').style.display='none';$('homesep').style.display='none';
  google.script.run.withSuccessHandler(pintar).withFailureHandler(err=>{if(errSesion(err))return;salir('No se pudo cargar tu información: '+err.message,true)}).PL_getResumen(TOKEN)}
@@ -693,6 +700,30 @@ $('lgf').onsubmit=e=>{e.preventDefault();if(RSTON)return;const m=MODO,paso2=$('l
  const pin=$('pn').value,doc=$('dc').value;if($('pn').style.display!=='none'&&!pin||$('dc').style.display!=='none'&&!doc)return;$('lgb').disabled=true;
  const bad=r=>{$('pn').value='';if(r.pedirDoc)$('dc').style.display='';if(r.pedirClave)$('pn').style.display='';malo(r)};
  if(m==='P')run(bad).PL_loginPreparador(LGID,pin);else run(bad).PL_loginDeportista(LGID,doc,pin)};
+/* ===== Fase 7: foto de perfil. Las fotos llegan del servidor como imagen incrustada (no son públicas en Drive) ===== */
+const FOTOS={},FOTOP={};
+function fotoDe(id,cb){if(id in FOTOS)return cb(FOTOS[id]);(FOTOP[id]=FOTOP[id]||[]).push(cb);if(FOTOP[id].length>1)return;
+ srv('PL_fotoVer',id).then(r=>{FOTOS[id]=r&&r.ok&&String(r.data).indexOf('data:image/')===0?r.data:'';FOTOP[id].forEach(f=>f(FOTOS[id]));delete FOTOP[id]}).catch(()=>{delete FOTOP[id]})}
+function elegirFoto(){const i=document.createElement('input');i.type='file';i.accept='image/*';
+ i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;if(!/^image\//.test(f.type)){alert('Elige una imagen (JPG o PNG).');return}if(f.size>20e6){alert('La imagen es muy pesada (máximo 20 MB).');return}
+  const u=URL.createObjectURL(f),img=new Image();img.onload=()=>recortarFoto(img,u);img.onerror=()=>{URL.revokeObjectURL(u);alert('No pude abrir esa imagen. Prueba con una foto JPG o PNG.')};img.src=u};i.click()}
+function recortarFoto(img,url){const T=320;let z=1,ox=0,oy=0;const s0=T/Math.min(img.naturalWidth,img.naturalHeight);
+ abrirModal(`<h2>Tu foto de perfil</h2><small style="color:var(--mut)">Arrastra la foto para encuadrarla y usa la barra para acercarla. Se verá en círculo.</small>
+ <div class="crw"><canvas id="crc" width="${T}" height="${T}" aria-label="Vista previa de la foto"></canvas></div>
+ <label for="crz">Acercar</label><input id="crz" type="range" min="1" max="4" step="0.01" value="1">
+ <div id="me" style="color:#ff9d97;font-size:13px;min-height:18px;margin-top:8px"></div><div class="mbt"><button type="button" class="b2" id="f_no">Cancelar</button><button type="button" class="b2 acc" id="f_ok">Guardar foto</button></div>`);
+ const cv=$('crc'),g=cv.getContext('2d');
+ const lim=()=>{const W=img.naturalWidth*s0*z,H=img.naturalHeight*s0*z,mx=(W-T)/2,my=(H-T)/2;ox=Math.max(-mx,Math.min(mx,ox));oy=Math.max(-my,Math.min(my,oy));return[W,H]};
+ const dib=()=>{const[W,H]=lim();g.fillStyle='#000';g.fillRect(0,0,T,T);g.drawImage(img,(T-W)/2+ox,(T-H)/2+oy,W,H)};dib();
+ $('crz').oninput=e=>{z=+e.target.value;dib()};
+ let arr=null;cv.onpointerdown=e=>{arr=[e.clientX,e.clientY,ox,oy];cv.setPointerCapture(e.pointerId)};
+ cv.onpointermove=e=>{if(!arr)return;const k=T/cv.getBoundingClientRect().width;ox=arr[2]+(e.clientX-arr[0])*k;oy=arr[3]+(e.clientY-arr[1])*k;dib()};
+ cv.onpointerup=cv.onpointercancel=()=>{arr=null};
+ const fin=()=>{URL.revokeObjectURL(url);cerrarModal()};$('f_no').onclick=fin;
+ $('f_ok').onclick=()=>{const b=$('f_ok'),data=cv.toDataURL('image/jpeg',.86);b.disabled=true;$('me').textContent='';
+  srv('PL_fotoGuardar',data).then(r=>{if(!r.ok){b.disabled=false;$('me').textContent=r.msg;return}fin();if(RES){RES.fotoData=r.data;navUsuario(RES.nombre,r.data);if($('wl').style.display!=='none'&&NAVV==='ini')pintar(RES)}
+   const me=D.length===1?D[0]:null;if(me&&me.id){FOTOS[me.id]=r.data;me.foto=true;if(cur===me)$('ph').innerHTML=`<img src="${esc(r.data)}" alt="Tu foto">`}})
+  .catch(er=>{b.disabled=false;$('me').textContent='Error de conexión: '+er.message})}}
 /* ===== v4: recuperar contraseña con código por correo ===== */
 let RSTON=false;
 function modoRst(on){RSTON=on;['lgb','lge','olv'].forEach(k=>$(k).style.display=on?'none':'');document.querySelector('.lgsel').style.display=on?'none':'';$('lgp1').style.display=on?'none':'';$('lgp2').style.display='none';if(!on)lgPaso1();
@@ -756,7 +787,7 @@ const navGuardar=()=>{try{localStorage.setItem('pp_nav',JSON.stringify(NAVC))}ca
 const NOMROL={A:'Administrador',N:'Analista de rendimiento',P:'Preparador físico',D:'Atleta'};
 // puedeVer(clave): lo completa el paso de permisos (por ahora todo lo del rol)
 function navArbol(){const R=ROL,P=R==='P',tabsInf=()=>TABS.filter(t=>!(R==='D'&&(['plan','tab'].includes(t[0])||t[0]==='rec'&&!pp('rec'))));
- if(R==='D'){const act=RES&&RES.estado==='activo';return [{g:'Mi espacio',items:[{v:'ini',t:'Inicio',ic:'home'}].concat(act?[{v:'agd',t:'Agendar sesión',ic:'cal'},{v:'rep',t:'Informe de rendimiento',ic:'chart',sub:tabsInf()}].filter(i=>puedeVer(i.v)):[])}]}
+ if(R==='D'){const act=RES&&RES.estado==='activo';return [{g:'Mi espacio',items:[{v:'ini',t:'Inicio',ic:'home'}].concat(act?[{v:'agd',t:'Agendar sesión',ic:'cal'},{v:'rep',t:'Informe de rendimiento',ic:'chart',sub:tabsInf()}].filter(i=>puedeVer(i.v)):[]).concat(RES&&RES.puedeFoto&&pp('foto')?[{v:'foto',t:'Mi foto de perfil',ic:'cam'}]:[])}]}
  return [{g:'Rendimiento',items:[{v:'rep',t:'Informe',ic:'chart',r:'APN',sub:tabsInf()},{v:'eva',t:'Evaluaciones',ic:'clip',r:'APN'},{v:'fil',t:'Filtrar atletas',ic:'filt',r:'N'},{v:'cat',t:'Modalidades y posiciones',ic:'list',r:'N'}]},
   {g:'Agenda',items:[{v:'age',t:P?'Mi agenda':'Agenda',ic:'cal',r:'AP',sub:[['agenda',P?'Mi agenda':'Sesiones'],['disp',P?'Mi disponibilidad':'Disponibilidad']].concat(P?[['correo','Mi correo']]:[])}]},
   {g:'Administración',items:[{v:'pla',t:'Planes y pagos',ic:'pay',r:'A'},{v:'acc',t:'Perfiles y accesos',ic:'users',r:'A'},{v:'per',t:'Permisos',ic:'lock',r:'A'},{v:'aju',t:'Ajustes',ic:'gear',r:'A'}]}]
@@ -771,7 +802,7 @@ function navPintar(){if(!ROL){return}const act=navActual(),subAct=act==='rep'?ta
  $('sdnav').innerHTML=navArbol().map(g=>`<div class="sdg ${NAVC['g:'+g.g]?'cerr':''}"><button type="button" class="sdgh" data-ng="${esc(g.g)}"><span>${esc(g.g)}</span><i class="chev"></i></button><div class="sdgl">${g.items.map(i=>{const on=i.v===act,cerr=i.sub&&(NAVC['i:'+i.v]!==undefined?NAVC['i:'+i.v]:!on);
   return `<div class="sdi ${on?'on':''} ${cerr?'cerr':''}"><button type="button" class="sdit" data-nv="${i.v}">${ico(i.ic)}<span>${esc(i.t)}</span>${i.sub?'<i class="chev" data-nt="'+i.v+'"></i>':''}</button>${i.sub?`<div class="sdsub">${i.sub.map(([k,t])=>`<button type="button" data-nv="${i.v}" data-ns="${k}" class="${on&&subAct===k?'on':''}">${esc(t)}</button>`).join('')}</div>`:''}</div>`}).join('')}</div></div>`).join('')}
 function navIr(v,sub){document.body.classList.remove('sdopen');$('sdbtn').setAttribute('aria-expanded','false');
- if(ROL==='D'){if(v==='ini'){NAVV='ini';resumen();return}if(v==='agd'){NAVV='agd';AGW=0;AGMSG=null;verAgendar();navPintar();return}
+ if(ROL==='D'){if(v==='foto'){elegirFoto();return}if(v==='ini'){NAVV='ini';resumen();return}if(v==='agd'){NAVV='agd';AGW=0;AGMSG=null;verAgendar();navPintar();return}
   if(v==='rep'){if(sub)tab=sub;if(NAVV==='rep'&&$('app').style.display!=='none'){render();window.scrollTo(0,0)}else{NAVV='rep';verInforme()}navPintar();return}return}
  if(v==='rep'&&sub){tab=sub;if(navActual()!=='rep')verVista('rep');else render();window.scrollTo(0,0)}
  else if(v==='age'&&sub){if(navActual()!=='age'){AGSUB=sub;verVista('age')}else{AGSUB=sub;DMSG=null;if(AGSUB==='disp'&&!DISP)cargarDisp(ROL==='A'?AGF:'');else pintarAgenda()}}

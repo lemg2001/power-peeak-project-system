@@ -285,7 +285,7 @@ function pl_leerAccesos_() {
   const v = h.getDataRange().getValues(); if (v.length < 2) return [];
   const hdr = v[0].map(pl_norm_);
   const iN = hdr.indexOf('NOMBRE'), iC = hdr.indexOf('CÓDIGO'), iE = hdr.indexOf('ESTADO DEL CÓDIGO'), iD = hdr.indexOf('DOCUMENTO');
-  const iId = hdr.indexOf('ID DEPORTISTA'), iPh = hdr.indexOf('PREPARADOR HABITUAL'), iH = hdr.indexOf('CLAVE HASH'), iS = hdr.indexOf('SAL');
+  const iId = hdr.indexOf('ID DEPORTISTA'), iPh = hdr.indexOf('PREPARADOR HABITUAL'), iH = hdr.indexOf('CLAVE HASH'), iS = hdr.indexOf('SAL'), iF = hdr.indexOf('FOTO');
   const txt = (f, i) => i < 0 ? '' : String(f[i] == null ? '' : f[i]).trim();
   if (iN < 0 || iC < 0) return [];
   const out = [];
@@ -294,7 +294,7 @@ function pl_leerAccesos_() {
     const est = iE < 0 ? 'ACTIVO' : pl_norm_(v[i][iE] || 'ACTIVO');
     out.push({ fila: i + 1, nombre: nombre, clave: pl_clave_(nombre), cod: pl_codigoNorm_(v[i][iC]), codTxt: String(v[i][iC] || '').trim(),
       activo: est === 'ACTIVO', doc: iD < 0 ? '' : pl_docNorm_(v[i][iD]),
-      id: txt(v[i], iId).toUpperCase(), prepHab: txt(v[i], iPh).toUpperCase(), hash: txt(v[i], iH), sal: txt(v[i], iS) });
+      id: txt(v[i], iId).toUpperCase(), prepHab: txt(v[i], iPh).toUpperCase(), hash: txt(v[i], iH), sal: txt(v[i], iS), foto: txt(v[i], iF) });
   }
   return out;
 }
@@ -416,13 +416,14 @@ function PL_getData(token) {
       pl_leerAgenda_().forEach(a => { if (a.pf === ses.id && a.dep) suyos[a.dep] = true; });
       lista = lista.filter(a => a.id && suyos[a.id]);
     }
-    return lista.map(a => Object.assign({}, a, { cod: (a.id && cods['id:' + a.id]) || cods[pl_clave_(a.n)] || '', plan: pl_planPara_(a.plan, ses.r, ses) }));
+    const fotos = pl_mapaFotosCache_(lista);    // la foto se pide aparte (PL_fotoVer); aquí solo si tiene
+    return lista.map(a => Object.assign({}, a, { foto: !!(a.id && fotos[a.id]), cod: (a.id && cods['id:' + a.id]) || cods[pl_clave_(a.n)] || '', plan: pl_planPara_(a.plan, ses.r, ses) }));
   }
   const acc = pl_accesoDeSesion_(ses);
   if (!acc || !acc.activo) throw new Error('SESION_EXPIRADA');
   const a = lista.filter(x => x.id && x.id === acc.id)[0];
   if (!a || !a.plan || a.plan.depEstado !== 'activo') throw new Error('PLAN_INACTIVO');
-  return [Object.assign({}, a, { plan: pl_planPara_(a.plan, 'D') })];
+  return [Object.assign({}, a, { foto: !!pl_mapaFotos_([a])[a.id], plan: pl_planPara_(a.plan, 'D') })];
 }
 // Pantalla de bienvenida del deportista (NO incluye datos de rendimiento ni montos de pago)
 function PL_getResumen(token) {
@@ -431,12 +432,12 @@ function PL_getResumen(token) {
   if (!acc || !acc.activo) throw new Error('SESION_EXPIRADA');
   const lista = pl_armarV4_({ saltadas: [] });
   const a = lista.filter(x => x.id && x.id === acc.id)[0] || null;
-  const nombre = a ? a.n : pl_titulo_(acc.nombre), foto = a ? a.foto || '' : '';
+  const nombre = a ? a.n : pl_titulo_(acc.nombre), foto = '', fotoData = pl_fotoData_(pl_mapaFotos_(a ? [a] : [])[acc.id]);
   const plan = a && a.plan, e = plan ? plan.depEstado : 'sinplan';
-  if (e === 'sinplan') return { estado: 'sinplan', nombre: nombre, foto: foto, wa: pl_waUrl_(nombre, 'sinplan') };
-  if (e === 'pendiente') return { estado: 'pendiente', nombre: nombre, foto: foto, wa: pl_waUrl_(nombre, 'sinplan'), vencido: plan.vencido || null };
-  if (e !== 'activo') return { estado: 'inactivo', nombre: nombre, foto: foto, wa: pl_waUrl_(nombre, 'renovar'), vencido: plan.vencido || null };
-  return { estado: 'activo', nombre: nombre, foto: foto, tipoPlan: plan.tipo, freq: plan.freq, inicio: plan.inicio, vence: plan.vence,
+  if (e === 'sinplan') return { estado: 'sinplan', nombre: nombre, foto: foto, fotoData: fotoData, puedeFoto: pl_puede_(ses, 'foto'), wa: pl_waUrl_(nombre, 'sinplan') };
+  if (e === 'pendiente') return { estado: 'pendiente', nombre: nombre, foto: foto, fotoData: fotoData, puedeFoto: pl_puede_(ses, 'foto'), wa: pl_waUrl_(nombre, 'sinplan'), vencido: plan.vencido || null };
+  if (e !== 'activo') return { estado: 'inactivo', nombre: nombre, foto: foto, fotoData: fotoData, puedeFoto: pl_puede_(ses, 'foto'), wa: pl_waUrl_(nombre, 'renovar'), vencido: plan.vencido || null };
+  return { estado: 'activo', nombre: nombre, foto: foto, fotoData: fotoData, puedeFoto: pl_puede_(ses, 'foto'), tipoPlan: plan.tipo, freq: plan.freq, inicio: plan.inicio, vence: plan.vence,
     dias: plan.dias, ext: plan.ext, tomadas: plan.tomadas, reservadas: plan.reservadas || 0, cnt: plan.cnt, total: plan.total, restantes: plan.restantes, porActivar: plan.porActivar,
     pagoPend: !!plan.pagoPend, hayEval: a.ev.length > 0, wa: pl_waUrl_(nombre, 'renovar') };
 }

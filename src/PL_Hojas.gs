@@ -27,7 +27,7 @@ const PL_HOJAS_V4 = {
 const PL_HOJA_PREPARADORES = 'PREPARADORES';
 const PL_HOJA_REGISTRO = 'REGISTRO DE CAMBIOS';
 // Columnas que la v4 agrega al final de ACCESOS
-const PL_ENC_ACCESOS_V4 = ['ID DEPORTISTA', 'PREPARADOR HABITUAL', 'CLAVE HASH', 'SAL'];
+const PL_ENC_ACCESOS_V4 = ['ID DEPORTISTA', 'PREPARADOR HABITUAL', 'CLAVE HASH', 'SAL', 'FOTO'];   // FOTO: Fase 7
 // Datos iniciales (solo se escriben si la pestaña está vacía)
 const PL_DATOS_INICIALES = {
   'TARIFAS': [['PERSO', '', '', ''], ['SEMI', '', '', '']],
