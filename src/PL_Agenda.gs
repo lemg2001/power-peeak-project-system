@@ -10,7 +10,8 @@
  *
  * Reglas (todas aquí, en el servidor):
  *  - Solo se reserva dentro de la vigencia del plan ACTIVO y si quedan sesiones.
- *  - Cupo por preparador y hora: 1 (decisión D1). Dentro de un LockService se relee la AGENDA antes de guardar.
+ *  - Cupos por preparador y hora según el tipo de plan (D1, Fase 7: Personalizado 1 y Semipersonalizado 3 por defecto;
+ *    el administrador los cambia en Ajustes). Dentro de un LockService se relee la AGENDA antes de guardar.
  *  - Más sesiones que las del plan en una semana = sesión extra (el deportista la confirma; se descuenta del paquete).
  *  - El deportista cancela con 12 horas o más de anticipación (no se descuenta y el cupo queda libre).
  * Marcar asistencia y devolver sesiones es de la Fase 4.
@@ -19,7 +20,6 @@
 const PL_HOJA_DISP = 'DISPONIBILIDAD';
 const PL_HOJA_AGENDA = 'AGENDA';
 const PL_HORA_MIN = 6, PL_HORA_MAX = 20;         // última sesión empieza a las 8 p. m. y termina a las 9 p. m.
-const PL_CUPO_HORA = 1;                          // D1: cupos por preparador y hora
 const PL_HORAS_CANCELAR = 12;
 const PL_ESTADOS_OCUPAN = ['reservada', 'asistio', 'noasistio'];   // estados que ocupan el cupo
 const PL_SEM_ATRAS = 8, PL_SEM_ADELANTE = 22;    // agenda del administrador y del preparador
@@ -166,7 +166,7 @@ function PL_dispLeer(token, pfId) {
     preparadores: ses.r === 'A' ? prep.map(x => ({ id: x.id, n: x.nombre, corto: x.corto, activo: x.activo })) : [] };
 }
 function PL_dispGuardar(token, pfId, bloques) {
-  const ses = pl_exigir_(token, ['A', 'P']);
+  const ses = pl_permiso_(pl_exigir_(token, ['A', 'P']), 'disp');
   const id = ses.r === 'P' ? ses.id : String(pfId || '').trim().toUpperCase();
   const p = pl_leerPreparadores_().filter(x => x.id && x.id === id)[0];
   if (!p) return { ok: false, msg: 'No encontré ese preparador físico.' };
@@ -213,11 +213,14 @@ function PL_agendaDeportista(token) {
   const act = pl_prepActivos_(), esAct = {}, disp = pl_leerDisp_(), dsp = {};
   act.forEach(x => { esAct[x.id] = x; dsp[x.id] = pl_bloques_(disp[x.id]); });
   const ag = pl_leerAgenda_().filter(a => a.ms >= desde && pl_ocupa_(a));
+  const cupos = pl_cupos_(), tipoDe = {}, grupos = {};
+  pl_leerPlanes_().forEach(x => { tipoDe[x.id] = x.tipo; });
+  ag.filter(a => esAct[a.pf] && a.dep !== acc.id).forEach(a => { const k = a.pf + '|' + a.ini; (grupos[k] = grupos[k] || []).push(tipoDe[a.plan] || 'PERSO'); });
   const nomPf = id => esAct[id] ? esAct[id].nombre : (pl_leerPreparadores_().filter(x => x.id === id)[0] || { nombre: '—' }).nombre;
   return { ok: true, ahora: hoyTxt, lunes: lunes, horas: [PL_HORA_MIN, PL_HORA_MAX], cancelarH: PL_HORAS_CANCELAR,
     plan: Object.assign({ id: p.id, tipo: PL_TIPOS[p.tipo] || p.tipo, freq: p.freq, total: p.total, inicio: p.ini, vence: p.vence }, pl_planNumeros_(p)),
     prep: act.map(x => ({ id: x.id, n: x.nombre, corto: x.corto })), prepHab: acc.prepHab, disp: dsp,
-    ocupados: ag.filter(a => esAct[a.pf] && a.dep !== acc.id).map(a => a.pf + '|' + a.ini),
+    ocupados: Object.keys(grupos).filter(k => !pl_cabe_(p.tipo, grupos[k], cupos)),   // horas llenas PARA ESTE atleta
     mias: ag.filter(a => a.dep === acc.id).sort((a, b) => a.ms - b.ms)
       .map(a => ({ id: a.id, ini: a.ini, pf: a.pf, pfN: nomPf(a.pf), est: a.est, nota: a.nota, extra: a.extra })),
     wa: pl_waBase_() };
@@ -225,7 +228,7 @@ function PL_agendaDeportista(token) {
 
 // ini = 'aaaa-mm-dd HH:00' · extraOk = el deportista confirmó la sesión extra
 function PL_reservar(token, pfId, ini, nota, extraOk) {
-  const ses = pl_exigir_(token, ['D']);
+  const ses = pl_permiso_(pl_exigir_(token, ['D']), 'agendar');
   const acc = pl_deportistaDeSesion_(ses);
   ini = String(ini || '').trim(); const pf = String(pfId || '').trim().toUpperCase();
   const ms = pl_agMs_(ini), hr = +ini.slice(11, 13);
@@ -246,7 +249,9 @@ function PL_reservar(token, pfId, ini, nota, extraOk) {
     if (!prep || !(pl_leerDisp_()[pf] || {})[pl_diaSemana_(dia) + '-' + hr])
       return { ok: false, msg: 'El preparador físico ya no tiene disponible ese horario. Elige otro.' };
     const ag = pl_leerAgenda_();
-    if (ag.filter(a => a.pf === pf && a.ini === ini && pl_ocupa_(a)).length >= PL_CUPO_HORA)
+    const cupos = pl_cupos_(), tipoDe = {}; pl_leerPlanes_().forEach(x => { tipoDe[x.id] = x.tipo; });
+    const enHora = ag.filter(a => a.pf === pf && a.ini === ini && pl_ocupa_(a) && a.dep !== acc.id).map(a => tipoDe[a.plan] || 'PERSO');
+    if (!pl_cabe_(p.tipo, enHora, cupos))
       return { ok: false, ocupado: true, msg: 'Otro atleta acaba de reservar este cupo. Elige otro horario.' };
     if (ag.some(a => a.dep === acc.id && a.ini === ini && pl_ocupa_(a))) return { ok: false, msg: 'Ya tienes una sesión a esa hora.' };
     const num = pl_planNumeros_(p);
@@ -272,7 +277,7 @@ function PL_reservar(token, pfId, ini, nota, extraOk) {
 }
 
 function PL_cancelarReserva(token, id) {
-  const ses = pl_exigir_(token, ['D']);
+  const ses = pl_permiso_(pl_exigir_(token, ['D']), 'cancelar');
   const acc = pl_deportistaDeSesion_(ses);
   id = String(id || '').trim().toUpperCase();
   const lock = pl_lock_(); if (!lock) return { ok: false, msg: PL_MSG_OCUPADO };
@@ -295,7 +300,7 @@ function PL_cancelarReserva(token, id) {
 // ================= AGENDA del administrador y del preparador =================
 // lunes = 'aaaa-mm-dd' (lunes de la semana) o '' para esta semana · pfId = filtro del administrador ('' = todos)
 function PL_agendaSemana(token, lunes, pfId) {
-  const ses = pl_exigir_(token, ['A', 'P']);
+  const ses = pl_permiso_(pl_exigir_(token, ['A', 'P']), 'agenda');
   const hoyTxt = pl_agTxt_(pl_ahoraMs_()), lunHoy = pl_lunesDe_(hoyTxt.slice(0, 10));
   const min = pl_sumarDias_(lunHoy, -7 * PL_SEM_ATRAS), max = pl_sumarDias_(lunHoy, 7 * PL_SEM_ADELANTE);
   let L = String(lunes || '').trim();

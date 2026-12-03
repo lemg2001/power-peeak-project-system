@@ -271,6 +271,16 @@ body.side .tabs .tabb:not(#pdfb){display:none}body.side .tabs{justify-content:fl
 .cblist{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:130;max-height:min(340px,60vh);overflow:auto;display:none;background:#0a0d14;border:1px solid rgba(47,123,255,.6);border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.75);padding:4px;text-align:left}
 .cbo{padding:9px 11px;border-radius:7px;cursor:pointer;font-size:14px;color:#dbe3ef}.cbo.act{background:rgba(47,123,255,.24);color:#fff}.cbo.sel{color:var(--lb);font-weight:600}.cbo small{color:var(--mut);margin-left:6px}.cbn{padding:10px 11px;color:var(--mut);font-size:13px}
 .ban{overflow:visible!important}.ban:before{border-radius:inherit}.sw{min-width:min(300px,100%)}@media print{.sw .cbx{display:none!important}}
+/* ===== Fase 7: permisos ===== */
+#vper{margin-top:12px;display:grid;gap:12px}
+.pfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-top:8px}.pfb{border:1px solid var(--line);border-radius:12px;padding:12px;background:#090c13}.pfb h3{margin:0 0 6px;font-size:13px;letter-spacing:.06em;color:var(--lb)}
+.psw{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--txt);cursor:pointer}.psw:last-of-type{border-bottom:0}
+.psw input{position:absolute;opacity:0;width:1px;height:1px}.psw i{flex:none;position:relative;width:38px;height:22px;border-radius:99px;background:#1b2536;border:1px solid #2a3850;transition:background .15s}
+.psw i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#7f8da3;transition:transform .15s,background .15s}
+.psw input:checked+i{background:var(--acc);border-color:var(--acc)}.psw input:checked+i::after{transform:translateX(16px);background:#fff}.psw input:focus-visible+i{box-shadow:0 0 0 2px #8fb8ff}
+.pex{display:grid;grid-template-columns:1fr minmax(170px,220px);gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+@media(max-width:560px){.pex{grid-template-columns:1fr}}
+@media print{#vper{display:none!important}}
 </style></head><body>
 <div id="fxw" aria-hidden="true"><canvas id="fx"></canvas></div>
 <div id="portada"><div class="pt">
@@ -313,7 +323,7 @@ body.side .tabs .tabb:not(#pdfb){display:none}body.side .tabs{justify-content:fl
 <div class="flt"><span>Evaluaciones</span><button class="chip" data-m="all">Todas</button><button class="chip" data-m="pl">Primera + última</button><button class="chip" data-m="last">Última</button><button class="chip" data-m="range">Rango</button><span>Desde</span><select id="fi"></select><span>Hasta</span><select id="ti"></select></div>
 <div class="tabs" id="tabs"></div>
 <div id="area"><p style="color:var(--mut);text-align:center;padding:40px">Cargando datos de la hoja…</p></div>
-</div><div id="vacc" style="display:none"></div><div id="vpla" style="display:none"></div><div id="vaju" style="display:none"></div><div id="vage" style="display:none"></div><div id="veva" style="display:none"></div><div id="vcat" style="display:none"></div><div id="vfil" style="display:none"></div>
+</div><div id="vacc" style="display:none"></div><div id="vpla" style="display:none"></div><div id="vaju" style="display:none"></div><div id="vage" style="display:none"></div><div id="veva" style="display:none"></div><div id="vcat" style="display:none"></div><div id="vfil" style="display:none"></div><div id="vper" style="display:none"></div>
 <div class="note"><a href="#" id="home" style="color:#8fb8ff;display:none">Inicio</a><span id="homesep" style="display:none"> · </span><a href="#" id="out" style="color:#8fb8ff">Salir</a> · Filtro global: aplica a todos los gráficos · para una sola evaluación pon la misma fecha en Desde y Hasta · foto del atleta: pendiente</div></div>
 <script>
 let D=[],TOKEN=null,ROL=null;
@@ -447,7 +457,7 @@ const CONS_D=`<div class="read" style="margin-top:10px"><p><b>Cómo leer esta ta
 const lastOf=k=>{for(let i=cur.ev.length-1;i>=0;i--)if(cur.ev[i][k])return cur.ev[i][k];return (cur.perfil&&cur.perfil[k])||null};
 function render(){
 ch.forEach(c=>c.destroy());ch=[];miss=[];$('area').innerHTML='';
-const DEP=ROL==='D',NOD=['plan','tab'];if(DEP&&NOD.includes(tab))tab='res';
+const DEP=ROL==='D',NOD=['plan','tab'].concat(DEP&&!pp('rec')?['rec']:[]);if(DEP&&NOD.includes(tab))tab='res';
 document.querySelectorAll('.tabb').forEach(b=>{b.style.display=DEP&&(NOD.includes(b.dataset.t)||b.id==='pdfb')?'none':''});
 const d=cur,n=d.ev.length;E=pick();L=E.map(e=>fd(e.f));const u=E[E.length-1]||{};const T=x=>(tab===x||tab==='full')&&!(DEP&&NOD.includes(x));const vac=n===0&&tab!=='plan'&&tab!=='man';
 $('fi').innerHTML=$('ti').innerHTML=d.ev.map((e,i)=>`<option value="${i}">${fd(e.f)}</option>`).join('');$('fi').value=fi;$('ti').value=ti;
@@ -579,7 +589,7 @@ function vista(v){$('portada').style.display=v==='portada'?'block':'none';$('fxw
 function idleReset(){clearTimeout(idleT);if(!TOKEN)return;idleT=setTimeout(()=>salir('Sesión cerrada por inactividad. Ingresa de nuevo.'),IDLE*60000)}
 function idleInit(){if(idleOn)return;idleOn=true;['click','keydown','touchstart','mousemove','scroll'].forEach(ev=>document.addEventListener(ev,idleReset,{passive:true}))}
 function salir(msg,noServer){const t=TOKEN;if(t&&!noServer){try{google.script.run.withFailureHandler(()=>{}).PL_logout(t)}catch(e){}}
-TOKEN=null;ROL=null;RES=null;D=[];PERF=null;QAC='';MSGAC=null;PLD=null;PSEL='';PQ='';PQD='';MSGPL=null;AJ=null;MSGAJ=null;AGD=null;AGW=0;AGPF='all';AGMSG=null;AGS=null;AGL='';AGF='';AGV='lista';AGSUB='agenda';REPV=false;DISP=null;DRAFT=null;DMSG=null;EVI=null;EVL=null;EVF=null;EVK='';EVQ='';EVMSG=null;CATD=null;CATMSG=null;INFSUCIO=false;FILD=null;cerrarModal();navMostrar(false);NAVV='';$('anav').style.display='none';clearTimeout(idleT);document.body.classList.remove('dep');vista('lg');setModo(MODO);$('lge').textContent=msg||'';$('em').value='';lgPaso1();$('lgb').disabled=false}
+TOKEN=null;ROL=null;RES=null;PERM={};PED=null;D=[];PERF=null;QAC='';MSGAC=null;PLD=null;PSEL='';PQ='';PQD='';MSGPL=null;AJ=null;MSGAJ=null;AGD=null;AGW=0;AGPF='all';AGMSG=null;AGS=null;AGL='';AGF='';AGV='lista';AGSUB='agenda';REPV=false;DISP=null;DRAFT=null;DMSG=null;EVI=null;EVL=null;EVF=null;EVK='';EVQ='';EVMSG=null;CATD=null;CATMSG=null;INFSUCIO=false;FILD=null;cerrarModal();navMostrar(false);NAVV='';$('anav').style.display='none';clearTimeout(idleT);document.body.classList.remove('dep');vista('lg');setModo(MODO);$('lge').textContent=msg||'';$('em').value='';lgPaso1();$('lgb').disabled=false}
 function pantalla(login,msg){if(login)salir(msg,true);else vista('app')}
 const TIT={A:'Administrador',N:'Analista de rendimiento',P:'Preparador físico',D:'Atleta'};
 const AYU={A:'Escribe tu correo electrónico y después tu contraseña.',N:'Escribe tu correo electrónico y después tu contraseña.',P:'Escribe el código que te entregó el administrador (ej.: PF-001-X7K2). Si tienes clave, te la pediremos después.',D:'Escribe el código personal que te entregó Power Peak (ej.: PP-001-K7X4). Si configuraste una clave, te la pediremos después.'};
@@ -603,7 +613,9 @@ function errSesion(err){const m=String(err&&err.message||err);
  if(m.indexOf('SIN_PERMISO')>=0){salir('Tu perfil no tiene permiso para esta acción.',true);return true}
  if(m.indexOf('PLAN_INACTIVO')>=0){resumen();return true}return false}
 function cargar(){
-$('anav').style.display=ROL==='A'||ROL==='P'||ROL==='N'?'':'none';EVI=null;EVL=null;EVK='';EVQ='';CATD=null;FILD=null;document.querySelectorAll('#anav button').forEach(b=>b.style.display=(b.dataset.roles||'A').indexOf(ROL)>=0?'':'none');REPV=ROL!=='P';verVista(ROL==='P'?'age':'rep');
+$('anav').style.display=ROL==='A'||ROL==='P'||ROL==='N'?'':'none';EVI=null;EVL=null;EVK='';EVQ='';CATD=null;FILD=null;document.querySelectorAll('#anav button').forEach(b=>b.style.display=(b.dataset.roles||'A').indexOf(ROL)>=0?'':'none');REPV=ROL!=='P';const pri=ROL==='P'&&puedeVer('age')?'age':((navArbol()[0]||{items:[]}).items[0]||{v:''}).v;
+if(!pri){Object.keys(VISTAS).forEach(k=>$(VISTAS[k]).style.display='none');$('vrep').style.display='';$('vrep').innerHTML='<div class="card" style="margin-top:12px"><p class="pempty">Tu perfil no tiene secciones habilitadas. Habla con el administrador de Power Peak.</p></div>';navPintar();return}
+verVista(pri);if(!puedeVer('rep'))return;
 $('area').innerHTML='<p style="color:#7f8da3;text-align:center;padding:40px">Cargando datos de la hoja…</p>';
 google.script.run
   .withSuccessHandler(data=>{
@@ -643,7 +655,7 @@ function pintar(r){RES=r;navUsuario(r.nombre,r.fotoData);navPintar();const b=$('
   ${r.ext?`<div class="infob">Tu plan se extendió ${esc(r.ext)} ${r.ext>1?'semanas':'semana'}: ya está incluido en la fecha de vencimiento.</div>`:''}
   ${r.porActivar?`<div class="infob">Tienes ${r.porActivar>1?esc(r.porActivar)+' planes ya pagados que se activarán':'1 plan ya pagado que se activará'} cuando termine el actual.</div>`:''}
   ${r.pagoPend?`<div class="warn">Tienes un pago pendiente. Cuando puedas, escríbenos para ponerlo al día. <a href="${waOk(r.wa)}" target="_blank" rel="noopener" style="color:#ffd27a">Escribir por WhatsApp</a></div>`:''}
-  <button class="btn" id="wgo" type="button">CONSULTAR INFORME DE RENDIMIENTO</button><button class="btn sec2" id="wag" type="button">AGENDAR SESIÓN</button><div class="cd agz" id="wmis"><p class="pempty">Cargando tus sesiones…</p></div>${r.hayEval?'':'<div style="margin-top:10px;font-size:12px;color:var(--mut)">Aún no tienes evaluaciones registradas; tu informe se llenará con la primera.</div>'}${salida}`;
+  ${pp('inf')?'<button class="btn" id="wgo" type="button">CONSULTAR INFORME DE RENDIMIENTO</button>':''}${pp('agendar')?'<button class="btn sec2" id="wag" type="button">AGENDAR SESIÓN</button>':''}<div class="cd agz" id="wmis"><p class="pempty">Cargando tus sesiones…</p></div>${r.hayEval?'':'<div style="margin-top:10px;font-size:12px;color:var(--mut)">Aún no tienes evaluaciones registradas; tu informe se llenará con la primera.</div>'}${salida}`;
  }else if(r.estado==='pendiente'){
   x=`${cab}${avatar(r)}<h1>${esc(r.nombre)}</h1><div class="msg">Tu pago ya está registrado. En cuanto el equipo active tu plan podrás ver tu informe de rendimiento.</div>${vencHTML(r.vencido)}
   <a class="btn wa" href="${waOk(r.wa)}" target="_blank" rel="noopener">ESCRIBIRNOS POR WHATSAPP</a>${salida}`;
@@ -656,12 +668,14 @@ function pintar(r){RES=r;navUsuario(r.nombre,r.fotoData);navPintar();const b=$('
  }
  b.innerHTML=x;const vs=$('wvs');if(vs)vs.onclick=()=>{const t=$('wvt').value.trim();if(t.length<10){$('wvm').textContent='Cuéntanos la razón con un poco más de detalle (mínimo 10 letras).';return}
   vs.disabled=true;$('wvm').textContent='';srv('PL_solicitarExtension',t).then(q=>{if(!q.ok){vs.disabled=false;$('wvm').textContent=q.msg;return}resumen()}).catch(er=>{vs.disabled=false;$('wvm').textContent='Error de conexión: '+er.message})};
- const g=$('wgo');if(g)g.onclick=verInforme;const ga=$('wag');if(ga){ga.onclick=()=>{AGW=0;AGMSG=null;verAgendar()};cargarAgD(pintarMis)}$('wout').onclick=e=>{e.preventDefault();salir('')};vista('wl')}
+ const g=$('wgo');if(g)g.onclick=verInforme;const ga=$('wag');if(ga)ga.onclick=()=>{NAVV='agd';AGW=0;AGMSG=null;verAgendar();navPintar()};if($('wmis'))cargarAgD(pintarMis);$('wout').onclick=e=>{e.preventDefault();salir('')};vista('wl')}
 function resumen(){NAVV='ini';
  document.body.classList.remove('dep');$('home').style.display='none';$('homesep').style.display='none';
  google.script.run.withSuccessHandler(pintar).withFailureHandler(err=>{if(errSesion(err))return;salir('No se pudo cargar tu información: '+err.message,true)}).PL_getResumen(TOKEN)}
 $('lgf').onsubmit=e=>{e.preventDefault();if(RSTON)return;const m=MODO,paso2=$('lgp2').style.display!=='none';
- const entrar=r=>{TOKEN=r.token;ROL=r.rol;NAVV='ini';navUsuario(r.nombre||'');navMostrar(true);IDLE=r.idle||20;idleInit();idleReset();$('em').value='';lgPaso1();$('lgb').disabled=false;
+ const entrar=r=>{TOKEN=r.token;ROL=r.rol;PERM={};IDLE=r.idle||20;idleInit();idleReset();$('em').value='';lgPaso1();$('lgb').disabled=true;
+  google.script.run.withSuccessHandler(x=>{PERM=x&&x.p||{};entrar2(r)}).withFailureHandler(()=>entrar2(r)).PL_misPermisos(TOKEN)};
+ const entrar2=r=>{$('lgb').disabled=false;NAVV='ini';navUsuario(r.nombre||'');navMostrar(true);
   if(ROL!=='D'){document.body.classList.remove('dep');$('home').style.display='none';$('homesep').style.display='none';vista('app');cargar()}else resumen()};
  const fail=er=>{$('lgb').disabled=false;$('lge').textContent='Error de conexión: '+er.message};
  const run=ok=>google.script.run.withSuccessHandler(r=>{$('lgb').disabled=false;if(r&&r.ok&&['A','N','P','D'].indexOf(r.rol)>=0)return entrar(r);ok(r||{})}).withFailureHandler(fail);
@@ -723,31 +737,34 @@ function comboDe(sel){if(!sel||sel._cb)return;sel._cb=1;const w=document.createE
  inp.onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();if(ul.style.display!=='block')abrir('');else{act=Math.min(L.length-1,act+1);pintar()}}else if(e.key==='ArrowUp'){e.preventDefault();act=Math.max(0,act-1);pintar()}else if(e.key==='Enter'){e.preventDefault();elegir(L[act])}else if(e.key==='Escape'){cerrar();inp.blur()}};
  ul.onmousedown=e=>{e.preventDefault();const d=e.target.closest('[data-i]');if(d)elegir(L[+d.dataset.i])};
  new MutationObserver(()=>{if(document.activeElement!==inp)txt()}).observe(sel,{childList:true,subtree:true,attributes:true});sel._sync=txt;txt()}
-const CBIDS=['sel','sel_pd','sel_ev','fl_dep'];
+const CBIDS=['sel','sel_pd','sel_ev','fl_dep','pe_id'];
 new MutationObserver(()=>CBIDS.forEach(i=>{const e=$(i);if(e&&!e._cb)comboDe(e)})).observe(document.body,{childList:true,subtree:true});
 CBIDS.forEach(i=>{const e=$(i);if(e)comboDe(e)});
 /* ===== v4: menú del administrador ===== */
 let PERF=null,QAC='',MSGAC=null;
-const VISTAS={rep:'vrep',acc:'vacc',pla:'vpla',aju:'vaju',age:'vage',eva:'veva',cat:'vcat',fil:'vfil'};
+const VISTAS={rep:'vrep',acc:'vacc',pla:'vpla',aju:'vaju',age:'vage',eva:'veva',cat:'vcat',fil:'vfil',per:'vper'};
 function verVista(v){Object.keys(VISTAS).forEach(k=>{$(VISTAS[k]).style.display=k===v?'':'none'});
  document.querySelector('.sw').style.visibility=v==='rep'?'':'hidden';
  document.querySelectorAll('#anav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
- if(v==='acc')cargarPerfiles();if(v==='pla'){MSGPL=null;cargarPlanes()}if(v==='aju'){MSGAJ=null;cargarAjustes()}if(v==='age')cargarAgenda();if(v==='eva'){EVMSG=null;cargarEval()}if(v==='cat'){CATMSG=null;cargarCat()}if(v==='fil')cargarFil();if(v==='rep'&&D.length&&(ROL==='P'&&!REPV||INFSUCIO)){REPV=true;INFSUCIO=false;render()}if(v!=='rep')window.scrollTo(0,0);navPintar()}
+ if(v==='acc')cargarPerfiles();if(v==='pla'){MSGPL=null;cargarPlanes()}if(v==='aju'){MSGAJ=null;cargarAjustes()}if(v==='age')cargarAgenda();if(v==='eva'){EVMSG=null;cargarEval()}if(v==='cat'){CATMSG=null;cargarCat()}if(v==='fil')cargarFil();if(v==='per'){MSGPE=null;cargarPermisos()}if(v==='rep'&&D.length&&(ROL==='P'&&!REPV||INFSUCIO)){REPV=true;INFSUCIO=false;render()}if(v!=='rep')window.scrollTo(0,0);navPintar()}
 $('anav').onclick=e=>{const b=e.target.closest('button[data-v]');if(b&&ROL&&(b.dataset.roles||'A').indexOf(ROL)>=0)verVista(b.dataset.v)};
 /* ===== Fase 7: menú lateral. Grupos que se despliegan; cada opción puede tener subsecciones ===== */
-const IC={chart:'M3 20h18M5 16l4-5 4 3 6-8',clip:'M9 4h6v3H9zM7 6H5v15h14V6h-2M8 12h8M8 16h5',filt:'M4 5h16l-6 7v6l-4 2v-8z',list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',cal:'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5',pay:'M3 7h18v11H3zM3 11h18M7 15h3',users:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14a5.5 5.5 0 0 1 3.5 6',gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12l2-1-1-3-2 .2-1.3-1.6.5-2-3-1-1 1.8h-2L9 2.6l-3 1 .5 2L5.2 7.2 3.2 7l-1 3 2 1v2l-2 1 1 3 2-.2 1.3 1.6-.5 2 3 1 1-1.8h2l1 1.8 3-1-.5-2 1.3-1.6 2 .2 1-3-2-1z',home:'M3 11l9-7 9 7M5 10v10h14V10',cam:'M4 7h4l2-3h4l2 3h4v12H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'};
+const IC={chart:'M3 20h18M5 16l4-5 4 3 6-8',clip:'M9 4h6v3H9zM7 6H5v15h14V6h-2M8 12h8M8 16h5',filt:'M4 5h16l-6 7v6l-4 2v-8z',list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',cal:'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5',pay:'M3 7h18v11H3zM3 11h18M7 15h3',users:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14a5.5 5.5 0 0 1 3.5 6',gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12l2-1-1-3-2 .2-1.3-1.6.5-2-3-1-1 1.8h-2L9 2.6l-3 1 .5 2L5.2 7.2 3.2 7l-1 3 2 1v2l-2 1 1 3 2-.2 1.3 1.6-.5 2 3 1 1-1.8h2l1 1.8 3-1-.5-2 1.3-1.6 2 .2 1-3-2-1z',home:'M3 11l9-7 9 7M5 10v10h14V10',lock:'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3M12 15v2',cam:'M4 7h4l2-3h4l2 3h4v12H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'};
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]||IC.list}"/></svg>`;
 let NAVV='',NAVC={};try{NAVC=JSON.parse(localStorage.getItem('pp_nav')||'{}')||{}}catch(e){NAVC={}}
 const navGuardar=()=>{try{localStorage.setItem('pp_nav',JSON.stringify(NAVC))}catch(e){}};
 const NOMROL={A:'Administrador',N:'Analista de rendimiento',P:'Preparador físico',D:'Atleta'};
 // puedeVer(clave): lo completa el paso de permisos (por ahora todo lo del rol)
-function navArbol(){const R=ROL,P=R==='P',tabsInf=()=>TABS.filter(t=>!(R==='D'&&['plan','tab'].includes(t[0])));
- if(R==='D'){const act=RES&&RES.estado==='activo';return [{g:'Mi espacio',items:[{v:'ini',t:'Inicio',ic:'home'}].concat(act?[{v:'agd',t:'Agendar sesión',ic:'cal'},{v:'rep',t:'Informe de rendimiento',ic:'chart',sub:tabsInf()}]:[])}]}
+function navArbol(){const R=ROL,P=R==='P',tabsInf=()=>TABS.filter(t=>!(R==='D'&&(['plan','tab'].includes(t[0])||t[0]==='rec'&&!pp('rec'))));
+ if(R==='D'){const act=RES&&RES.estado==='activo';return [{g:'Mi espacio',items:[{v:'ini',t:'Inicio',ic:'home'}].concat(act?[{v:'agd',t:'Agendar sesión',ic:'cal'},{v:'rep',t:'Informe de rendimiento',ic:'chart',sub:tabsInf()}].filter(i=>puedeVer(i.v)):[])}]}
  return [{g:'Rendimiento',items:[{v:'rep',t:'Informe',ic:'chart',r:'APN',sub:tabsInf()},{v:'eva',t:'Evaluaciones',ic:'clip',r:'APN'},{v:'fil',t:'Filtrar atletas',ic:'filt',r:'N'},{v:'cat',t:'Modalidades y posiciones',ic:'list',r:'N'}]},
   {g:'Agenda',items:[{v:'age',t:P?'Mi agenda':'Agenda',ic:'cal',r:'AP',sub:[['agenda',P?'Mi agenda':'Sesiones'],['disp',P?'Mi disponibilidad':'Disponibilidad']].concat(P?[['correo','Mi correo']]:[])}]},
-  {g:'Administración',items:[{v:'pla',t:'Planes y pagos',ic:'pay',r:'A'},{v:'acc',t:'Perfiles y accesos',ic:'users',r:'A'},{v:'aju',t:'Ajustes',ic:'gear',r:'A'}]}]
+  {g:'Administración',items:[{v:'pla',t:'Planes y pagos',ic:'pay',r:'A'},{v:'acc',t:'Perfiles y accesos',ic:'users',r:'A'},{v:'per',t:'Permisos',ic:'lock',r:'A'},{v:'aju',t:'Ajustes',ic:'gear',r:'A'}]}]
   .map(g=>({g:g.g,items:g.items.filter(i=>(i.r||'A').indexOf(R)>=0&&puedeVer(i.v))})).filter(g=>g.items.length)}
-function puedeVer(v){return true}
+let PERM={};
+const pp=k=>ROL==='A'||PERM[k]!==false;
+function puedeVer(v){if(ROL==='A')return true;if(ROL==='D')return v==='agd'?pp('agendar'):v==='rep'?pp('inf'):true;
+ return v==='rep'?pp('inf'):v==='eva'?pp('eva'):v==='fil'?pp('fil'):v==='cat'?pp('cat'):v==='age'?(ROL!=='P'||pp('agenda')):true}
 function navActual(){if(ROL==='D')return NAVV;const v=Object.keys(VISTAS).find(k=>$(VISTAS[k]).style.display!=='none');return v||'rep'}
 function navPintar(){if(!ROL){return}const act=navActual(),subAct=act==='rep'?tab:act==='age'?AGSUB:'';
  const it=navArbol().flatMap(g=>g.items).find(i=>i.v===act),bs=document.querySelector('.bt small');if(bs)bs.textContent=act==='rep'||!it?'INFORME DE RENDIMIENTO':it.t.toUpperCase();
@@ -1036,13 +1053,43 @@ function pintarAjustes(){const t=AJ.tarifas;
  <div class="card"><h2 class="h2s">CUENTAS DE DESTINO DE TRANSFERENCIAS</h2>${AJ.cuentas.map(c=>`<div class="prow"><b>${esc(c)}</b><div class="acts"><button type="button" class="b2 bad" data-aj="del" data-n="${esc(c)}">Quitar</button></div></div>`).join('')||'<p class="pempty">No hay cuentas.</p>'}
  <label for="nc" style="display:block;font-size:12px;color:var(--mut);margin:12px 0 5px">Nueva cuenta (titular)</label><input id="nc" class="inp2" type="text" maxlength="40" placeholder="Ej.: Juan José" autocomplete="off">
  <div class="plac"><button type="button" class="b2 acc" data-aj="add">+ Agregar cuenta</button></div>${MSGAJ&&MSGAJ.k==='c'?`<div class="pmsg${MSGAJ.bad?' bad':''}">${MSGAJ.h}</div>`:''}
- <p class="rule" style="color:var(--mut);font-size:12px;margin-top:12px">Quitar una cuenta no cambia los pagos anteriores: la conservan.</p></div>`}
+ <p class="rule" style="color:var(--mut);font-size:12px;margin-top:12px">Quitar una cuenta no cambia los pagos anteriores: la conservan.</p></div>
+ <div class="card"><h2 class="h2s">CUPOS POR HORA</h2><p class="rule" style="margin:4px 0 10px;color:var(--mut);font-size:13px">Cuántos atletas pueden reservar la misma hora con el mismo preparador físico, según su tipo de plan. Si en una hora hay planes de los dos tipos, manda el número más pequeño.</p>
+ <div class="tb"><table class="tpl"><tbody>${['PERSO','SEMI'].map(tp=>`<tr><td>${TIPO[tp]}</td><td><input class="tin" id="cu_${tp}" type="number" min="1" max="10" step="1" inputmode="numeric" value="${esc((AJ.cupos||{})[tp]||'')}" aria-label="Cupos por hora ${TIPO[tp]}"> atletas por hora</td></tr>`).join('')}</tbody></table></div>
+ <div class="plac"><button type="button" class="b2 acc" data-aj="cup">Guardar cupos</button></div>${MSGAJ&&MSGAJ.k==='u'?`<div class="pmsg${MSGAJ.bad?' bad':''}">${MSGAJ.h}</div>`:''}</div>`}
 $('vaju').onclick=e=>{const b=e.target.closest('[data-aj]');if(!b||ROL!=='A'||!AJ||b.disabled)return;const a=b.dataset.aj;
  const fin=k=>r=>{MSGAJ={k,h:esc(r.ok?(k==='t'?'Tarifas guardadas.':a==='add'?'Cuenta agregada.':'Cuenta quitada.'):r.msg),bad:!r.ok};if(r.ok&&r.tarifas)AJ.tarifas=r.tarifas;if(r.ok&&r.cuentas)AJ.cuentas=r.cuentas;if(PLD&&r.ok){if(r.tarifas)PLD.tarifas=r.tarifas;if(r.cuentas)PLD.cuentas=r.cuentas}pintarAjustes()};
  const err=k=>er=>{MSGAJ={k,h:esc(er.message),bad:true};pintarAjustes()};
  if(a==='tar'){const t={};['PERSO','SEMI'].forEach(tp=>[1,2,3].forEach(f=>{t[tp+f]=$('tf_'+tp+f).value}));b.disabled=true;srv('PL_tarifasGuardar',t).then(fin('t')).catch(err('t'))}
+ if(a==='cup'){b.disabled=true;srv('PL_cuposGuardar',{PERSO:$('cu_PERSO').value,SEMI:$('cu_SEMI').value}).then(r=>{MSGAJ={k:'u',h:esc(r.msg),bad:!r.ok};if(r.ok)AJ.cupos=r.cupos;pintarAjustes()}).catch(err('u'))}
  if(a==='add'){const n=$('nc').value.trim();if(!n)return;b.disabled=true;srv('PL_cuentaDestino','add',n).then(fin('c')).catch(err('c'))}
  if(a==='del'){if(!confirm('¿Quitar la cuenta de '+b.dataset.n+'?\n\nYa no aparecerá al registrar pagos. Los pagos anteriores la conservan.'))return;b.disabled=true;srv('PL_cuentaDestino','del',b.dataset.n).then(fin('c')).catch(err('c'))}};
+/* ===== Fase 7: PERMISOS (solo el administrador; el servidor vuelve a revisar cada acción) ===== */
+let PED=null,MSGPE=null,PEX={r:'P',id:''};
+const PERNOM={N:'Analista de rendimiento',P:'Preparador físico',D:'Atleta'};
+function cargarPermisos(){if(!PED)$('vper').innerHTML='<div class="card"><p class="pempty">Cargando permisos…</p></div>';srv('PL_permisosLeer').then(r=>{PED=r;pintarPermisos()}).catch(e=>{$('vper').innerHTML=`<div class="card"><div class="pmsg bad">${esc(e.message)}</div></div>`})}
+const swi=(id,on,lab)=>`<label class="psw"><input type="checkbox" id="${id}" ${on?'checked':''}><i></i><span>${esc(lab)}</span></label>`;
+function pintarPermisos(){const P=PED;if(!P||!P.ok){$('vper').innerHTML=`<div class="card"><div class="pmsg bad">${esc(P&&P.msg||'No se pudo cargar.')}</div></div>`;return}
+ const msg=k=>MSGPE&&MSGPE.k===k?`<div class="pmsg${MSGPE.bad?' bad':''}">${MSGPE.h}</div>`:'';
+ const rol=r=>`<div class="pfb"><h3>${esc(PERNOM[r])}</h3>${P.cat[r].map(c=>swi('pr_'+r+'_'+c.k,P.roles[r][c.k],c.t)).join('')}<div class="plac"><button type="button" class="b2 acc" data-pe="rol" data-r="${r}">Guardar ${esc(PERNOM[r].toLowerCase())}</button></div>${msg('r'+r)}</div>`;
+ const L=P.personas[PEX.r]||[];if(PEX.id&&!L.some(x=>x.id===PEX.id))PEX.id='';
+ const ex=P.excep[PEX.id]||{},base=P.roles[PEX.r];
+ const fila=c=>{const v=c.k in ex?(ex[c.k]?'si':'no'):'';return `<div class="pex"><span>${esc(c.t)}</span><select class="inp2" id="px_${c.k}"><option value=""${v===''?' selected':''}>Como el perfil (${base[c.k]?'Sí':'No'})</option><option value="si"${v==='si'?' selected':''}>Sí</option><option value="no"${v==='no'?' selected':''}>No</option></select></div>`};
+ const resumenEx=Object.keys(P.excep).map(id=>{let r0='',n0=id;['N','P','D'].forEach(r=>{const x=(P.personas[r]||[]).find(y=>y.id===id);if(x){r0=r;n0=x.n}});const e=P.excep[id],cat=P.cat[r0]||[];
+  return r0?`<div class="prow"><div><b>${esc(n0)}</b> <span class="hint2" style="display:inline">${esc(PERNOM[r0])}</span><div class="hint2">${cat.filter(c=>c.k in e).map(c=>esc(c.t)+': <b>'+(e[c.k]?'Sí':'No')+'</b>').join(' · ')}</div></div><div class="acts"><button type="button" class="b2" data-pe="ver" data-r="${r0}" data-id="${esc(id)}">Cambiar</button></div></div>`:''}).join('');
+ $('vper').innerHTML=`<div class="card"><h2 class="h2s">QUÉ PUEDE VER Y HACER CADA PERFIL</h2><p class="hint2" style="font-size:13px;margin-bottom:6px">Marca o desmarca y guarda. El administrador siempre puede todo. Los cambios se aplican en la siguiente acción de cada persona; si le quitas algo que tiene abierto, la app le cierra la sesión.</p><div class="pfg">${['N','P','D'].map(rol).join('')}</div>
+ <p class="hint2">"Ver estado del plan" y "Ver pagos" del preparador físico se siguen dando a cada uno en <b>Perfiles y accesos</b> (botón Editar).</p></div>
+ <div class="card"><h2 class="h2s">EXCEPCIONES POR PERSONA</h2><p class="hint2" style="font-size:13px">Para darle a una persona algo distinto de lo de su perfil.</p>
+ <div class="filg" style="margin-top:6px"><div><label class="albl" for="pe_rol">Perfil</label><select id="pe_rol" class="inp2">${['N','P','D'].map(r=>`<option value="${r}"${PEX.r===r?' selected':''}>${esc(PERNOM[r])}</option>`).join('')}</select></div>
+ <div><label class="albl" for="pe_id">Persona</label><select id="pe_id" class="inp2" aria-label="Persona"><option value="">— Elige una persona —</option>${L.map(x=>`<option value="${esc(x.id)}"${PEX.id===x.id?' selected':''} data-q="${esc(x.id)}">${esc(x.n)}${x.activo?'':' (inactivo)'}</option>`).join('')}</select></div></div>
+ ${PEX.id?`<div style="margin-top:10px">${P.cat[PEX.r].map(fila).join('')}</div><div class="plac"><button type="button" class="b2 acc" data-pe="per">Guardar excepciones</button></div>`:L.length?'':'<p class="pempty">No hay personas con este perfil.</p>'}${msg('x')}
+ ${resumenEx?`<div class="lbl">Personas con excepciones</div>${resumenEx}`:''}</div>`}
+$('vper').onchange=e=>{const t=e.target;if(t.id==='pe_rol'){PEX={r:t.value,id:''};MSGPE=null;pintarPermisos()}else if(t.id==='pe_id'){PEX.id=t.value;MSGPE=null;pintarPermisos()}};
+$('vper').onclick=e=>{const b=e.target.closest('[data-pe]');if(!b||ROL!=='A'||!PED||b.disabled)return;const a=b.dataset.pe;
+ const fin=k=>r=>{MSGPE={k,h:esc(r.msg),bad:!r.ok};if(r.ok){PED=null;cargarPermisos()}else pintarPermisos()},err=k=>er=>{MSGPE={k,h:esc(er.message),bad:true};pintarPermisos()};
+ if(a==='rol'){const r=b.dataset.r,v={};PED.cat[r].forEach(c=>{v[c.k]=$('pr_'+r+'_'+c.k).checked});b.disabled=true;srv('PL_permisosGuardar',r,v).then(fin('r'+r)).catch(err('r'+r))}
+ if(a==='per'){const v={};PED.cat[PEX.r].forEach(c=>{const x=$('px_'+c.k).value;v[c.k]=x==='si'?true:x==='no'?false:null});b.disabled=true;srv('PL_permisosGuardar',{rol:PEX.r,id:PEX.id},v).then(fin('x')).catch(err('x'))}
+ if(a==='ver'){PEX={r:b.dataset.r,id:b.dataset.id};MSGPE=null;pintarPermisos();$('pe_rol').scrollIntoView({behavior:'smooth',block:'center'})}};
 /* ===== v4 Fase 3: agenda (horas en texto 'aaaa-mm-dd HH:mm' de Bogotá; no depende de la zona del navegador) ===== */
 const OCU=['reservada','asistio','noasistio'],DNs=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
 const aP2=n=>String(n).padStart(2,'0');
@@ -1067,7 +1114,7 @@ function pintarMis(){const w=$('wmis');if(!w||!AGD)return;const A=AGD,now=aMs(A.
  const it=m=>{const t=aMs(m.ini),past=m.ini<=A.ahora,ok=t-now>=lim;
   const wa=waOk(A.wa+'?text='+encodeURIComponent('Hola, soy '+nom+'. Tengo una causa justificada para no asistir a mi sesión del '+aSes(m.ini)+'. Motivo: '));
   return `<div class="ases"><div class="ash"><b>${esc(aSes(m.ini))}</b><span>${esc(m.pfN)}</span></div>${m.nota?`<div class="ant">“${esc(m.nota)}”</div>`:''}${m.extra?'<span class="hint2 w">Sesión extra: se descuenta como de otra semana.</span>':''}
-  ${past?'<span class="hint2">Pendiente de que tu preparador físico registre la asistencia.</span>':ok?`<div class="aacts"><button type="button" class="b2 bad" data-ag="cancel" data-id="${esc(m.id)}" data-t="${esc(m.ini)}">Cancelar sesión</button></div><span class="hint2">Puedes cancelar sin descuento hasta el ${esc(aSes(aTxt(t-lim)))}</span>`:
+  ${past?'<span class="hint2">Pendiente de que tu preparador físico registre la asistencia.</span>':ok&&pp('cancelar')?`<div class="aacts"><button type="button" class="b2 bad" data-ag="cancel" data-id="${esc(m.id)}" data-t="${esc(m.ini)}">Cancelar sesión</button></div><span class="hint2">Puedes cancelar sin descuento hasta el ${esc(aSes(aTxt(t-lim)))}</span>`:
   `<div class="aacts"><button type="button" class="b2" disabled>Ya no se puede cancelar</button></div><span class="hint2 w">Faltan menos de 12 horas: la sesión sigue reservada y se descuenta de tu plan.</span><span class="hint2">¿Tienes una causa justificada (salud, calamidad)? Escríbenos por WhatsApp contando el motivo. El administrador revisa tu caso y, si aplica, te devuelve la sesión.</span><a class="b2 awa" href="${wa}" target="_blank" rel="noopener">Escribir a Power Peak por WhatsApp</a>`}</div>`};
  w.innerHTML=`<h2 class="agt">MIS SESIONES RESERVADAS</h2>${aMsg(AGMSG)}${L.length?L.map(it).join(''):'<p class="pempty">No tienes sesiones reservadas.</p>'}
  <div class="ainfo"><b>Cómo funciona:</b> cada sesión dura 1 hora. Si cancelas con 12 horas o más de anticipación, el cupo queda libre y no se descuenta. Con menos de 12 horas ya no se puede cancelar desde la app; si no asistes, la sesión se descuenta de tu plan. Tu plan dura 30 días desde su inicio: las sesiones que no uses en ese tiempo se vencen.</div>`;AGMSG=null}
@@ -1277,7 +1324,7 @@ function guardarEval(b){leerEval();const sp=$('spok');EVF.forzar=!!(sp&&sp.check
   if(!r.ok){b.disabled=false;$('me').textContent=r.msg;return}
   cerrarModal();EVMSG={h:esc(r.msg)+' Ya aparece en el informe.'};const d=EVI.deps.find(x=>x.k===EVK);if(d&&!EVF.key)d.nEv++;EVL=null;pintarEval();recargarInforme()
  }).catch(er=>{b.disabled=false;$('me').textContent=er.message})}
-function recargarInforme(){srv('PL_getData').then(data=>{if(!data||!data.length)return;const n=cur&&cur.n;D=data;cur=D.find(a=>a.n===n)||D[0];fi=0;ti=Math.max(0,cur.ev.length-1);INFSUCIO=true;opcionesSel('')}).catch(()=>{})}
+function recargarInforme(){if(!puedeVer('rep'))return;srv('PL_getData').then(data=>{if(!data||!data.length)return;const n=cur&&cur.n;D=data;cur=D.find(a=>a.n===n)||D[0];fi=0;ti=Math.max(0,cur.ev.length-1);INFSUCIO=true;opcionesSel('')}).catch(()=>{})}
 $('mdl').addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(!b||b.disabled||!EVF)return;const a=b.dataset.ev;
  if(a==='cerrar')cerrarModal();
  else if(a==='secT'){leerEval();const i=EVF.secs.indexOf(b.dataset.k);if(i>=0)EVF.secs.splice(i,1);else EVF.secs.push(b.dataset.k);const o=EVI.sec.map(x=>x[0]);EVF.secs.sort((x,y)=>o.indexOf(x)-o.indexOf(y));openEval(EVF.key,true)}

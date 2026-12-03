@@ -50,7 +50,7 @@ function pl_perfilActual_(a, cat) {
 
 // Lo que pide la pestaña "Filtrar deportistas"
 function PL_filtroDatos(token) {
-  pl_exigir_(token, ['N']);
+  pl_permiso_(pl_exigir_(token, ['N']), 'fil');
   const cat = pl_leerCatalogo_();
   const deps = pl_armarV4_({ saltadas: [] }).map(a => pl_perfilActual_(a, cat)).filter(Boolean);
   return { ok: true, hoy: pl_hoy_(), deps: deps, vars: PL_FIL_VARS, cat: cat, lat: PL_LATERALIDAD, sexos: PL_SEXOS };

@@ -20,6 +20,8 @@ const PL_HOJAS_V4 = {
   'TARIFAS': ['TIPO', '1 POR SEMANA', '2 POR SEMANA', '3 POR SEMANA'],
   'CUENTAS': ['TITULAR', 'ACTIVA'],
   'CATÁLOGO': ['MODALIDAD', 'POSICIÓN'],
+  'PERMISOS': ['PERFIL', 'PERMISO', 'VALOR'],     // Fase 7: qué puede ver y hacer cada perfil (y excepciones por persona)
+  'AJUSTES': ['CLAVE', 'VALOR'],                  // Fase 7: cupos por hora (D1)
   'REGISTRO DE CAMBIOS': ['FECHA', 'QUIÉN', 'ROL', 'ACCIÓN', 'DEPORTISTA', 'MOTIVO']
 };
 const PL_HOJA_PREPARADORES = 'PREPARADORES';

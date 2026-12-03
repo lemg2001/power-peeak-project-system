@@ -129,7 +129,7 @@ function pl_calCambioCorreo_(pfId) {
 // ---------- correo del preparador ----------
 // El preparador cambia SU correo (el administrador lo hace en Perfiles y accesos).
 function PL_miCorreo(token, correo) {
-  const ses = pl_exigir_(token, ['P']);
+  const ses = pl_permiso_(pl_exigir_(token, ['P']), 'agenda');
   const txt = String(correo == null ? '' : correo).trim();
   const c = pl_correoNorm_(txt);
   if (txt && !c) return { ok: false, msg: 'Ese correo no es válido. Revisa que esté bien escrito.' };

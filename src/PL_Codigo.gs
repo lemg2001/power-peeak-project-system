@@ -405,11 +405,17 @@ function pl_waUrl_(nombre, motivo) {
 // Administrador → todos, con pagos. Analista y preparador → todos, sin pagos.
 // Deportista → solo lo suyo (todas sus evaluaciones, decisión de la Fase 6) y solo con plan activo.
 function PL_getData(token) {
-  const ses = pl_exigir_(token, ['A', 'N', 'P', 'D']);
-  const lista = pl_armarV4_({ saltadas: [] });
+  const ses = pl_permiso_(pl_exigir_(token, ['A', 'N', 'P', 'D']), 'inf');
+  let lista = pl_armarV4_({ saltadas: [] });
   if (ses.r !== 'D') {      // personal: se agrega el código de cada deportista para el buscador
-    const cods = {};
-    pl_leerAccesos_().forEach(f => { if (f.codTxt) { cods[f.clave] = f.codTxt; if (f.id) cods['id:' + f.id] = f.codTxt; } });
+    const cods = {}, acc = pl_leerAccesos_();
+    acc.forEach(f => { if (f.codTxt) { cods[f.clave] = f.codTxt; if (f.id) cods['id:' + f.id] = f.codTxt; } });
+    if (ses.r === 'P' && !pl_puede_(ses, 'infTodos')) {   // D3: solo sus atletas (preparador habitual o con sesiones con él)
+      const suyos = {};
+      acc.forEach(f => { if (f.id && f.prepHab === ses.id) suyos[f.id] = true; });
+      pl_leerAgenda_().forEach(a => { if (a.pf === ses.id && a.dep) suyos[a.dep] = true; });
+      lista = lista.filter(a => a.id && suyos[a.id]);
+    }
     return lista.map(a => Object.assign({}, a, { cod: (a.id && cods['id:' + a.id]) || cods[pl_clave_(a.n)] || '', plan: pl_planPara_(a.plan, ses.r, ses) }));
   }
   const acc = pl_accesoDeSesion_(ses);

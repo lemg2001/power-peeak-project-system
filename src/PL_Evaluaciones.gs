@@ -122,7 +122,7 @@ function pl_evDeFila_(B, i) {
 // ================= lo que pide la página =================
 // Datos para abrir la pestaña: lista de deportistas, catálogo, preparadores (para "PF encargado") y secciones.
 function PL_evalInicio(token) {
-  const ses = pl_exigir_(token, ['A', 'N', 'P']);
+  const ses = pl_permiso_(pl_exigir_(token, ['A', 'N', 'P']), 'eva');
   const I = pl_evIndice_(false);
   const deps = Object.keys(I.deps).map(k => { const d = I.deps[k]; return { k: d.k, n: d.n, cod: d.cod, activo: d.activo, nEv: d.filas.length }; })
     .sort((a, b) => a.n.localeCompare(b.n, 'es'));
@@ -134,7 +134,7 @@ function PL_evalInicio(token) {
 
 // Evaluaciones de un deportista (k = 'DEP-001' o 'n:nombre'), de la más reciente a la más antigua.
 function PL_evalListar(token, k) {
-  pl_exigir_(token, ['A', 'N', 'P']);
+  pl_permiso_(pl_exigir_(token, ['A', 'N', 'P']), 'eva');
   const I = pl_evIndice_(false), d = I.deps[String(k || '')];
   if (!d) return { ok: false, msg: 'No encontré ese atleta. Recarga la página.' };
   const ev = d.filas.map(i => pl_evDeFila_(I.B, i)).sort((a, b) => a.ini < b.ini ? 1 : a.ini > b.ini ? -1 : 0);
@@ -145,7 +145,7 @@ function PL_evalListar(token, k) {
 // raw = { ini, fin, nota, edad, peso, …, sq: [[carga, vel], …], pb: […], mod, pos, lat, club, pf }
 // secs = secciones marcadas ('ant', 'sal', 'fza', 'enc', 'vel', 'per') · forzar = confirmó más de 5 días
 function PL_evalGuardar(token, k, key, raw, secs, forzar) {
-  const ses = pl_exigir_(token, ['A', 'N', 'P']);
+  const ses = pl_permiso_(pl_exigir_(token, ['A', 'N', 'P']), 'eva');
   raw = raw || {}; key = String(key || '').trim();
   secs = (Array.isArray(secs) ? secs : []).filter(s => PL_EV_SEC.some(x => x[0] === s));
   const hoy = pl_hoy_();
@@ -362,7 +362,7 @@ function PL_catalogoLeer(token) { pl_exigir_(token, ['A', 'N', 'P']); return { o
 
 // op: 'addmod' | 'delmod' | 'addpos' | 'delpos' — solo el analista
 function PL_catalogo(token, op, mod, pos) {
-  const ses = pl_exigir_(token, ['N']);
+  const ses = pl_permiso_(pl_exigir_(token, ['N']), 'cat');
   const m = pl_textoCorto_(mod, 40), p = pl_textoCorto_(pos, 40), igual = (a, b) => pl_sinTildes_(a) === pl_sinTildes_(b);
   if (['addmod', 'delmod', 'addpos', 'delpos'].indexOf(op) < 0) throw new Error('Acción no válida.');
   const lock = pl_lock_(20); if (!lock) return { ok: false, msg: PL_MSG_OCUPADO_EV };

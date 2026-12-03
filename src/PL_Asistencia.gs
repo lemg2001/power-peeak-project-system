@@ -47,7 +47,7 @@ function pl_reabrirSiCorresponde_(planId, quien, rol) {
 // ================= MARCAR (preparador y administrador) =================
 // est: 'asistio' | 'noasistio' | 'cancelada' · motivo: obligatorio cuando el administrador corrige una sesión ya marcada
 function PL_marcarSesion(token, id, est, motivo) {
-  const ses = pl_exigir_(token, ['A', 'P']);
+  const ses = pl_permiso_(pl_exigir_(token, ['A', 'P']), 'agenda');
   id = String(id || '').trim().toUpperCase(); est = String(est || '');
   if (!PL_MARCAS[est]) return { ok: false, msg: 'Elige asistió, no asistió o cancelada.' };
   const mot = pl_motivo_(motivo);

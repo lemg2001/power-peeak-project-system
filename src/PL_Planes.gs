@@ -107,7 +107,7 @@ const pl_cuentasActivas_ = () => pl_leerCuentasDestino_().filter(x => x.activa).
 // ---------- AJUSTES (solo administrador) ----------
 function PL_ajustesLeer(token) {
   pl_exigir_(token, ['A']);
-  return { tarifas: pl_leerTarifas_(), cuentas: pl_cuentasActivas_() };
+  return { tarifas: pl_leerTarifas_(), cuentas: pl_cuentasActivas_(), cupos: pl_cupos_() };
 }
 
 // t = { PERSO1: '180000', PERSO2: …, SEMI3: … }  (vacío = sin tarifa)
