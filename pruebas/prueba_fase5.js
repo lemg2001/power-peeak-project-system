@@ -56,9 +56,9 @@ const BD=hojas['BASE DE DATOS'],F=BD._F,fila=n=>BD._d[n-1],H4=()=>BD._d[3].map(p
 const REG=()=>hojas['REGISTRO DE CAMBIOS']._d,ultReg=()=>REG()[REG().length-1];
 // ---------- hojas ----------
 PL_prepararHojasV4();
-ok('BASE DE DATOS: las 10 columnas nuevas quedan al final de la fila 4',PL_ENC_BD_V4.every(k=>col(k)>33)&&BD._d[3].length===43);
+ok('BASE DE DATOS: las 11 columnas nuevas (con SEXO, Fase 6) quedan al final de la fila 4',PL_ENC_BD_V4.every(k=>col(k)>33)&&BD._d[3].length===44);
 PL_prepararHojasV4();
-ok('Ejecutar PL_prepararHojasV4 otra vez no repite columnas',BD._d[3].length===43);
+ok('Ejecutar PL_prepararHojasV4 otra vez no repite columnas',BD._d[3].length===44);
 let cat=pl_leerCatalogo_();
 ok('CATÁLOGO inicial copiado de BASE DE DATOS (Fútbol: Delantero; Voleibol: Opuesto)',cat.length===2&&cat[0].m==='Fútbol'&&cat[0].pos[0]==='Delantero'&&cat[1].m==='Voleibol'&&cat[1].pos[0]==='Opuesto');
 // ---------- permisos ----------

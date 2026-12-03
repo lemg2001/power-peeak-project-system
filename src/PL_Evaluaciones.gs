@@ -16,11 +16,12 @@
  */
 
 const PL_ENC_BD_V4 = ['ID EVALUACIÓN', 'FECHA FIN EVALUACIÓN', 'NOTAS EVALUACIÓN', 'LATERALIDAD',
-  '10 METROS', '15 METROS', '20 METROS', '30 METROS', 'REGISTRADO POR', 'EDITADO POR'];
+  '10 METROS', '15 METROS', '20 METROS', '30 METROS', 'REGISTRADO POR', 'EDITADO POR', 'SEXO'];
 const PL_HOJA_CATALOGO = 'CATÁLOGO';
 const PL_EV_DIAS_AVISO = 5, PL_EV_DIAS_MAX = 14;     // días entre inicio y fin: más de 5 pide confirmar; más de 14 no se permite
 const PL_EV_MAX_CARGAS = 6;
 const PL_LATERALIDAD = ['Diestro', 'Zurdo', 'Ambidiestro'];
+const PL_SEXOS = ['Masculino', 'Femenino'];          // D5 (Fase 6): para separar los baremos por sexo
 const PL_MSG_OCUPADO_EV = 'Hay muchas personas guardando datos en este momento. Intenta de nuevo en unos segundos.';
 
 // Secciones del formulario: [clave, nombre, [[campo, ENCABEZADO, mínimo, máximo, etiqueta], …]]
@@ -35,7 +36,7 @@ const PL_EV_SEC = [
   ['per', 'Perfil deportivo', []]
 ];
 const PL_EV_EJ = [['sq', 'Sentadilla'], ['pb', 'Press banco plano']];      // bloque 1 y bloque 2 del encoder
-const PL_EV_PER = { mod: 'MODALIDAD DEPORTIVA', pos: 'POSICIÓN EN CAMPO', lat: 'LATERALIDAD', club: 'EQUIPO ACTUAL', pf: 'PF ENCARGADO' };
+const PL_EV_PER = { mod: 'MODALIDAD DEPORTIVA', pos: 'POSICIÓN EN CAMPO', lat: 'LATERALIDAD', sexo: 'SEXO', club: 'EQUIPO ACTUAL', pf: 'PF ENCARGADO' };
 
 function pl_quienEv_(ses) { return ses.r === 'P' ? (ses.nombre || 'Preparador') : (ses.n || (ses.r === 'N' ? 'Analista' : 'Administrador')); }
 // '' → null · '1,75' / '1.75' → 1.75 · cualquier otra cosa → NaN
@@ -127,7 +128,7 @@ function PL_evalInicio(token) {
     .sort((a, b) => a.n.localeCompare(b.n, 'es'));
   const pfs = pl_leerPreparadores_().filter(p => p.activo).map(p => p.nombre);
   return { ok: true, hoy: pl_hoy_(), deps: deps, cat: pl_leerCatalogo_(), pfs: pfs, yo: ses.r === 'P' ? ses.nombre : '',
-    sec: PL_EV_SEC.map(s => [s[0], s[1], s[2].map(x => [x[0], x[4], x[2], x[3]])]), ej: PL_EV_EJ, lat: PL_LATERALIDAD,
+    sec: PL_EV_SEC.map(s => [s[0], s[1], s[2].map(x => [x[0], x[4], x[2], x[3]])]), ej: PL_EV_EJ, lat: PL_LATERALIDAD, sexos: PL_SEXOS,
     maxCargas: PL_EV_MAX_CARGAS, diasAviso: PL_EV_DIAS_AVISO, diasMax: PL_EV_DIAS_MAX };
 }
 
@@ -224,7 +225,7 @@ function PL_evalGuardar(token, k, key, raw, secs, forzar) {
       if (sec === 'per') {
         const t = c => pl_textoCorto_(raw[c], 60);
         let mod = t('mod'), pos = t('pos');
-        const lat = t('lat'), club = t('club'), pf = t('pf');
+        const lat = t('lat'), sexo = t('sexo'), club = t('club'), pf = t('pf');
         const cat = pl_leerCatalogo_(), igual = (a, b) => pl_sinTildes_(a) === pl_sinTildes_(b);
         const m = cat.filter(x => igual(x.m, mod))[0];
         if (mod && !m && !(antes && antes.mod === mod)) return { ok: false, msg: 'Elige una modalidad de la lista (la define el analista).' };
@@ -234,16 +235,17 @@ function PL_evalGuardar(token, k, key, raw, secs, forzar) {
         if (pos && !p && !(antes && antes.pos === pos)) return { ok: false, msg: 'Elige una posición de ' + mod + '.' };
         if (p) pos = p;
         if (lat && PL_LATERALIDAD.indexOf(lat) < 0) return { ok: false, msg: 'Elige la lateralidad.' };
+        if (sexo && PL_SEXOS.indexOf(sexo) < 0) return { ok: false, msg: 'Elige el sexo (Masculino o Femenino).' };
         const pfOk = pl_leerPreparadores_().some(x => x.activo && (x.nombre === pf || x.corto === pf)) || (antes && antes.pf && antes.pf === pf);
         if (!pf || !pfOk) return { ok: false, msg: 'Elige el PF encargado.' };
-        const per = { mod: mod, pos: pos, lat: lat, club: club, pf: pf };
-        const etq = { mod: 'Modalidad', pos: 'Posición', lat: 'Lateralidad', club: 'Club', pf: 'PF' };
+        const per = { mod: mod, pos: pos, lat: lat, sexo: sexo, club: club, pf: pf };
+        const etq = { mod: 'Modalidad', pos: 'Posición', lat: 'Lateralidad', sexo: 'Sexo', club: 'Club', pf: 'PF' };
         Object.keys(PL_EV_PER).forEach(c => {
           const col = B.uno(PL_EV_PER[c]);
           if (!col && per[c]) throw new Error('La hoja BASE DE DATOS no tiene la columna "' + PL_EV_PER[c] + '".');
           poner(col, per[c], etq[c], antes ? antes[c] : null);
         });
-        if (mod || pos || lat || club) n++;
+        if (mod || pos || lat || sexo || club) n++;
       }
     }
     if (!antes && !n) return { ok: false, msg: 'Escribe al menos una medición en las secciones elegidas.' };

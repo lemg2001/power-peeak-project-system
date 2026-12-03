@@ -88,8 +88,8 @@ function pl_leerEvaluaciones_(informe) {
     if (!tieneNombre) { if (f) informe.saltadas.push('Fila ' + (i + 1) + ': tiene fecha pero no nombre'); continue; }
     const nombre = pl_titulo_(crudo), clave = pl_clave_(nombre);
     const a = atletas[clave] = atletas[clave] || { n: nombre, foto: '', ev: [], perfil: {}, plan: null };
-    [['mod', 'MODALIDAD DEPORTIVA'], ['pos', 'POSICIÓN EN CAMPO'], ['eq', 'EQUIPO ACTUAL'], ['pf', 'PF ENCARGADO']].forEach(([k, h]) => {
-      const t = texto(h); if (t) a.perfil[k] = k === 'pf' ? t : pl_titulo_(t);
+    [['mod', 'MODALIDAD DEPORTIVA'], ['pos', 'POSICIÓN EN CAMPO'], ['eq', 'EQUIPO ACTUAL'], ['pf', 'PF ENCARGADO'], ['lat', 'LATERALIDAD'], ['sexo', 'SEXO']].forEach(([k, h]) => {
+      const t = texto(h); if (t) a.perfil[k] = k === 'pf' || k === 'lat' || k === 'sexo' ? t : pl_titulo_(t);
     });
     const fo = texto('FOTO'); if (fo && !a.foto) a.foto = pl_foto_(fo);
     if (!f) { informe.saltadas.push('Fila ' + (i + 1) + ' (' + nombre + '): sin fecha de evaluación'); continue; }
@@ -114,7 +114,9 @@ function pl_leerEvaluaciones_(informe) {
       ic: ok ? numero('INDICE CONTRACTIL') : null, iee: ok ? numero('INDICE ELASTICO EXPLOSIVO') : null,
       ico: ok ? numero('INDICE COORDINATIVO') : null,
       mod: pl_titulo_(texto('MODALIDAD DEPORTIVA')), pos: pl_titulo_(texto('POSICIÓN EN CAMPO')),
-      eq: pl_titulo_(texto('EQUIPO ACTUAL')), pf: texto('PF ENCARGADO')
+      eq: pl_titulo_(texto('EQUIPO ACTUAL')), pf: texto('PF ENCARGADO'),
+      lat: texto('LATERALIDAD'), sexo: texto('SEXO'),          // Fase 6
+      t5: t5, t10: numero('10 METROS'), t15: numero('15 METROS'), t20: numero('20 METROS'), t30: numero('30 METROS')
     });
   }
   Object.keys(atletas).forEach(k => atletas[k].ev.sort((x, y) => x.f < y.f ? -1 : x.f > y.f ? 1 : 0));
@@ -400,7 +402,8 @@ function pl_waUrl_(nombre, motivo) {
 }
 // ---------- lo que recibe la página ----------
 // Los planes se leen de la pestaña PLANES (Fase 2). PLAN DEPORTIVO queda solo como histórico.
-// Administrador → todos, con pagos. Analista y preparador → todos, sin pagos. Deportista → solo lo suyo y solo con plan activo.
+// Administrador → todos, con pagos. Analista y preparador → todos, sin pagos.
+// Deportista → solo lo suyo (todas sus evaluaciones, decisión de la Fase 6) y solo con plan activo.
 function PL_getData(token) {
   const ses = pl_exigir_(token, ['A', 'N', 'P', 'D']);
   const lista = pl_armarV4_({ saltadas: [] });
