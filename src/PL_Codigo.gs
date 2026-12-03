@@ -16,9 +16,12 @@ const PL_MIN_IDLE = 20;                    // Minutos de inactividad antes de ce
 const PL_FILA_PLAN = 2;              // fila de títulos en PLAN DEPORTIVO (ESTADO, NOMBRE, PLAN, SEM 1...)
 
 function doGet() {
-  return HtmlService.createHtmlOutputFromFile('PL_Index')
+  const out = HtmlService.createHtmlOutputFromFile('PL_Index')
     .setTitle('Power Peak Project System · Performance Lab')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  const fav = pl_faviconUrl_();                         // ícono de la pestaña (PL_configurarFavicon, en PL_Favicon.gs)
+  if (fav) { try { out.setFaviconUrl(fav); } catch (e) {} }
+  return out;
 }
 
 // ---------- utilidades ----------

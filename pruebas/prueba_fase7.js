@@ -208,5 +208,18 @@ ok('La app sigue escribiendo en pestañas protegidas (se ejecuta como el dueño)
 
 // ================= textos =================
 ok('Mensajes con los nombres nuevos (atleta / preparador físico)',/preparador físico/.test(PL_reservar(tD[1],'PF-001','2026-12-03 08:00','').msg)&&!/deportista/i.test(PL_cuposGuardar(tA,{PERSO:3,SEMI:3}).msg));
+// ================= ícono de la pestaña (favicon) =================
+const FAV={urls:[]};globalThis.HtmlService={createHtmlOutputFromFile:()=>{const o={setTitle:()=>o,addMetaTag:()=>o,setFaviconUrl:u=>{FAV.urls.push(u);return o}};return o},
+ createHtmlOutput:()=>({setFaviconUrl:u=>{if(u.indexOf("https:")!==0)throw new Error('url');return {}}})};
+doGet();
+ok('Sin configurar, la app abre sin ícono (no falla)',FAV.urls.length===0);
+DriveApp.Access={ANYONE_WITH_LINK:'A'};DriveApp.Permission={VIEW:'V'};
+sis.createFile=b=>{const f=mkF(b,sis);f.isTrashed=()=>false;f.setSharing=(a,p)=>{f.compartido=a+p};return f};
+const urlF=PL_configurarFavicon(),idF=PropertiesService.getScriptProperties().getProperty('PL_FAVICON_ID');
+ok('PL_configurarFavicon crea el PNG junto al Sheet y lo comparte solo con enlace (ver)',!!idF&&DRV.F[idF].par===sis&&DRV.F[idF].compartido==='AV'&&DRV.F[idF].b.type==='image/png'&&DRV.F[idF].b.bytes.slice(1,4).map(c=>String.fromCharCode(c)).join()==='P,N,G');
+const nF=Object.keys(DRV.F).length;PL_configurarFavicon();
+ok('Ejecutarla otra vez reutiliza la misma imagen',Object.keys(DRV.F).length===nF&&PropertiesService.getScriptProperties().getProperty('PL_FAVICON_ID')===idF);
+doGet();
+ok('doGet pone el ícono en la página',FAV.urls.length===1&&FAV.urls[0]===urlF&&urlF.indexOf(idF)>0);
 console.log(fallas?'\\n✘ '+fallas+' FALLA(S)':'\\n✔ TODO BIEN');
 `);
