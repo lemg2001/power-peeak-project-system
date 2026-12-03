@@ -800,7 +800,7 @@ function comboDe(sel){if(!sel||sel._cb)return;sel._cb=1;const w=document.createE
  inp.onfocus=()=>{inp.select();abrir('')};inp.oninput=()=>abrir(inp.value);inp.onblur=()=>setTimeout(cerrar,150);
  inp.onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();if(ul.style.display!=='block')abrir('');else{act=Math.min(L.length-1,act+1);pintar()}}else if(e.key==='ArrowUp'){e.preventDefault();act=Math.max(0,act-1);pintar()}else if(e.key==='Enter'){e.preventDefault();elegir(L[act])}else if(e.key==='Escape'){cerrar();inp.blur()}};
  ul.onmousedown=e=>{e.preventDefault();const d=e.target.closest('[data-i]');if(d)elegir(L[+d.dataset.i])};
- new MutationObserver(()=>{if(document.activeElement!==inp)txt()}).observe(sel,{childList:true,subtree:true,attributes:true});sel._sync=txt;txt()}
+ new MutationObserver(()=>{if(document.activeElement!==inp)txt()}).observe(sel,{childList:true,subtree:true,attributes:true});sel.addEventListener('change',()=>{if(document.activeElement!==inp)txt()});sel._sync=txt;txt()}
 const CBIDS=['sel','sel_pd','sel_ev','fl_dep','pe_id'];
 new MutationObserver(()=>CBIDS.forEach(i=>{const e=$(i);if(e&&!e._cb)comboDe(e)})).observe(document.body,{childList:true,subtree:true});
 CBIDS.forEach(i=>{const e=$(i);if(e)comboDe(e)});
