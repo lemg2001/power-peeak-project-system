@@ -163,6 +163,12 @@ Coincide por inicio de nombre o apellido, por texto contenido, por código o doc
 - **Desplegable de atletas con búsqueda**: todos los selectores de atleta (informe, planes, evaluaciones, filtro, perfiles) son un solo campo donde se escribe para filtrar (nombre, código o documento, sin importar tildes) y se elige con el mouse o las flechas.
 - **Ícono de la pestaña (favicon)**: el logo (P blanca sobre fondo oscuro con borde azul, `assets/favicon.png`). Apps Script solo acepta un enlace a una imagen pública, así que `PL_configurarFavicon()` (desde el editor, una vez; `src/PL_Favicon.gs`) sube esa imagen a la carpeta del Sheet, la comparte "cualquiera con el enlace puede ver" (solo el logo) y guarda el enlace; `doGet` lo usa en cada carga.
 - **Enlace propio y aviso gris de Google**: el aviso "Esta aplicación la creó un usuario de Google Apps Script" y la dirección script.google.com no se pueden quitar desde el código. Camino propuesto (pendiente de decisión del dueño): una página de Google Sites que muestre la app, con dominio propio (por ejemplo powerpeakproject.com) y su propio ícono; dentro de Google Sites ese aviso no aparece.
+- **Mi perfil (todos los perfiles)**, en el menú (grupo "Mi cuenta"; el atleta lo tiene en "Mi espacio") o tocando el nombre y la foto arriba del menú (`src/PL_MiPerfil.gs`):
+  - Todos: **foto de perfil** (permiso "Cambiar su foto de perfil", ahora también para analista y preparador físico). La foto del personal se guarda en la columna `FOTO` de ADMINISTRADORES o PREPARADORES, en la misma carpeta de Drive, y se ve en el menú.
+  - Administrador y analista: cambian su **nombre** y su **contraseña** (con la actual; mínimo 8, letras y números). El correo lo cambia un administrador en Perfiles y accesos, porque es con lo que ingresan. Quien entra con la contraseña anterior (sin cuenta) ve un aviso para crear su cuenta.
+  - Preparador físico: **nombre, nombre corto, correo** (actualiza los eventos futuros del calendario) y su **clave** de 4–8 números (poner, cambiar con la actual o quitar).
+  - Atleta: ve su nombre, código y preparador habitual; pone, cambia o quita su **clave** de 4–8 números. El nombre lo corrige el administrador (une sus evaluaciones en BASE DE DATOS).
+  - 5 intentos fallidos con la contraseña o clave actual → 10 minutos de espera. Todo cambio queda en el REGISTRO DE CAMBIOS.
 - **Foto de perfil**: el atleta toca su foto (o el círculo con su inicial) en la bienvenida y la cambia. El personal ve la foto del atleta en el informe.
 
 ---

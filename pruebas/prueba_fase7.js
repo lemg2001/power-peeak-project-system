@@ -76,7 +76,7 @@ ok('Por defecto el atleta puede todo lo suyo (informe, récords, agendar, cancel
 ok('El administrador no tiene lista de permisos (siempre puede todo)',JSON.stringify(PL_misPermisos(tA).p)==='{}');
 ok('Solo el administrador lee y guarda permisos (los demás → SIN_PERMISO)',[tN,tP1,tD[1]].every(t=>err(()=>PL_permisosLeer(t))==='SIN_PERMISO'&&err(()=>PL_permisosGuardar(t,'D',{rec:false}))==='SIN_PERMISO'));
 let L=PL_permisosLeer(tA);
-ok('La pantalla de permisos trae catálogo, perfiles y personas de cada perfil',L.ok&&L.cat.N.length===4&&L.cat.P.length===5&&L.cat.D.length===5&&L.personas.D.length===4&&L.personas.P.length===2&&L.personas.D[0].n==='Ana Perez Gomez');
+ok('La pantalla de permisos trae catálogo, perfiles y personas de cada perfil',L.ok&&L.cat.N.length===5&&L.cat.P.length===6&&L.cat.D.length===5&&L.personas.D.length===4&&L.personas.P.length===2&&L.personas.D[0].n==='Ana Perez Gomez');
 ok('Perfil o persona que no existe → no guarda',!PL_permisosGuardar(tA,'X',{inf:false}).ok&&!PL_permisosGuardar(tA,{rol:'D',id:'DEP-999'},{rec:false}).ok);
 let r=PL_permisosGuardar(tA,'D',{rec:false,agendar:true});
 ok('Quitar Récords a todo el perfil Atleta: 1 cambio (agendar ya era SÍ, no se escribe)',r.ok&&/1 cambio/.test(r.msg)&&filasDe('PERMISOS').length===1&&filasDe('PERMISOS')[0].join()==='ATLETA,rec,NO');
@@ -150,7 +150,7 @@ PL_permisosGuardar(tA,'P',{infTodos:true});PL_permisosGuardar(tA,{rol:'P',id:'PF
 
 // ================= foto de perfil =================
 const jpg=n=>'data:image/jpeg;base64,'+Buffer.alloc(n,7).toString('base64');
-ok('Solo el atleta guarda su foto (administrador, analista y preparador físico → SIN_PERMISO)',[tA,tN,tP1].every(t=>err(()=>PL_fotoGuardar(t,jpg(100)))==='SIN_PERMISO'));
+ok('El administrador con la contraseña anterior (sin cuenta) no puede poner foto: se le explica',(r=>!r.ok&&/cuenta/.test(r.msg))(PL_fotoGuardar(tA,jpg(100))));
 ok('Foto que no es JPEG o mal formada → rechazada',!PL_fotoGuardar(tD[1],'data:image/png;base64,AAAA').ok&&!PL_fotoGuardar(tD[1],'hola').ok&&!PL_fotoGuardar(tD[1],'data:image/jpeg;base64,<b>').ok);
 ok('Foto de más de 300 KB → rechazada',/pesa demasiado/.test(PL_fotoGuardar(tD[1],jpg(301*1024)).msg));
 ok('Sin foto todavía: el informe de Ana dice foto=false',PL_getData(tD[1])[0].foto===false);
@@ -221,5 +221,44 @@ const nF=Object.keys(DRV.F).length;PL_configurarFavicon();
 ok('Ejecutarla otra vez reutiliza la misma imagen',Object.keys(DRV.F).length===nF&&PropertiesService.getScriptProperties().getProperty('PL_FAVICON_ID')===idF);
 doGet();
 ok('doGet pone el ícono en la página',FAV.urls.length===1&&FAV.urls[0]===urlF&&urlF.indexOf(idF)>0);
+// ================= Mi perfil (todos los perfiles) =================
+const salN='sal-n',hojAdm=hojaDe('ADMINISTRADORES',[['ID','CORREO','NOMBRE','ROL','ESTADO','CLAVE HASH','SAL','CREADA'],['ADM-002','ana@x.com','Ana Analista','ANALISTA','ACTIVO',pl_hash_('clave1234',salN),salN,'']]);hojas.ADMINISTRADORES=hojAdm;
+let mp=PL_miPerfil(tN);
+ok('Mi perfil (analista): nombre, correo y sin foto',mp.ok&&mp.nombre==='Ana Analista'&&mp.correo==='ana@x.com'&&mp.fotoData===''&&mp.puedeFoto===true&&!mp.legado);
+ok('Mi perfil (administrador con contraseña anterior): aviso de cuenta, sin foto',(x=>x.legado&&!x.puedeFoto)(PL_miPerfil(tA)));
+r=PL_fotoGuardar(tN,jpg(1500));
+ok('La analista pone su foto: queda en ADMINISTRADORES → FOTO y la ve en Mi perfil y en el menú',r.ok&&String(hojAdm._d[1][hojAdm._d[0].indexOf('FOTO')]).indexOf('drive.google.com/file/d/')>0&&PL_miPerfil(tN).fotoData===jpg(1500)&&PL_fotoVer(tN,'').data===jpg(1500));
+r=PL_fotoGuardar(tP1,jpg(1600));
+ok('El preparador físico pone su foto: queda en PREPARADORES → FOTO',r.ok&&PL_miPerfil(tP1).fotoData===jpg(1600)&&PL_fotoVer(tP1,'').data===jpg(1600)&&/Cambió su foto de perfil/.test(ultReg()[3])&&ultReg()[2]==='Preparador físico');
+PL_permisosGuardar(tA,{rol:'N',id:'ADM-002'},{foto:false});
+ok('Sin permiso de foto la analista no puede cambiarla',err(()=>PL_fotoGuardar(tN,jpg(100)))==='SIN_PERMISO'&&PL_miPerfil(tN).puedeFoto===false);
+PL_permisosGuardar(tA,{rol:'N',id:'ADM-002'},{foto:null});
+r=PL_miPerfilGuardar(tN,{nombre:'  Ana   María Analista '});
+ok('La analista cambia su nombre (queda limpio y en el REGISTRO)',r.ok&&hojAdm._d[1][2]==='Ana María Analista'&&/Editó su perfil: nombre: Ana Analista → Ana María Analista/.test(ultReg()[3]));
+ok('Nombre muy corto o sin cambios → no guarda',!PL_miPerfilGuardar(tN,{nombre:'A'}).ok&&/No cambiaste/.test(PL_miPerfilGuardar(tN,{nombre:'Ana María Analista'}).msg));
+r=PL_miPerfilGuardar(tP1,{nombre:'Wilson Palacios',corto:'Wil',correo:'wil@x.com'});
+const pW=()=>pl_leerPreparadores_().find(x=>x.id==='PF-001');
+ok('El preparador físico cambia su nombre corto y su correo',r.ok&&pW().corto==='Wil'&&pW().correo==='wil@x.com');
+ok('Correo inválido → no guarda',!PL_miPerfilGuardar(tP1,{nombre:'Wilson Palacios',corto:'Wil',correo:'malo@'}).ok);
+ok('El atleta no puede cambiar su nombre (une sus evaluaciones)',!PL_miPerfilGuardar(tD[3],{nombre:'Otra'}).ok);
+const mD=PL_miPerfil(tD[2]);
+ok('Mi perfil (atleta): nombre, código y preparador habitual; sin clave',mD.nombre==='Luis Torres'&&mD.codigo==='PP-002-BBBB'&&mD.prepHab==='Wilson Palacios'&&mD.tieneClave===false);
+// contraseña y claves
+ok('Analista: contraseña actual incorrecta → no cambia',/no es correcta/.test(PL_miClave(tN,'mala','nueva1234').msg));
+ok('Analista: contraseña nueva débil → no cambia',/letras y números/.test(PL_miClave(tN,'clave1234','soloLetras').msg));
+r=PL_miClave(tN,'clave1234','Nueva2026');
+ok('Analista cambia su contraseña: la nueva sirve y la vieja no',r.ok&&pl_hash_('Nueva2026',hojAdm._d[1][6])===hojAdm._d[1][5]&&pl_hash_('clave1234',hojAdm._d[1][6])!==hojAdm._d[1][5]&&/Cambió su contraseña/.test(ultReg()[3]));
+ok('Atleta: clave de letras o de 3 números → rechazada',/4 a 8 números/.test(PL_miClave(tD[3],'','abcd').msg)&&/4 a 8/.test(PL_miClave(tD[3],'','123').msg));
+r=PL_miClave(tD[3],'','4321');
+const accM=()=>pl_leerAccesos_().find(a=>a.id==='DEP-003');
+ok('Atleta pone su clave (4321)',r.ok&&r.tieneClave&&pl_hash_('4321',accM().sal)===accM().hash&&/Puso clave/.test(ultReg()[3]));
+ok('Cambiar la clave sin escribir la actual → no',/no es correcta/.test(PL_miClave(tD[3],'','5555').msg));
+r=PL_miClave(tD[3],'4321','');
+ok('Atleta quita su clave con la actual',r.ok&&!accM().hash&&/Quitó su clave/.test(ultReg()[3]));
+r=PL_miClave(tP1,'','9999');
+ok('Preparador físico sin clave la pone',r.ok&&!!pW().hash);
+ok('Administrador con la contraseña anterior (sin cuenta) → se le explica',/cuenta/.test(PL_miClave(tA,'','x').msg));
+for(let i=0;i<5;i++)PL_miClave(tP1,'0000','1111');
+ok('5 intentos fallidos con la clave actual → espera 10 minutos',/Demasiados intentos/.test(PL_miClave(tP1,'9999','1111').msg));
 console.log(fallas?'\\n✘ '+fallas+' FALLA(S)':'\\n✔ TODO BIEN');
 `);

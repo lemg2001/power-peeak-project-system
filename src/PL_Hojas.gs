@@ -9,7 +9,8 @@
 
 const PL_HOJAS_V4 = {
   'PREPARADORES': ['ID', 'NOMBRE', 'NOMBRE CORTO', 'CÓDIGO', 'ESTADO', 'CLAVE HASH', 'SAL', 'CORREO',
-    'VER PLAN', 'VER PAGOS'],     // permisos del preparador (los pone el administrador)
+    'VER PLAN', 'VER PAGOS',      // permisos del preparador (los pone el administrador)
+    'FOTO'],                      // Fase 7: enlace de su foto de perfil (la sube él en Mi perfil)
   'DISPONIBILIDAD': ['PREPARADOR ID', 'DÍA', 'HORA'],
   'AGENDA': ['ID', 'DEPORTISTA ID', 'PREPARADOR ID', 'PLAN ID', 'INICIO', 'ESTADO', 'NOTA', 'EXTRA', 'DEVUELTA',
     'MOTIVO DEVOLUCIÓN', 'CREADA', 'ACTUALIZADA POR', 'EVENTO'],     // EVENTO = ID del evento en Google Calendar

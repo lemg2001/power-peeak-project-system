@@ -9,7 +9,7 @@
  *   como imagen incrustada, solo a quien puede verlas (el propio atleta o el personal con permiso de informe).
  */
 
-const PL_CARPETA_FOTOS = 'Power Peak · Fotos atletas';
+const PL_CARPETA_FOTOS = 'Power Peak · Fotos atletas';   // también guarda las fotos del personal (Mi perfil)
 const PL_FOTO_MAX_BYTES = 300 * 1024;        // la foto recortada pesa ~30 KB; 300 KB es el tope de seguridad
 
 function pl_fotoIdDe_(txt) {
@@ -48,14 +48,34 @@ function pl_carpetaFotos_() {
   return it.hasNext() ? it.next() : sis.createFolder(PL_CARPETA_FOTOS);
 }
 
-// La página pide la foto de un atleta. Atleta: solo la suya. Personal: con permiso de ver el informe.
+// La página pide una foto. Sin ID (o con el propio): la foto de quien pregunta, para cualquier perfil.
+// Atleta: solo la suya. Personal: la de un atleta, con permiso de ver el informe.
 function PL_fotoVer(token, depId) {
   const ses = pl_exigir_(token, ['A', 'N', 'P', 'D']);
   let id = String(depId || '').trim().toUpperCase();
   if (ses.r === 'D') id = pl_deportistaDeSesion_(ses).id;
+  else if (!id || id === String(ses.id || '').toUpperCase()) { const d = pl_fotoDestino_(ses); return { ok: true, data: d ? pl_fotoData_(pl_fotoIdDe_(d.link)) : '' }; }
   else pl_permiso_(ses, 'inf');
   if (!id) return { ok: false, data: '' };
   return { ok: true, data: pl_fotoData_(pl_mapaFotosCache_()[id]) };
+}
+// Dónde va la foto de quien inició sesión: atleta → ACCESOS · preparador físico → PREPARADORES ·
+// administrador / analista → ADMINISTRADORES. null si no tiene fila (por ejemplo, la contraseña anterior sin cuenta).
+function pl_fotoDestino_(ses) {
+  let h, fila = 0, id = '', nombre = '';
+  if (ses.r === 'D') {
+    const a = pl_deportistaDeSesion_(ses); h = pl_hojaAccesos_(false); fila = a.fila; id = a.id; nombre = pl_titulo_(a.nombre) || a.nombre;
+  } else if (ses.r === 'P') {
+    const x = pl_leerPreparadores_().filter(p => p.id === ses.id)[0]; if (!x) return null;
+    h = pl_hojaPerfil_('P'); fila = x.fila; id = x.id; nombre = x.nombre;
+  } else {
+    const x = ses.id && pl_leerCuentas_().filter(c => c.id === String(ses.id).toUpperCase())[0]; if (!x) return null;
+    h = pl_hojaAdmins_(); fila = x.fila; id = x.id; nombre = x.nombre;
+  }
+  if (!h || !fila) return null;
+  pl_asegurarColumnas_(h, ['FOTO'], 1);
+  const c = pl_columnas_(h, 1);
+  return { h: h, fila: fila, col: c['FOTO'], id: id, nombre: nombre, link: String(h.getRange(fila, c['FOTO']).getValue() || '') };
 }
 // Mapa de fotos guardado 10 minutos (se borra al guardar una foto)
 function pl_mapaFotosCache_(lista) {
@@ -66,30 +86,26 @@ function pl_mapaFotosCache_(lista) {
   return m;
 }
 
-// El atleta guarda su foto (ya recortada en la página). dataUrl = 'data:image/jpeg;base64,…'
+// Cualquier perfil guarda SU foto (ya recortada en la página). dataUrl = 'data:image/jpeg;base64,…'
 function PL_fotoGuardar(token, dataUrl) {
-  const ses = pl_permiso_(pl_exigir_(token, ['D']), 'foto');
-  const acc = pl_deportistaDeSesion_(ses);
+  const ses = pl_permiso_(pl_exigir_(token, ['A', 'N', 'P', 'D']), 'foto');
   const m = String(dataUrl || '').match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/);
   if (!m) return { ok: false, msg: 'La foto no llegó bien. Inténtalo de nuevo.' };
   const bytes = Utilities.base64Decode(m[1]);
   if (!bytes.length || bytes.length > PL_FOTO_MAX_BYTES) return { ok: false, msg: 'La foto pesa demasiado. Inténtalo de nuevo.' };
   const lock = pl_lock_(); if (!lock) return { ok: false, msg: PL_MSG_OCUPADO };
   try {
-    const h = pl_hojaAccesos_(false); if (!h) return { ok: false, msg: 'No encontré la pestaña ACCESOS.' };
-    pl_asegurarColumnas_(h, ['FOTO'], 1);
-    const c = pl_columnas_(h, 1), fila = pl_leerAccesos_().filter(f => f.id === acc.id)[0];
-    if (!fila || !c['FOTO']) return { ok: false, msg: 'No encontré tu registro. Escríbenos.' };
-    const carpeta = pl_carpetaFotos_(), nombre = pl_titulo_(acc.nombre) || acc.nombre;
-    const viejo = pl_fotoIdDe_(fila.foto);
-    const archivo = carpeta.createFile(Utilities.newBlob(bytes, 'image/jpeg', acc.id + ' · ' + nombre + '.jpg'));
-    h.getRange(fila.fila, c['FOTO']).setValue('https://drive.google.com/file/d/' + archivo.getId() + '/view');
+    const d = pl_fotoDestino_(ses);
+    if (!d) return { ok: false, msg: ses.r === 'D' ? 'No encontré tu registro. Escríbenos.' : 'Para tener foto necesitas ingresar con tu cuenta (correo y contraseña o tu código).' };
+    const carpeta = pl_carpetaFotos_(), viejo = pl_fotoIdDe_(d.link);
+    const archivo = carpeta.createFile(Utilities.newBlob(bytes, 'image/jpeg', d.id + ' · ' + d.nombre + '.jpg'));
+    d.h.getRange(d.fila, d.col).setValue('https://drive.google.com/file/d/' + archivo.getId() + '/view');
     if (viejo) {                                       // la foto anterior (solo si estaba en la carpeta de fotos) va a la papelera
       try { const f = DriveApp.getFileById(viejo), p = f.getParents(); if (p.hasNext() && p.next().getName() === PL_CARPETA_FOTOS) f.setTrashed(true); } catch (e) {}
       CacheService.getScriptCache().remove('pl_f_' + viejo);
     }
-    CacheService.getScriptCache().remove('pl_mapaFotos');
-    pl_registrar_(nombre, 'D', 'Cambió su foto de perfil', nombre, '');
+    if (ses.r === 'D') CacheService.getScriptCache().remove('pl_mapaFotos');
+    pl_registrar_(d.nombre, ses.r, 'Cambió su foto de perfil', ses.r === 'D' ? d.nombre : '', '');
     return { ok: true, msg: 'Foto guardada.', data: dataUrl };
   } finally { lock.releaseLock(); }
 }

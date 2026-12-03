@@ -12,7 +12,7 @@
  */
 
 const PL_HOJA_ADMINS = 'ADMINISTRADORES';
-const PL_ENC_ADMINS = ['ID', 'CORREO', 'NOMBRE', 'ROL', 'ESTADO', 'CLAVE HASH', 'SAL', 'CREADA'];
+const PL_ENC_ADMINS = ['ID', 'CORREO', 'NOMBRE', 'ROL', 'ESTADO', 'CLAVE HASH', 'SAL', 'CREADA', 'FOTO'];   // FOTO: Fase 7 (Mi perfil)
 const PL_ROL_CUENTA = { ADMINISTRADOR: 'A', ANALISTA: 'N' };
 const PL_ROL_TEXTO = { A: 'ADMINISTRADOR', N: 'ANALISTA' };
 const PL_CODIGO_SEG = 900;          // código de recuperación: 15 minutos
