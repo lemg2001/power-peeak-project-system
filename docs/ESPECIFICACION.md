@@ -12,7 +12,7 @@ Base técnica: Google Apps Script como aplicación web, ligada a una copia del S
 | Ingreso | Código (+ clave opcional) | Código (+ clave opcional) | Correo + contraseña | Correo + contraseña |
 | Estado de su plan y foto de perfil | ✔ (solo el suyo) | — | — | — |
 | Agendar / cancelar sus sesiones | ✔ | — | — | — |
-| Informe de rendimiento | Solo el suyo, **solo primera y última evaluación**, sin líneas de análisis, sin PDF, manual sin fórmulas | Completo, todos los deportistas | Completo, todos | Completo, todos |
+| Informe de rendimiento | Solo el suyo, **todas sus evaluaciones** (decisión Fase 6), con filtro de fechas; líneas fijas sin botones (tendencia, promedio, inicial, actual); sin PDF, sin tabla; manual sin fórmulas | Completo, todos los deportistas | Completo, todos | Completo, todos |
 | Ver pagos y valores | — | Solo si el administrador le da el permiso "Ver pagos" (estado del pago y saldo) | — | ✔ |
 | Su agenda y su disponibilidad | — | ✔ (solo lo suyo) | — | ve y controla todo |
 | Marcar asistió / no asistió / cancelada | — | ✔ (solo sus sesiones, una vez) | — | ✔ (puede corregir) |
@@ -31,7 +31,7 @@ Administradores y analistas (decisión del 2 de diciembre de 2026): ingresan con
 ## 2. Hojas del Sheet (copia)
 
 Existentes (se conservan):
-- **BASE DE DATOS** (encabezados en la fila 4). Se agregan columnas al final: `ID EVALUACIÓN`, `FECHA FIN EVALUACIÓN`, `NOTAS EVALUACIÓN`, `LATERALIDAD`, `10 METROS`, `15 METROS`, `20 METROS`, `30 METROS`, `REGISTRADO POR`, `EDITADO POR`. El encoder usa los bloques ya existentes `C-1…C-6` / `V-1…V-6` (bloque 1 = sentadilla, bloque 2 = press banco). La columna `FOTO` guarda el enlace de Drive de la foto de perfil.
+- **BASE DE DATOS** (encabezados en la fila 4). Se agregan columnas al final: `ID EVALUACIÓN`, `FECHA FIN EVALUACIÓN`, `NOTAS EVALUACIÓN`, `LATERALIDAD`, `10 METROS`, `15 METROS`, `20 METROS`, `30 METROS`, `REGISTRADO POR`, `EDITADO POR`, `SEXO` (Fase 6, D5). El encoder usa los bloques ya existentes `C-1…C-6` / `V-1…V-6` (bloque 1 = sentadilla, bloque 2 = press banco). La columna `FOTO` guarda el enlace de Drive de la foto de perfil.
 - **ACCESOS**: `NOMBRE`, `CÓDIGO`, `ESTADO DEL CÓDIGO`, `DOCUMENTO` + se agregan `ID DEPORTISTA`, `PREPARADOR HABITUAL`, `CLAVE HASH`, `SAL`.
 - **PLAN DEPORTIVO**: queda como histórico. Ver decisión pendiente D4.
 
@@ -102,14 +102,21 @@ Fotos de perfil: carpeta de Drive "Power Peak · Fotos deportistas". El servidor
   - El analista ve el menú Informe · Evaluaciones · Modalidades y posiciones (sin pagos). Los tiempos de 10–30 m se ven en la lista de evaluaciones; el informe los usará en la Fase 6.
 
 ### Informe
-- Deportista: recibe del servidor solo su primera y su última evaluación; sin filtro de fechas, sin líneas de tendencia/promedio/banda/mejor marca/base, sin exportar PDF, sin pestañas de récords/consistencia, plan y tabla; manual en lenguaje sencillo, sin fórmulas.
+- Deportista (decisión del dueño, 2 de diciembre de 2026, Fase 6): recibe del servidor **todas** sus evaluaciones (solo las suyas, solo con plan activo y sin montos de pago). Ve el filtro de fechas (Todas / Primera + última / Última / Rango) y la pestaña Récords y consistencia. No tiene botones de líneas de análisis: en los gráficos de una sola prueba ve **fijas** la tendencia, el promedio, la línea **inicial** (su primera medida de la selección) y la línea **actual** (su última medida); no ve banda ±1 DE ni mejor marca. Los gráficos con varias series (saltos comparados, izquierda/derecha, tiempos, encoder, componentes) no llevan líneas. Sin pestañas Estado del plan y Tabla, sin exportar PDF. Manual en lenguaje sencillo, sin fórmulas (también el texto del índice peso–salto y de la consistencia).
 - Preparador, analista y administrador: informe completo v3 (todas las funciones), con buscador de deportista.
+- Desde la Fase 6 el informe muestra también lateralidad y sexo en las etiquetas, los tiempos de 10, 15, 20 y 30 m (gráfico "Tiempos de carrera" y uno por distancia cuando hay 2 o más registros) y los tiempos en la tabla.
 
 ### Analista: filtrar deportistas y baremos
 - Filtros: modalidad, posición, lateralidad, estado del plan, rangos de edad, peso y talla; selección de variables.
 - Usa la última medición de cada variable por deportista.
 - Baremos del grupo filtrado: n, media, DE, mínimo, máximo, corte "sobresaliente" (media + 1 DE en la dirección buena) y "por debajo" (media − 1 DE). En tiempos y asimetrías, menos es mejor. Aviso: con menos de 20 deportistas por grupo los baremos son orientativos.
 - Listado ordenable con celdas coloreadas; comparación de un deportista contra el grupo (valor, media, percentil, clasificación).
+- Detalles de la Fase 6 (2 de diciembre de 2026):
+  - Menú del analista: FILTRAR DEPORTISTAS (`src/PL_Filtro.gs`, `PL_filtroDatos`, solo rol analista). El servidor entrega por deportista con al menos una evaluación la última medición de cada variable (con su fecha), modalidad, posición, lateralidad, sexo y el estado del plan (activo, por activar, inactivo, sin plan). Nunca valores ni pagos. Los filtros y los baremos se calculan en la página (cambiar un filtro es instantáneo).
+  - Filtros: modalidad, posición, lateralidad, **sexo**, estado del plan, rangos de edad, peso y talla.
+  - Variables: edad, peso, talla, IMC, SJ, CMJ, ABK, salto horizontal, prensil izq./der., asimetría prensil, asimetría CMJ unipodal, 5, 10, 15, 20 y 30 m. Edad, peso, talla e IMC no se califican. IMC = último peso ÷ última talla².
+  - DE muestral (n − 1). Los cortes y los colores necesitan 3 o más datos. Percentil = % del grupo que el deportista supera (empates cuentan la mitad; en "menos es mejor" se invierte).
+  - Clasificación: Sobresaliente (≥ 1 DE mejor que la media), Por debajo del grupo (≥ 1 DE peor), En la media; "Grupo muy pequeño" con menos de 3 datos.
 
 ### Búsqueda (en todo el sistema)
 Coincide por inicio de nombre o apellido, por texto contenido, por código o documento, sin importar tildes ni mayúsculas, y tolera un error de tipeo (una letra de más, de menos, cambiada o dos letras invertidas).
@@ -135,7 +142,7 @@ Coincide por inicio de nombre o apellido, por texto contenido, por código o doc
 | 3 | Disponibilidad, calendario del deportista, reservas, extra, choques, cancelación 12 h | Dos reservas simultáneas: la segunda se bloquea |
 | 4 | Asistencia, devoluciones, estado del plan, registro de cambios | Los conteos cuadran con la AGENDA |
 | 5 | Evaluaciones por secciones escritas en BASE DE DATOS, catálogo de modalidades | Una evaluación nueva aparece en el informe |
-| 6 | Informe limitado del deportista; filtros y baremos del analista | El deportista solo ve primera y última |
+| 6 | Informe del deportista (todas sus evaluaciones, líneas fijas); filtros y baremos del analista; SEXO | El deportista solo recibe lo suyo (todas sus evaluaciones, sin pagos) y no tiene botones de análisis |
 | 7 | Foto de perfil en Drive, protección de pestañas, archivo anual, pulido, pruebas completas, publicación | Lista de pruebas de la demo, en la copia |
 
 ---
@@ -145,5 +152,5 @@ Coincide por inicio de nombre o apellido, por texto contenido, por código o doc
 - **D2** ¿El plan acumulado se activa solo al terminar el actual, o a mano (hoy a mano)?
 - **D3** ¿El preparador ve el informe de todos los deportistas o solo de los suyos? (hoy: todos).
 - ~~**D4**~~ **Decidida (2 de diciembre de 2026):** el correo de los sábados se eliminó por completo. PLAN DEPORTIVO queda solo como histórico y fuente de la migración inicial a PLANES (Fase 2).
-- **D5** ¿Agregar SEXO a la evaluación? Recomendado para que los baremos se separen por sexo además de edad.
+- ~~**D5**~~ **Decidida (2 de diciembre de 2026):** se agrega SEXO (Masculino / Femenino) a la evaluación, en Perfil deportivo; columna `SEXO` al final de BASE DE DATOS (la agrega `PL_prepararHojasV4`). Es opcional; las evaluaciones viejas quedan sin dato hasta que alguien las edite. El analista filtra por sexo.
 - **D6** Número de WhatsApp de Power Peak (`PL_WHATSAPP`).
